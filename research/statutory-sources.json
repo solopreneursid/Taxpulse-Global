@@ -1,0 +1,36 @@
+{
+  "retrieved": "2026-12-01",
+  "status": "official URLs inspected; source content digests not captured yet; independent review pending",
+  "sources": [
+    {
+      "id": "GB-TAX-2026",
+      "url": "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+      "finding": "England annual bands 20/40/45%; taxable thresholds £37,700 and £125,140; standard allowance £12,570; employee A NI rates and thresholds."
+    },
+    {
+      "id": "GB-NI-2026",
+      "url": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+      "finding": "2026/27 contribution rates and periods."
+    },
+    {
+      "id": "GB-NI-EXAMPLE",
+      "url": "https://www.gov.uk/national-insurance-rates-letters",
+      "finding": "Official category A £1,000 weekly pay example: £58.66 employee NI."
+    },
+    {
+      "id": "GB-ANI",
+      "url": "https://www.gov.uk/guidance/adjusted-net-income",
+      "finding": "Adjusted net income includes taxable income less specified reliefs; taper over £100,000."
+    },
+    {
+      "id": "GB-CLASS4",
+      "url": "https://www.gov.uk/self-employed-national-insurance-rates",
+      "finding": "Class 4 6% above £12,570 to £50,270, 2% above; eligibility constraints."
+    },
+    {
+      "id": "GB-NI-ROUND",
+      "url": "https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions",
+      "finding": "Exact percentage method and contribution period; rounding rules require independent confirmation."
+    }
+  ]
+}

@@ -29,3 +29,6 @@ The isolated D1 database has migrations 0001 and 0002 applied. It is disabled fo
 
 ## Stage 2 foundation
 See docs/stage2-architecture.md. Public /workspace.html provides client-side cash-flow scenarios and explicit export. Platform API and migrations/platform are independent and disabled by default; platform.wrangler.example.jsonc requires actual deployment configuration. No statutory calculation or public account activation. Run npm test and node scripts/market-review.mjs. Stage 1 remains operational.
+
+## Stage 2/3 acceptance candidate
+Private invite-only session login and draft England 2026–27 statutory module. No public deployment or approved statutory computation. See docs/stage3-candidate.md. Run npm test and node scripts/source-watch.mjs (external official sources, read-only).

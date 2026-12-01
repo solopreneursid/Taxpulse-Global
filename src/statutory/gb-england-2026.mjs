@@ -1,0 +1,38 @@
+// Review candidate only. Never import this module into a public calculator.
+import {isoDate} from "../../public/platform/jurisdictions.mjs";
+export const rule=Object.freeze({id:"gb-england-nonsavings-2026-27",version:1,market:"GB",region:"England",start:"2026-04-06",end:"2027-04-06",status:"draft",currency:"GBP",evidence:Object.freeze(["GB-TAX-2026","GB-NI-2026","GB-NI-EXAMPLE","GB-ANI","GB-CLASS4","GB-NI-ROUND"])});
+const pound=n=>BigInt(n)*100n;
+const min=(a,b)=>a<b?a:b,max=(a,b)=>a>b?a:b;
+function amount(v){if(typeof v!=="string"||!/^\d{1,9}$/.test(v))throw Error("This annual estimate accepts non-negative whole pounds only.");return pound(v)}
+function pennies(v){if(typeof v!=="string"||!/^\d{1,9}(\.\d{1,2})?$/.test(v))throw Error("Invalid pay amount.");const [a,b=""]=v.split(".");return pound(a)+BigInt(b.padEnd(2,"0"))}
+function exact(o,k){if(!o||typeof o!=="object"||Array.isArray(o)||Object.keys(o).sort().join(",")!==k.slice().sort().join(","))throw Error("Unsupported input or missing scope declaration.")}
+function date(v){isoDate(v);if(v<rule.start||v>=rule.end)throw Error("Unsupported tax year.");}
+function band(base,lo,hi,rate){const slice=max(0n,min(base,hi)-lo);return {taxableMinor:slice.toString(),ratePercent:rate,numerator:slice*BigInt(rate)}}
+function roundHalfDown(n){return (n+49n)/100n}
+function asMoney(x){return {currency:"GBP",minor:x.toString()}}
+function bands(base,thresholds,rates){const result=[];let lo=0n;for(let i=0;i<rates.length;i++){const hi=thresholds[i]??base;result.push(band(base,lo,hi,rates[i]));lo=hi}return result}
+function total(bs){return roundHalfDown(bs.reduce((s,b)=>s+b.numerator,0n))}
+function explain(bs){return bs.map(({taxableMinor,ratePercent,numerator})=>({taxableMinor,ratePercent,unroundedTaxNumerator:numerator.toString(),denominator:100}))}
+export function incomeTaxCandidate(input){
+ exact(input,["date","region","salary","tradeProfit","confirmScope"]);date(input.date);if(input.region!=="England"||input.confirmScope!==true)throw Error("Only England resident adults entitled to standard allowance; no other reliefs, income types or special circumstances.");
+ const salary=amount(input.salary),profit=amount(input.tradeProfit),gross=salary+profit;
+ const allowance=max(0n,pound(12570)-max(0n,gross-pound(100000))/2n),taxable=max(0n,gross-allowance);
+ const bs=bands(taxable,[pound(37700),pound(125140)],[20,40,45]);
+ return {rule:rule.id,version:rule.version,status:"draft-unreviewed",gross:asMoney(gross),allowance:asMoney(allowance),taxable:asMoney(taxable),incomeTax:asMoney(total(bs)),bands:explain(bs),limitations:["Annual estimate, not PAYE withholding or filing computation.","Only salary and positive taxable trading profit. No deductions beyond standard Personal Allowance and taper; no savings, dividends, pension relief, student loans, benefit charges or losses.","Whole-pound inputs, estimated tax rounded to pence; HMRC filing rounding not validated."]};
+}
+export function employeeNICandidate(input){
+ exact(input,["date","period","category","pay","confirmScope"]);date(input.date);if(input.category!=="A"||input.confirmScope!==true||!["weekly","monthly"].includes(input.period))throw Error("Only ordinary category A employee with one regular employment, no director or deferment.");
+ const pay=pennies(input.pay),pt=pound(input.period==="weekly"?242:1048),uel=pound(input.period==="weekly"?967:4189);
+ const bs=bands(pay,[pt,uel],[0,8,2]);return {rule:rule.id,status:"draft-unreviewed",period:input.period,employeeNI:asMoney(total(bs)),bands:explain(bs)};
+}
+export function class4Candidate(input){
+ exact(input,["date","profit","confirmScope"]);date(input.date);if(input.confirmScope!==true)throw Error("Only eligible self-employed adult with no Class 1 employment or special cases.");
+ const profit=amount(input.profit),bs=bands(profit,[pound(12570),pound(50270)],[0,6,2]);return {rule:rule.id,status:"draft-unreviewed",class4:asMoney(total(bs)),bands:explain(bs)};
+}
+export function forecastIncomeTax(input){
+ exact(input,["date","region","salary","tradeProfit","confirmScope","incomeTaxPaid","monthsRemaining"]);const r=incomeTaxCandidate({date:input.date,region:input.region,salary:input.salary,tradeProfit:input.tradeProfit,confirmScope:input.confirmScope});
+ const paid=pennies(input.incomeTaxPaid);if(!Number.isInteger(input.monthsRemaining)||input.monthsRemaining<1||input.monthsRemaining>12)throw Error("Choose 1–12 months.");const left=max(0n,BigInt(r.incomeTax.minor)-paid),months=BigInt(input.monthsRemaining);
+ return {...r,remainingIncomeTax:asMoney(left),monthlyReserve:asMoney((left+months-1n)/months),limitations:[...r.limitations,"Income tax only; excludes NICs, payments on account, penalties and statutory deadlines. Mixed Class 1/Class 4 annual maximum is unsupported."]};
+}
+export function calculatePAYE(){throw Error("PAYE tax-code and cumulative pay-period withholding not implemented; annual estimates must never substitute for payroll.")}
+export function activateStatutoryRule(){throw Error("Independent statutory reviewer approval and release authorization are not implemented. Draft calculation cannot be activated.")}
