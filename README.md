@@ -14,3 +14,6 @@ Use a separate Cloudflare Worker and D1 database, not any legacy resource. Revie
 
 ## Stage gate
 See research/evidence.json and research/protocol.md. No genuine user measurements or search-volume estimates are available yet; a flagship product and launch jurisdiction remain undecided. The existing production version must be inventoried, backed up and retired separately after acceptance; do not delete user data or change legacy services from this branch.
+
+## Static preview
+Deploy `public/` only. The static API status file deliberately disables collection; no Worker or database is invoked. `/research.html` imports an aggregate report locally to review sample gates, without sending data. `_headers` applies CSP and noindex to static preview. Do not enable live analytics until the configured isolated Worker, budget and abuse controls are verified. See `research/market-assessment.md` for updated desk research.

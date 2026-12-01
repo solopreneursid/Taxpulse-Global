@@ -1,6 +1,6 @@
 {
   "checked": "2026-12-01",
-  "status": "initial desk research, not validated demand",
+  "status": "Desk research expanded; no verified market volume or primary customer data",
   "sources": [
     {
       "id": "IN-1",
@@ -73,6 +73,96 @@
       "url": "https://www.numbeo.com/premium/relocation-salary-calculator",
       "finding": "Existing professional relocation salary comparison.",
       "limit": "No independent customer uptake measurement."
+    },
+    {
+      "id": "IN-3",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "official",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments-faq",
+      "finding": "Advance tax and interest for missed installments are documented.",
+      "limit": "Current applicable Act and taxpayer classification must be verified before implementing rules."
+    },
+    {
+      "id": "IN-4",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "community",
+      "url": "https://www.reddit.com/r/personalfinanceindia/comments/1xmas3v/freelancers_of_this_sub_how_do_you_handle_advance/",
+      "finding": "Variable freelance income makes estimating annual obligations difficult.",
+      "limit": "Single self-selected discussion; not a prevalence estimate."
+    },
+    {
+      "id": "IN-5",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "community",
+      "url": "https://www.reddit.com/r/IndiaTax/comments/1u4w159/need_help_so_confused_with_the_taxation_process/",
+      "finding": "Salary plus freelance income raises uncertainty about payments already made.",
+      "limit": "Anecdote; comments are not authoritative tax guidance."
+    },
+    {
+      "id": "GB-2",
+      "market": "GB",
+      "experiment": "reserve",
+      "type": "community",
+      "url": "https://www.reddit.com/r/UKPersonalFinance/comments/1477rkh",
+      "finding": "A contributor reports an unexpected payment on account and cash pressure.",
+      "limit": "Historical individual report, not representative."
+    },
+    {
+      "id": "IN-6",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "pricing",
+      "url": "https://www.clear.in/s/pricing/",
+      "finding": "Listed assisted salary plan INR 999; foreign income plan INR 5999 in retrieved page.",
+      "limit": "Promotional displayed prices; filing and expert assistance are not like-for-like planning products."
+    },
+    {
+      "id": "US-3",
+      "market": "US",
+      "experiment": "reserve",
+      "type": "pricing",
+      "url": "https://www.keepertax.com/pricing",
+      "finding": "Displayed Standard USD 199 and Premium USD 399 plans, including filing and tax professional review.",
+      "limit": "Retrieved snapshot; billing period and live checkout not independently verified."
+    },
+    {
+      "id": "GB-3",
+      "market": "GB",
+      "experiment": "reserve",
+      "type": "pricing",
+      "url": "https://www.untied.io/",
+      "finding": "Lite displayed GBP 64.99/year; includes self-employment and filing functionality.",
+      "limit": "Retrieved page snapshot; bundled offering, not standalone reserve planning."
+    },
+    {
+      "id": "IN-7",
+      "market": "IN",
+      "experiment": "career",
+      "type": "competitor",
+      "url": "https://www.niyamfin.com/decisions/job-offer-comparator",
+      "finding": "Existing CTC, estimated tax, expenses and first-year offer comparison.",
+      "limit": "Feature claims only."
+    },
+    {
+      "id": "US-4",
+      "market": "US",
+      "experiment": "career",
+      "type": "competitor",
+      "url": "https://careerreturns.com/job-offer-comparison",
+      "finding": "Existing after-tax offer comparison with state and federal estimates and benefits.",
+      "limit": "Feature claims only."
+    },
+    {
+      "id": "MULTI-4",
+      "market": "multi",
+      "experiment": "mobility",
+      "type": "competitor",
+      "url": "https://reloiq.app/",
+      "finding": "Salary, rent, income tax and purchasing power comparisons; excludes some relocation costs.",
+      "limit": "Provider-described features and limitations, not independent evaluation."
     }
   ]
 }
