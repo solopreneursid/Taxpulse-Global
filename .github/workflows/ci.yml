@@ -24,6 +24,8 @@ jobs:
           node scripts/browser-check.mjs
           node scripts/platform-browser-check.mjs
           node scripts/market-review.mjs > /tmp/taxpulse-market-review.json
+          node scripts/sync-market-review.mjs --check
+          node --check scripts/platform-admin.mjs
       - name: Hosted preview smoke check
         env:
           TEST_BASE_URL: https://taxpulse-decision-lab.pages.dev
