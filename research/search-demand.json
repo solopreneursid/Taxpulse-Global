@@ -1,6 +1,6 @@
 {
   "retrieved": "2026-12-01",
-  "method": "Third-party public KWS Trends estimated 12-month averages; not first-party Keyword Planner export. Related acquisition queries, not direct demand for TaxPulse. Do not sum overlapping keyword audiences. Missing cells are unknown.",
+  "method": "Third-party public KWS Trends estimated 12-month averages; not first-party Keyword Planner export. Related acquisition queries, not direct demand for TaxPulse. Do not sum overlapping keyword audiences. Missing cells are unknown. Additional Indian reserve estimate is lower-confidence agency research; do not use it to rank markets without corroboration.",
   "sources": [
     {
       "market": "IN",
@@ -40,10 +40,25 @@
       "monthly_estimate": 550000,
       "updated": "2026-10-28",
       "url": "https://www.kwstrends.com/keywords/us/paycheck-calculator"
+    },
+    {
+      "market": "IN",
+      "experiment": "reserve",
+      "keyword": "advance tax calculation formula",
+      "monthly_estimate": 74000,
+      "url": "https://contentserp.in/keywords/ca-tax-firms-india/",
+      "quality": "SEO agency estimate; underlying export unavailable, lower confidence; use as directional only"
+    },
+    {
+      "market": "GB",
+      "experiment": "career",
+      "keyword": "salary calculator",
+      "monthly_estimate": 330000,
+      "url": "https://www.kwstrends.com/keywords/uk/salary-calculator",
+      "quality": "third-party estimated 12-month average; overlaps with existing career terms"
     }
   ],
   "missing_cells": [
-    "IN:reserve",
     "IN:mobility",
     "US:mobility",
     "GB:reserve",

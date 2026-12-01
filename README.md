@@ -23,3 +23,6 @@ The optional response download is available after each calculation. Research par
 
 ## Campaign traffic
 Nine noindex campaign pages use a manually enabled optional Cloudflare Web Analytics beacon on landing pages only. It is not loaded on financial-entry pages. Site registration confirmed; beacon delivery still requires live verification. Cloudflare Web Analytics is free; no Worker or D1 collection has been activated. View traffic in the Cloudflare Web Analytics dashboard. The public beacon token is a site identifier, not an administration credential.
+
+## Private pilot storage
+The isolated D1 database has migrations 0001 and 0002 applied. It is disabled for public events by default. Use only authorized private D1 access for controlled pilot imports; validate with public/pilot.mjs, hash the UUID before storage, use parameterized inserts, reject conflicting duplicates, delete on request, purge after 60 days. No public endpoint or cron is enabled. See research/operations-2026-12-01.md.

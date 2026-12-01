@@ -9,7 +9,7 @@ async function authorized(req,env){const raw=req.headers.get("authorization")||"
 export default {async fetch(req,env){
  const url=new URL(req.url),path=url.pathname;
  if(!path.startsWith("/api/")){const r=await env.ASSETS.fetch(req);const h=new Headers(r.headers);h.set("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");h.set("X-Content-Type-Options","nosniff");h.set("Referrer-Policy","no-referrer");return new Response(r.body,{status:r.status,headers:h})}
- if(path==="/api/status"&&req.method==="GET")return json({enabled:!!env.DB&&env.STUDY_ENABLED==="true"});
+ if(path==="/api/status"&&req.method==="GET"){if(!env.DB||!env.STUDY_RATE_LIMIT||env.STUDY_ENABLED!=="true")return json({enabled:false});try{const row=await env.DB.prepare("SELECT enabled,accepted FROM study_limits WHERE id=1").first();return json({enabled:row?.enabled===1&&row.accepted<100000});}catch{return json({enabled:false})}}
  if(!env.DB)return json({error:"Study unavailable"},503);
  try{
  if(path==="/api/report"&&req.method==="GET"){if(!await authorized(req,env))return json({error:"Unauthorized"},401);const r=await env.DB.prepare(`WITH cohort AS (SELECT market,experiment,subject,MIN(CASE WHEN event='view' THEN day END) first_view,MAX(CASE WHEN event='view' THEN day END) last_view,MAX(CASE WHEN event='complete' THEN 1 ELSE 0 END) completed FROM events GROUP BY market,experiment,subject), latest AS (SELECT market,experiment,subject,intent,ROW_NUMBER() OVER (PARTITION BY market,experiment,subject ORDER BY day DESC,updated DESC) rn FROM events WHERE event='intent') SELECT c.market,c.experiment,COUNT(*) visitors,SUM(c.completed) completions,SUM(CASE WHEN julianday('now','start of day')-julianday(c.first_view)>=7 THEN 1 ELSE 0 END) eligible_7d,SUM(CASE WHEN julianday(c.last_view)-julianday(c.first_view)>=7 THEN 1 ELSE 0 END) returned_7d,SUM(CASE WHEN l.intent='yes' THEN 1 ELSE 0 END) yes_intent,SUM(CASE WHEN l.intent='maybe' THEN 1 ELSE 0 END) maybe_intent,SUM(CASE WHEN l.intent='no' THEN 1 ELSE 0 END) no_intent FROM cohort c LEFT JOIN latest l ON l.subject=c.subject AND l.market=c.market AND l.experiment=c.experiment AND l.rn=1 WHERE c.first_view IS NOT NULL GROUP BY c.market,c.experiment`).all();return json({window:"rolling 60 days; consented browsers only",rows:r.results});}
@@ -17,10 +17,11 @@ export default {async fetch(req,env){
  if(req.headers.get("origin")!==url.origin)return json({error:"Forbidden"},403);
  let v;try{v=await body(req)}catch{return json({error:"Invalid request"},400)}
  if(path==="/api/erase"){if(!v||typeof v.id!=="string"||!uuid.test(v.id)||Object.keys(v).length!==1)return json({error:"Invalid identifier"},400);await env.DB.prepare("DELETE FROM events WHERE subject=?").bind(await hash(v.id.toLowerCase())).run();return json({deleted:true});}
- if(env.STUDY_ENABLED!=="true")return json({error:"Study disabled"},503);
+ if(env.STUDY_ENABLED!=="true"||!env.STUDY_RATE_LIMIT)return json({error:"Study disabled"},503);
+ const ip=req.headers.get("CF-Connecting-IP");if(!ip)return json({error:"Study disabled"},503);const gate=await env.STUDY_RATE_LIMIT.limit({key:ip});if(!gate.success)return json({error:"Rate limited"},429);
  if(!validateEvent(v))return json({error:"Invalid event"},400);
  const subject=await hash(v.id.toLowerCase()),day=new Date().toISOString().slice(0,10);
  if(v.event!=="view"){const prev=await env.DB.prepare("SELECT 1 FROM events WHERE subject=? AND market=? AND experiment=? AND event=? LIMIT 1").bind(subject,v.market,v.experiment,v.event==="intent"?"complete":"view").first();if(!prev)return json({error:"Prior event required"},409);}
  await env.DB.prepare("INSERT INTO events(subject,market,experiment,event,day,intent,updated) VALUES(?,?,?,?,?,?,?) ON CONFLICT(subject,market,experiment,event,day) DO UPDATE SET intent=excluded.intent,updated=excluded.updated").bind(subject,v.market,v.experiment,v.event,day,v.intent??null,Date.now()).run();return json({recorded:true});
  }catch{return json({error:"Study service unavailable"},503)}
-},async scheduled(_controller,env){if(env.DB)await env.DB.prepare("DELETE FROM events WHERE day < date('now','-59 days')").run();}};
+},async scheduled(_controller,env){if(env.DB){await env.DB.prepare("DELETE FROM events WHERE day < date('now','-59 days')").run();await env.DB.prepare("DELETE FROM pilot_responses WHERE received_day < date('now','-59 days')").run();}}};
