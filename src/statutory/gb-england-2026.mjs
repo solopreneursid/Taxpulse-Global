@@ -1,6 +1,6 @@
 // Review candidate only. Never import this module into a public calculator.
 import {isoDate} from "../../public/platform/jurisdictions.mjs";
-export const rule=Object.freeze({id:"gb-england-nonsavings-2026-27",version:1,market:"GB",region:"England",start:"2026-04-06",end:"2027-04-06",status:"draft",currency:"GBP",evidence:Object.freeze(["GB-TAX-2026","GB-NI-2026","GB-NI-EXAMPLE","GB-ANI","GB-CLASS4","GB-NI-ROUND"])});
+export const rule=Object.freeze({id:"gb-england-nonsavings-2026-27",version:1,market:"GB",region:"England",start:"2026-04-06",end:"2027-04-06",status:"draft",currency:"GBP",evidence:Object.freeze(["GB-TAX-2026","GB-NI-2026","GB-NI-EXAMPLE","GB-ANI","GB-CLASS4","GB-NI-ROUND","GB-BR-EXAMPLE"])});
 const pound=n=>BigInt(n)*100n;
 const min=(a,b)=>a<b?a:b,max=(a,b)=>a>b?a:b;
 function amount(v){if(typeof v!=="string"||!/^\d{1,9}$/.test(v))throw Error("This annual estimate accepts non-negative whole pounds only.");return pound(v)}
@@ -34,5 +34,9 @@ export function forecastIncomeTax(input){
  const paid=pennies(input.incomeTaxPaid);if(!Number.isInteger(input.monthsRemaining)||input.monthsRemaining<1||input.monthsRemaining>12)throw Error("Choose 1–12 months.");const left=max(0n,BigInt(r.incomeTax.minor)-paid),months=BigInt(input.monthsRemaining);
  return {...r,remainingIncomeTax:asMoney(left),monthlyReserve:asMoney((left+months-1n)/months),limitations:[...r.limitations,"Income tax only; excludes NICs, payments on account, penalties and statutory deadlines. Mixed Class 1/Class 4 annual maximum is unsupported."]};
 }
-export function calculatePAYE(){throw Error("PAYE tax-code and cumulative pay-period withholding not implemented; annual estimates must never substitute for payroll.")}
+export function calculatePAYE(input){
+ exact(input,["date","code","basis","grossPay","confirmScope"]);date(input.date);
+ if(input.code!=="BR"||input.basis!=="non-cumulative"||input.confirmScope!==true)throw Error("Only explicit BR code on non-cumulative basis, whole-pound taxable pay, no other payroll adjustments.");
+ const pay=amount(input.grossPay);return {rule:rule.id,status:"draft-unreviewed",taxCode:"BR",basis:"non-cumulative",withheld:asMoney(pay/5n),limitations:["Input must be whole-pound taxable pay after applicable pre-tax deductions, with BR code supplied by HMRC.","No cumulative, emergency allowance, refunds, other codes, adjustments or payroll filing."]};
+}
 export function activateStatutoryRule(){throw Error("Independent statutory reviewer approval and release authorization are not implemented. Draft calculation cannot be activated.")}

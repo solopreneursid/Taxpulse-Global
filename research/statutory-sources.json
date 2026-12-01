@@ -31,6 +31,11 @@
       "id": "GB-NI-ROUND",
       "url": "https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions",
       "finding": "Exact percentage method and contribution period; rounding rules require independent confirmation."
+    },
+    {
+      "id": "GB-BR-EXAMPLE",
+      "url": "https://www.gov.uk/guidance/how-tax-works-if-you-have-more-than-one-job",
+      "finding": "Official example of £1,800 gross with BR code and £360 tax; restricted whole-pound non-cumulative BR candidate."
     }
   ]
 }

@@ -32,3 +32,5 @@ See docs/stage2-architecture.md. Public /workspace.html provides client-side cas
 
 ## Stage 2/3 acceptance candidate
 Private invite-only session login and draft England 2026–27 statutory module. No public deployment or approved statutory computation. See docs/stage3-candidate.md. Run npm test and node scripts/source-watch.mjs (external official sources, read-only).
+
+Stage 3 draft now includes narrow BR withholding, a private tax-aware scenario adapter, signed review eligibility gate and a bounded scheduled monitor. No public tax outputs or public account enrollment. See docs/stage3-candidate.md.
