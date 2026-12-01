@@ -10,7 +10,7 @@ export function observationStatus(old,digest){if(!old?.baseline_digest)return "o
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
 export async function observe(kind,source,db,fetcher=fetch){
  const checked=new Date().toISOString();try{const url=new URL(source);if(url.origin!=="https://www.gov.uk"||!url.pathname.startsWith("/api/content/")||url.search||url.hash||url.username||url.password)throw Error("Outside allowlist.");
- const r=await fetcher(url,{redirect:"error",headers:{Accept:"application/json","User-Agent":"TaxPulseResearch/0.3"},signal:AbortSignal.timeout(10000)});if(!r.ok||!r.body)throw Error("HTTP "+r.status);
+ const r=await fetcher(url,{redirect:"manual",headers:{Accept:"application/json","User-Agent":"TaxPulseResearch/0.3"},signal:AbortSignal.timeout(10000)});if(r.status>=300&&r.status<400)throw Error("Redirect rejected");if(!r.ok||!r.body)throw Error("HTTP "+r.status);
  const reader=r.body.getReader(),chunks=[];let n=0;try{for(;;){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>2*1024*1024){await reader.cancel();throw Error("Size limit");}chunks.push(value)}}finally{reader.releaseLock()}
  const bytes=new Uint8Array(n);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.length}const data=JSON.parse(new TextDecoder().decode(bytes));if(!data.details||typeof data.title!=="string")throw Error("Unexpected response");
  const digest=hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify({title:data.title,details:data.details}))));
