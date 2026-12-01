@@ -26,3 +26,6 @@ Nine noindex campaign pages use a manually enabled optional Cloudflare Web Analy
 
 ## Private pilot storage
 The isolated D1 database has migrations 0001 and 0002 applied. It is disabled for public events by default. Use only authorized private D1 access for controlled pilot imports; validate with public/pilot.mjs, hash the UUID before storage, use parameterized inserts, reject conflicting duplicates, delete on request, purge after 60 days. No public endpoint or cron is enabled. See research/operations-2026-12-01.md.
+
+## Stage 2 foundation
+See docs/stage2-architecture.md. Public /workspace.html provides client-side cash-flow scenarios and explicit export. Platform API and migrations/platform are independent and disabled by default; platform.wrangler.example.jsonc requires actual deployment configuration. No statutory calculation or public account activation. Run npm test and node scripts/market-review.mjs. Stage 1 remains operational.

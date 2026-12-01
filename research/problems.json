@@ -1,0 +1,54 @@
+{
+  "status": "hypotheses, not validated demand",
+  "problems": [
+    {
+      "id": "mixed-income",
+      "title": "Irregular and multiple income cash-flow planning",
+      "audience": "Freelancers and employees with independent income",
+      "support": [
+        "IN-1",
+        "US-1",
+        "GB-1",
+        "IN-4",
+        "IN-5"
+      ],
+      "counter": [
+        "IN-2",
+        "US-2",
+        "GB-4"
+      ],
+      "experiment": "reserve",
+      "next": "Interview mixed-income users and test verified jurisdiction-specific estimates."
+    },
+    {
+      "id": "career-comparison",
+      "title": "Comparing the financial value of job offers",
+      "audience": "Employees considering job changes",
+      "support": [
+        "US-5"
+      ],
+      "counter": [
+        "MULTI-1",
+        "IN-7",
+        "US-4"
+      ],
+      "experiment": "career",
+      "next": "Test whether net compensation and expense comparisons outperform current alternatives."
+    },
+    {
+      "id": "relocation",
+      "title": "Comparing realistic savings after relocation",
+      "audience": "Internationally mobile professionals",
+      "support": [
+        "MULTI-5"
+      ],
+      "counter": [
+        "MULTI-2",
+        "MULTI-3",
+        "MULTI-4"
+      ],
+      "experiment": "mobility",
+      "next": "Identify a specific relocation corridor and verify demand before obtaining data licenses."
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {evaluateProblems} from "../research/intelligence.mjs";
+const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),"utf8"));
+test("research hypotheses require support and contradiction",()=>{const p=read("../research/problems.json"),e=read("../research/evidence.json");const r=evaluateProblems(p,e);assert.equal(r.length,3);assert.ok(r.every(x=>x.decision.includes("validation required")));assert.throws(()=>evaluateProblems({...p,problems:[{...p.problems[0],counter:[]}]},e));assert.throws(()=>evaluateProblems({...p,problems:[{...p.problems[0],support:["missing"]}]},e))});
