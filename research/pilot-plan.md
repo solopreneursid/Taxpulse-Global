@@ -14,3 +14,5 @@ CI note: first unit run passed all 11 tests; Ubuntu 26.04 runner was incompatibl
 
 ## December 1 operational milestone
 Private D1 schema and bounded admission control provisioned; no public collection activated. See operations-2026-12-01.md and recruitment-kit.md. Additional search estimates cover India reserve at lower confidence and another UK career term; four market/product cells remain unknown. Use keyword-queries.csv for a geography-specific Keyword Planner export. All participant and commercial validation gates remain open.
+
+Public recruitment launched on TaxPulse's own GitHub issue #40 and /participate.html. General public feedback only; never upload exported response files or personal information to GitHub. No paid outreach or third-party community postings. See stage1-decision.md for the evidence and remaining gates.

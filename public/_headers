@@ -9,3 +9,8 @@
 /campaign/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+
+/participate
+  ! X-Robots-Tag
+/participate.html
+  ! X-Robots-Tag

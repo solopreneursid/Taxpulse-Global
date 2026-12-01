@@ -56,11 +56,19 @@
       "monthly_estimate": 330000,
       "url": "https://www.kwstrends.com/keywords/uk/salary-calculator",
       "quality": "third-party estimated 12-month average; overlaps with existing career terms"
+    },
+    {
+      "market": "US",
+      "experiment": "mobility",
+      "keyword": "cheapest countries to live in",
+      "monthly_estimate": 3900,
+      "updated": "2026-11-22",
+      "url": "https://www.kwstrends.com/keywords/us/cheapest-countries-to-live-in",
+      "quality": "Related informational mobility query; not an international salary comparison or purchase-intent measure."
     }
   ],
   "missing_cells": [
     "IN:mobility",
-    "US:mobility",
     "GB:reserve",
     "GB:mobility"
   ],

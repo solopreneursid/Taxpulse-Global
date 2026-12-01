@@ -1,6 +1,6 @@
 {
   "checked": "2026-12-01",
-  "status": "Desk research expanded; no verified market volume or primary customer data",
+  "status": "Desk research: problem evidence and counterevidence; genuine product validation outstanding",
   "sources": [
     {
       "id": "IN-1",
@@ -163,6 +163,51 @@
       "url": "https://reloiq.app/",
       "finding": "Salary, rent, income tax and purchasing power comparisons; excludes some relocation costs.",
       "limit": "Provider-described features and limitations, not independent evaluation."
+    },
+    {
+      "id": "GB-4",
+      "market": "GB",
+      "experiment": "reserve",
+      "type": "official stakeholder consultation",
+      "url": "https://www.gov.uk/government/consultations/timely-payments-in-income-tax-self-assessment/outcome/timely-payments-in-income-tax-self-assessment-itsa-summary-of-responses",
+      "finding": "October 28 2026 response summary reports mixed views about more frequent collection; budgeting difficulties for some and regular income benefit. HMRC is developing digital liability estimates, voluntary payments and progress tracking.",
+      "limit": "Consultation is self-selected and relates to policy, not TaxPulse. Government tooling is a direct competitive threat to generic reserve planning."
+    },
+    {
+      "id": "GB-5",
+      "market": "GB",
+      "experiment": "reserve",
+      "type": "official population statistics",
+      "url": "https://www.gov.uk/government/statistics/making-tax-digital-for-income-tax-business-population-statistics/making-tax-digital-for-income-tax-business-population-statistics-commentary",
+      "finding": "HMRC reports 7.0 million individuals in income tax self assessment with landlord or self-employment businesses in 2023/24.",
+      "limit": "Population proxy, not customers; overlaps multiple segments."
+    },
+    {
+      "id": "US-5",
+      "market": "US",
+      "experiment": "career",
+      "type": "official statistics",
+      "url": "https://www.bls.gov/jlt/",
+      "finding": "BLS measures job openings, hires and separations regularly.",
+      "limit": "Employment flows are not counts of job-offer comparisons or prospective buyers."
+    },
+    {
+      "id": "US-6",
+      "market": "US",
+      "experiment": "reserve",
+      "type": "official statistics",
+      "url": "https://www.irs.gov/statistics/soi-tax-stats-nonfarm-sole-proprietorship-statistics",
+      "finding": "2023 nonfarm sole proprietorship statistics are available.",
+      "limit": "Returns and businesses are not equivalent to distinct potential customers."
+    },
+    {
+      "id": "MULTI-5",
+      "market": "multi",
+      "experiment": "mobility",
+      "type": "official research",
+      "url": "https://www.oecd.org/en/about/news/press-releases/2026/11/migration-to-oecd-countries-declines-for-second-consecutive-year-but-remains-high-by-historical-standards.html",
+      "finding": "OECD reports migration remains high historically despite a second annual decline, with labour migration increasing.",
+      "limit": "Migration volumes do not establish financial-tool usage or willingness to pay."
     }
   ]
 }
