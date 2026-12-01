@@ -32,12 +32,19 @@
       "monthly_estimate": 270000,
       "updated": "2026-11-15",
       "url": "https://www.kwstrends.com/keywords/uk/take-home-pay-calculator"
+    },
+    {
+      "market": "US",
+      "experiment": "career",
+      "keyword": "paycheck calculator",
+      "monthly_estimate": 550000,
+      "updated": "2026-10-28",
+      "url": "https://www.kwstrends.com/keywords/us/paycheck-calculator"
     }
   ],
   "missing_cells": [
     "IN:reserve",
     "IN:mobility",
-    "US:career",
     "US:mobility",
     "GB:reserve",
     "GB:mobility"

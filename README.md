@@ -20,3 +20,6 @@ Deploy `public/` only. The static API status file deliberately disables collecti
 
 ## Zero-new-infrastructure volunteer pilot
 The optional response download is available after each calculation. Research participants can share the JSON file with an inviting researcher; /research.html imports and summarizes volunteer responses locally. It is not live event analytics. No automated publication, payment or email collection. See research/pilot-plan.md and research/search-demand.json. Browser checks run on GitHub Actions; manual hosted checks may use TEST_BASE_URL with scripts/browser-check.mjs after installing the pinned test-only Playwright dependency.
+
+## Campaign traffic
+Nine noindex campaign pages use a manually enabled optional Cloudflare Web Analytics beacon on landing pages only. It is not loaded on financial-entry pages. Site registration confirmed; beacon delivery still requires live verification. Cloudflare Web Analytics is free; no Worker or D1 collection has been activated. View traffic in the Cloudflare Web Analytics dashboard. The public beacon token is a site identifier, not an administration credential.
