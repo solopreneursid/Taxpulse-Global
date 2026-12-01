@@ -26,3 +26,5 @@ jobs:
         env:
           TEST_BASE_URL: https://taxpulse-decision-lab.pages.dev
         run: node scripts/browser-check.mjs
+      - name: Diagnostic analytics delivery (non-customer)
+        run: node scripts/analytics-check.mjs
