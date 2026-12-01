@@ -15,3 +15,5 @@ Invite-only browser authentication now uses opaque, expiring session credentials
 
 ## Hosted acceptance evidence
 Private `taxpulse-platform-private-preview` Worker deployed with both platform/session disabled and no public route. A temporary synthetic-only verification window (120s expiry) used one short-lived opaque credential through Cloudflare Browser Rendering to retrieve a synthetic own-account scenario; unauthenticated request rejected. Public route disabled, disabled runtime redeployed, synthetic account removed. Full hosted browser sign-in and session lifecycle not tested; local SQLite integration tests cover these. Isolated `taxpulse-stage2-recovery-test` D1 restored a deliberately mutated synthetic record using Time Travel; no production database restored. Separate off-site recovery and complete platform-schema restore still require verification. Independent security assessor remains required.
+
+Added complete-schema SQLite synthetic backup/restore regression test. Production off-site recovery and backup deletion/retention policy still require operational acceptance before real customer data. Public API remains disabled after hosted synthetic test.
