@@ -36,6 +36,31 @@
       "id": "GB-BR-EXAMPLE",
       "url": "https://www.gov.uk/guidance/how-tax-works-if-you-have-more-than-one-job",
       "finding": "Official example of £1,800 gross with BR code and £360 tax; restricted whole-pound non-cumulative BR candidate."
+    },
+    {
+      "id": "GB-CODES",
+      "url": "https://www.gov.uk/employee-tax-codes/letters",
+      "finding": "BR, D0, D1 and NT definitions; confirmed non-cumulative flat-rate taxable pay only."
+    },
+    {
+      "id": "GB-EXPENSES",
+      "url": "https://www.gov.uk/expenses-if-youre-self-employed",
+      "finding": "Confirmed allowable costs deducted from receipts; no eligibility inferred."
+    },
+    {
+      "id": "GB-JOB-EXPENSE",
+      "url": "https://www.gov.uk/guidance/job-expenses-for-uniforms-work-clothing-and-tools",
+      "finding": "Official £60 flat-rate expense example reduces basic-rate tax by £12."
+    },
+    {
+      "id": "GB-MIXED-NI",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/national-insurance-manual/nim24189",
+      "finding": "Case 3: main Class 4 liability nil; additional percentage on profits above LPL. From April 2024 no Class 2 element and main rate 6%. Historical example not a 2026/27 result."
+    },
+    {
+      "id": "GB-NI-AMENDMENT",
+      "url": "https://www.legislation.gov.uk/ukpga/2024/5/section/2",
+      "finding": "2024 amendment substitutes 6% in annual maximum computation."
     }
   ]
 }

@@ -1,6 +1,6 @@
 // Review candidate only. Never import this module into a public calculator.
 import {isoDate} from "../../public/platform/jurisdictions.mjs";
-export const rule=Object.freeze({id:"gb-england-nonsavings-2026-27",version:1,market:"GB",region:"England",start:"2026-04-06",end:"2027-04-06",status:"draft",currency:"GBP",evidence:Object.freeze(["GB-TAX-2026","GB-NI-2026","GB-NI-EXAMPLE","GB-ANI","GB-CLASS4","GB-NI-ROUND","GB-BR-EXAMPLE"])});
+export const rule=Object.freeze({id:"gb-england-nonsavings-2026-27",version:2,market:"GB",region:"England",start:"2026-04-06",end:"2027-04-06",status:"draft",currency:"GBP",evidence:Object.freeze(["GB-TAX-2026","GB-NI-2026","GB-NI-EXAMPLE","GB-ANI","GB-CLASS4","GB-NI-ROUND","GB-BR-EXAMPLE","GB-CODES","GB-EXPENSES","GB-JOB-EXPENSE","GB-MIXED-NI","GB-NI-AMENDMENT"])});
 const pound=n=>BigInt(n)*100n;
 const min=(a,b)=>a<b?a:b,max=(a,b)=>a>b?a:b;
 function amount(v){if(typeof v!=="string"||!/^\d{1,9}$/.test(v))throw Error("This annual estimate accepts non-negative whole pounds only.");return pound(v)}
@@ -36,7 +36,27 @@ export function forecastIncomeTax(input){
 }
 export function calculatePAYE(input){
  exact(input,["date","code","basis","grossPay","confirmScope"]);date(input.date);
- if(input.code!=="BR"||input.basis!=="non-cumulative"||input.confirmScope!==true)throw Error("Only explicit BR code on non-cumulative basis, whole-pound taxable pay, no other payroll adjustments.");
- const pay=amount(input.grossPay);return {rule:rule.id,status:"draft-unreviewed",taxCode:"BR",basis:"non-cumulative",withheld:asMoney(pay/5n),limitations:["Input must be whole-pound taxable pay after applicable pre-tax deductions, with BR code supplied by HMRC.","No cumulative, emergency allowance, refunds, other codes, adjustments or payroll filing."]};
+ const rates={BR:20,D0:40,D1:45,NT:0};if(typeof input.code!=="string"||!Object.hasOwn(rates,input.code)||input.basis!=="non-cumulative"||input.confirmScope!==true)throw Error("Only confirmed non-cumulative BR, D0, D1 or NT, whole-pound taxable pay.");
+ const pay=amount(input.grossPay);return {rule:rule.id,status:"draft-unreviewed",taxCode:input.code,basis:"non-cumulative",withheld:asMoney(pay*BigInt(rates[input.code])/100n),limitations:["Input must be whole-pound taxable pay after applicable pre-tax deductions, with the supplied code confirmed by HMRC.","No cumulative, emergency allowance, refunds, other codes, adjustments or payroll filing."]};
 }
 export function activateStatutoryRule(){throw Error("Independent statutory reviewer approval and release authorization are not implemented. Draft calculation cannot be activated.")}
+
+export function employerNICandidate(input){
+ exact(input,["date","period","category","pay","confirmScope"]);date(input.date);if(input.category!=="A"||input.confirmScope!==true||!["weekly","monthly"].includes(input.period))throw Error("Only ordinary category A employment; no special employer relief or allowance.");
+ const pay=pennies(input.pay),st=pound(input.period==="weekly"?96:417),bs=bands(pay,[st],[0,15]);return {rule:rule.id,version:rule.version,status:"draft-unreviewed",employerNI:asMoney(total(bs)),bands:explain(bs),limitations:["Gross secondary contribution before Employment Allowance or employer reliefs; excludes Class 1A/1B and directors."]};
+}
+export function taxWithConfirmedExpenses(input){
+ exact(input,["date","region","salary","employmentExpenses","tradeReceipts","tradeExpenses","confirmScope"]);date(input.date);
+ if(input.confirmScope!==true)throw Error("Only confirmed allowable expenses; no eligibility decision.");
+ const salary=amount(input.salary),ee=amount(input.employmentExpenses),receipts=amount(input.tradeReceipts),te=amount(input.tradeExpenses);if(ee>salary||te>receipts)throw Error("Losses and excess deductions unsupported.");
+ const r=incomeTaxCandidate({date:input.date,region:input.region,salary:((salary-ee)/100n).toString(),tradeProfit:((receipts-te)/100n).toString(),confirmScope:true});
+ return {...r,employmentExpenseDeduction:asMoney(ee),tradingExpenseDeduction:asMoney(te),limitations:["Only expenses already confirmed allowable. No trading allowance election, capital allowances, relief selection or losses.","Annual estimate, not PAYE withholding or filing computation. Whole-pound inputs; HMRC filing rounding not verified."]};
+}
+export function mixedClass4ExhaustedCandidate(input){
+ exact(input,["date","profit","mainClass1Paid","confirmScope"]);date(input.date);
+ if(input.confirmScope!==true)throw Error("Only ordinary combined employment and self-employment, confirmed main-rate Class 1 amount after adjustments.");
+ const profit=amount(input.profit),main=pennies(input.mainClass1Paid),cap=pound(37700)*6n/100n;
+ if(main<cap)throw Error("Partial annual maximum cases require further verification; unsupported.");
+ const chargeable=max(0n,profit-pound(12570)),due=roundHalfDown(chargeable*2n);
+ return {rule:rule.id,version:rule.version,status:"draft-unreviewed",class4:asMoney(due),mainClass1Paid:asMoney(main),mainClass4Cap:asMoney(cap),limitations:["Only exhausted main-rate annual maximum (Case 3), no Class 2 element; main-rate Class 1 amount must be independently established, not total NICs. Other cases, refunds and Class 1 maximum adjustments unsupported."]};
+}
