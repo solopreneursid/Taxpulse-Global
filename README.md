@@ -17,3 +17,6 @@ See research/evidence.json and research/protocol.md. No genuine user measurement
 
 ## Static preview
 Deploy `public/` only. The static API status file deliberately disables collection; no Worker or database is invoked. `/research.html` imports an aggregate report locally to review sample gates, without sending data. `_headers` applies CSP and noindex to static preview. Do not enable live analytics until the configured isolated Worker, budget and abuse controls are verified. See `research/market-assessment.md` for updated desk research.
+
+## Zero-new-infrastructure volunteer pilot
+The optional response download is available after each calculation. Research participants can share the JSON file with an inviting researcher; /research.html imports and summarizes volunteer responses locally. It is not live event analytics. No automated publication, payment or email collection. See research/pilot-plan.md and research/search-demand.json. Browser checks run on GitHub Actions; manual hosted checks may use TEST_BASE_URL with scripts/browser-check.mjs after installing the pinned test-only Playwright dependency.

@@ -3,6 +3,7 @@ on:
   push:
     branches: [greenfield-stage1]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -15,3 +16,9 @@ jobs:
           node-version: '22'
       - run: npm test
       - run: node --check public/app.mjs && node --check src/worker.mjs && node --check scripts/preview.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm run dev > /tmp/taxpulse-preview.log 2>&1 &
+          for attempt in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
+          node scripts/browser-check.mjs

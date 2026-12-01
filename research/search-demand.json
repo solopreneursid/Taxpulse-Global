@@ -1,0 +1,47 @@
+{
+  "retrieved": "2026-12-01",
+  "method": "Third-party public KWS Trends estimated 12-month averages; not first-party Keyword Planner export. Related acquisition queries, not direct demand for TaxPulse. Do not sum overlapping keyword audiences. Missing cells are unknown.",
+  "sources": [
+    {
+      "market": "IN",
+      "experiment": "career",
+      "keyword": "salary calculator",
+      "monthly_estimate": 49000,
+      "updated": "2026-11-13",
+      "url": "https://www.kwstrends.com/keywords/in/salary-calculator"
+    },
+    {
+      "market": "US",
+      "experiment": "reserve",
+      "keyword": "self employment tax calculator",
+      "monthly_estimate": 9000,
+      "updated": "2026-11-19",
+      "url": "https://www.kwstrends.com/keywords/us/self-employment-tax-calculator"
+    },
+    {
+      "market": "US",
+      "experiment": "reserve",
+      "keyword": "quarterly tax calculator",
+      "monthly_estimate": 1600,
+      "url": "https://www.kwstrends.com/keywords/us/quarterly-tax-calculator"
+    },
+    {
+      "market": "GB",
+      "experiment": "career",
+      "keyword": "take home pay calculator",
+      "monthly_estimate": 270000,
+      "updated": "2026-11-15",
+      "url": "https://www.kwstrends.com/keywords/uk/take-home-pay-calculator"
+    }
+  ],
+  "missing_cells": [
+    "IN:reserve",
+    "IN:mobility",
+    "US:career",
+    "US:mobility",
+    "GB:reserve",
+    "GB:mobility"
+  ],
+  "methodology": "https://www.kwstrends.com/methodology",
+  "google_trends_caveat": "https://support.google.com/trends/answer/4365533"
+}
