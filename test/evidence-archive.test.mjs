@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtemp,readFile,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {createHash} from "node:crypto";
+import {archive,capture,validateSource} from "../scripts/archive-statutory-evidence.mjs";
+const source={id:"GB-TEST",url:"https://www.gov.uk/example"};
+test("bounded and origin-validated acquisition",async()=>{assert.throws(()=>validateSource({id:"GB-TEST",url:"https://evil.example/"}));assert.throws(()=>validateSource({id:"../x",url:source.url}));await assert.rejects(()=>capture(source,async()=>new Response(null,{status:302,headers:{Location:"https://elsewhere.example/"}})),/HTTP 302/);await assert.rejects(()=>capture(source,async()=>new Response(new Uint8Array(2097153),{headers:{"content-type":"text/html"}})),/exceeds/);});
+test("archive preserves original bytes, manifest, digest and unavailable status",async()=>{const dir=await mkdtemp(join(tmpdir(),"taxpulse-evidence-"));try{const payload=Buffer.from("<html>synthetic public evidence</html>");const result=await archive([source,{id:"GB-MISSING",url:"https://www.gov.uk/missing"}],dir,async url=>url.pathname==="/missing"?new Response(null,{status:404}):new Response(payload,{headers:{"content-type":"text/html"}}));assert.equal(result.rows[0].status,"captured");assert.deepEqual(await readFile(join(dir,result.rows[0].object)),payload);assert.equal(result.rows[0].sha256,createHash("sha256").update(payload).digest("hex"));assert.equal(result.rows[1].status,"unavailable");const manifest=await readFile(join(dir,"manifest.json"));assert.ok((await readFile(join(dir,"manifest.sha256"),"utf8")).startsWith(createHash("sha256").update(manifest).digest("hex")));}finally{await rm(dir,{recursive:true,force:true});}});

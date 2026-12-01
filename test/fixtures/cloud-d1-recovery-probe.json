@@ -1,0 +1,11 @@
+{
+  "classification": "synthetic recovery test data only",
+  "source": "taxpulse-stage2-recovery-test",
+  "observedAt": "2026-12-01",
+  "rows": [
+    {
+      "id": 1,
+      "value": "before-restore"
+    }
+  ]
+}
