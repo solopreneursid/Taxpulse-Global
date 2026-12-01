@@ -1,0 +1,17 @@
+name: Stage 1 checks
+on:
+  push:
+    branches: [greenfield-stage1]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: node --check public/app.mjs && node --check src/worker.mjs && node --check scripts/preview.mjs

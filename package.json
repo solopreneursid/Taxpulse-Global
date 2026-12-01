@@ -1,8 +1,13 @@
 {
-  "name": "taxpulse-global",
-  "version": "0.0.0",
+  "name": "taxpulse-market-lab",
+  "version": "0.1.0",
   "private": true,
-  "devDependencies": {
-    "playwright": "1.65.1"
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "dev": "node scripts/preview.mjs"
   }
 }

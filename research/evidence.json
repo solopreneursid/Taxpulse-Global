@@ -1,0 +1,78 @@
+{
+  "checked": "2026-12-01",
+  "status": "initial desk research, not validated demand",
+  "sources": [
+    {
+      "id": "IN-1",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "official",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments",
+      "finding": "Official tax payment guidance includes advance tax and transition questions.",
+      "limit": "Obligation does not establish product demand."
+    },
+    {
+      "id": "US-1",
+      "market": "US",
+      "experiment": "reserve",
+      "type": "official",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes",
+      "finding": "Estimated tax can include income and self-employment taxes.",
+      "limit": "Does not establish willingness to pay."
+    },
+    {
+      "id": "GB-1",
+      "market": "GB",
+      "experiment": "reserve",
+      "type": "official",
+      "url": "https://www.gov.uk/understand-self-assessment-bill/payments-on-account",
+      "finding": "Payments on account and balancing payments create forward-looking cash needs.",
+      "limit": "Rules differ by taxpayer."
+    },
+    {
+      "id": "IN-2",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "competitor",
+      "url": "https://cleartax.in/paytax/advancetaxcalculator",
+      "finding": "Existing advance tax calculation product.",
+      "limit": "No independent adoption or pricing measurement."
+    },
+    {
+      "id": "US-2",
+      "market": "US",
+      "experiment": "reserve",
+      "type": "competitor",
+      "url": "https://www.keepertax.com/features/quarterly-taxes",
+      "finding": "Existing quarterly tax planning and payment feature.",
+      "limit": "Competitive presence, not market share."
+    },
+    {
+      "id": "MULTI-1",
+      "market": "multi",
+      "experiment": "career",
+      "type": "competitor",
+      "url": "https://noloii.com/job-offer-decision-studio",
+      "finding": "Existing offer comparison with deductions and expenses.",
+      "limit": "No traffic or customer satisfaction measurement."
+    },
+    {
+      "id": "MULTI-2",
+      "market": "multi",
+      "experiment": "mobility",
+      "type": "competitor",
+      "url": "https://reloiq.app/",
+      "finding": "Existing international after-tax salary and cost-of-living comparison.",
+      "limit": "No traffic or willingness-to-pay measurement."
+    },
+    {
+      "id": "MULTI-3",
+      "market": "multi",
+      "experiment": "mobility",
+      "type": "competitor",
+      "url": "https://www.numbeo.com/premium/relocation-salary-calculator",
+      "finding": "Existing professional relocation salary comparison.",
+      "limit": "No independent customer uptake measurement."
+    }
+  ]
+}
