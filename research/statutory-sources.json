@@ -101,6 +101,16 @@
       "id": "GB-NI-SPEC",
       "url": "https://www.gov.uk/government/publications/payroll-technical-specifications-national-insurance",
       "finding": "Official NIC payroll software specifications and technical guidance; exact dataset compatibility not yet verified."
+    },
+    {
+      "id": "GB-PAYE-TEST-ZIP",
+      "url": "https://assets.publishing.service.gov.uk/media/696f9b5f2b64f0e8c32e33a4/Tax-test-data-examples-2026-27-v1-1.zip",
+      "finding": "Official PAYE 2026–27 v1.1 reference dataset archive; extraction and expected-result mapping pending."
+    },
+    {
+      "id": "GB-NI-TEST-ZIP",
+      "url": "https://assets.publishing.service.gov.uk/media/69676c2297d42030a67b0d60/NI-test-data-examples-from-April-2026-v1-0__1_.zip",
+      "finding": "Official NIC 2026–27 v1.0 reference dataset archive; extraction and expected-result mapping pending."
     }
   ]
 }

@@ -48,6 +48,8 @@ jobs:
         run: node scripts/archive-statutory-evidence.mjs evidence-output
       - name: Verify captured archive integrity
         run: node scripts/verify-evidence-archive.mjs evidence-output
+      - name: Inventory official payroll datasets
+        run: python3 scripts/inventory-payroll-fixtures.py evidence-output > evidence-output/payroll-dataset-inventory.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

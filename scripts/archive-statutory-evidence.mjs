@@ -12,10 +12,10 @@ export function validateSource(source){
 }
 export async function capture(source, fetcher=fetch){
  const url=validateSource(source);
- const response=await fetcher(url,{redirect:"manual",headers:{Accept:"text/html, application/xhtml+xml, application/json, application/vnd.oasis.opendocument.text","User-Agent":"TaxPulseEvidence/0.4 (bounded statutory verification)"},signal:AbortSignal.timeout(15000)});
+ const response=await fetcher(url,{redirect:"manual",headers:{Accept:"text/html, application/xhtml+xml, application/json, application/vnd.oasis.opendocument.text, application/zip","User-Agent":"TaxPulseEvidence/0.4 (bounded statutory verification)"},signal:AbortSignal.timeout(15000)});
  if(!response.ok)throw Error("HTTP "+response.status);
  const media=(response.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
- if(!["text/html","application/xhtml+xml","application/json","application/xml","text/xml","application/vnd.oasis.opendocument.text"].includes(media))throw Error("Unexpected content type");
+ if(!["text/html","application/xhtml+xml","application/json","application/xml","text/xml","application/vnd.oasis.opendocument.text","application/zip","application/x-zip-compressed","application/octet-stream"].includes(media))throw Error("Unexpected content type");
  const reader=response.body?.getReader();if(!reader)throw Error("Empty response");
  const chunks=[];let size=0;
  try{while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>2097152){await reader.cancel();throw Error("Document exceeds 2 MiB");}chunks.push(value)}}finally{reader.releaseLock()}
