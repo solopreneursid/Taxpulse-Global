@@ -91,6 +91,16 @@
       "id": "GB-PAYE-SPEC-ODT",
       "url": "https://assets.publishing.service.gov.uk/media/698c9824bd090be481c2879a/PAYErout-v24-0.odt",
       "finding": "Actual linked HMRC PAYE table routines technical specification v24.0; acquisition and interpretation required before full PAYE implementation."
+    },
+    {
+      "id": "GB-PAYE-DATA-2026",
+      "url": "https://www.gov.uk/government/publications/software-developers-payroll-test-data-2026-to-2027",
+      "finding": "Official 2026/27 payroll test data publication; individual test datasets require extraction and scope mapping."
+    },
+    {
+      "id": "GB-NI-SPEC",
+      "url": "https://www.gov.uk/government/publications/payroll-technical-specifications-national-insurance",
+      "finding": "Official NIC payroll software specifications and technical guidance; exact dataset compatibility not yet verified."
     }
   ]
 }
