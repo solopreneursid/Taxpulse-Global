@@ -1,6 +1,6 @@
 {
   "retrieved": "2026-12-01",
-  "status": "official URLs inspected; source content digests not captured yet; independent review pending",
+  "status": "Original reference documents acquired in CI; independent review pending",
   "sources": [
     {
       "id": "GB-TAX-2026",
@@ -111,6 +111,16 @@
       "id": "GB-NI-TEST-ZIP",
       "url": "https://assets.publishing.service.gov.uk/media/69676c2297d42030a67b0d60/NI-test-data-examples-from-April-2026-v1-0__1_.zip",
       "finding": "Official NIC 2026–27 v1.0 reference dataset archive; extraction and expected-result mapping pending."
+    },
+    {
+      "id": "GB-NI-ZONE",
+      "url": "https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-uk-freeport-or-investment-zone-special-tax-sites",
+      "finding": "Zone category and secondary relief eligibility; no automatic eligibility determination."
+    },
+    {
+      "id": "GB-NI-DIRECTOR",
+      "url": "https://www.gov.uk/employee-directors",
+      "finding": "Annual earnings period and alternative calculation with final annual reconciliation."
     }
   ]
 }
