@@ -35,3 +35,6 @@ bind("independent",(p,f,out)=>render(out,entries(independentTarget(p,{...f,hours
 advanced=initAdvanced({need,apply,currentBudget,msg});
 
 references=initReferences(need);
+
+$("example").disabled=false;
+document.documentElement.dataset.workspaceReady="true";
