@@ -27,3 +27,5 @@ Disabled by default. New authenticated same-origin /api/v2/book-sync GET/POST st
 
 ## 0.7 maturity
 Optional integrated plan parameters preserve previous defaults (zero inflation, scheduled payments). Real closing values use deterministic compounded annual assumption /12, not automatic changes to nominal budgets. Extra repayment strategies prioritize loans before goals, capped by current surplus and free-cash floor; no borrowing or automatic payments. Review checkpoints are dated local reports, not push alerts. Accessible SVG chart plus exact table. Browser readiness explicit after module initialization, fictional example disabled until ready. Sync candidate's unit test passed in failed build baad88f2 (25/25 focused tests), but product browser failed before displaying profile; readiness fix requires actual browser acceptance. No hosted sync activation or independent approval.
+
+Feature freeze: focus on pilot onboarding, operational acceptance and verified demand. New optional local-only research and manual feedback preview, no new public data collection endpoint or paid infrastructure. See docs/pilot-release-acceptance.md.

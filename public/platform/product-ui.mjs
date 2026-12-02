@@ -1,4 +1,5 @@
 import {validateProfile,profileFields,overview,scenarios,reservePlan,independentTarget} from "./product.mjs";
+import {initPilot,recordPilot} from "./pilot-local-ui.mjs";
 import {initReferences} from "./reference-ui.mjs";
 import {initAdvanced} from "./advanced-ui.mjs";
 import {openProfile} from "./profile-vault.mjs";
@@ -27,14 +28,15 @@ $("clear").addEventListener("click",()=>{profile=null;revision++;references?.cle
 $("import").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;const start=revision;try{if(file.size>16384)throw Error("Profile file exceeds 16 KB.");const parsed=JSON.parse(await file.text());if(start!==revision)throw Error("Profile changed during import; retry.");apply(parsed);currentBudget();msg("Profile imported into this tab; not saved.")}catch(err){msg(err instanceof Error?err.message:"Invalid profile.")}finally{e.target.value=""}});
 $("copy-budget").addEventListener("click",()=>guard(()=>{currentBudget();msg("Current budget copied.");}));
 const entries=(r,labels)=>labels.map(([k,l])=>[l,r[k]]);
-function bind(id,calculate){const form=$(id+"-form"),out=$(id+"-result");form.addEventListener("input",()=>{out.hidden=true;out.replaceChildren()});form.addEventListener("submit",e=>{e.preventDefault();out.hidden=true;out.replaceChildren();guard(()=>{calculate(need(),readForm(form),out);msg("Calculated on this device.");})});}
+function bind(id,calculate){const form=$(id+"-form"),out=$(id+"-result");form.addEventListener("input",()=>{out.hidden=true;out.replaceChildren()});form.addEventListener("submit",e=>{e.preventDefault();out.hidden=true;out.replaceChildren();guard(()=>{calculate(need(),readForm(form),out);recordPilot(id);msg("Calculated on this device.");})});}
 bind("simulator",(p,f,out)=>{const r=scenarios(p,{...f,months:Number(f.months),asOf:new Date().toISOString().slice(0,10)});render(out,[["Baseline closing cash",r.baseline.metrics.closing],["Alternative closing cash",r.alternative.metrics.closing],["Stress closing cash",r.stress.metrics.closing],["Alternative difference",r.closingDifference],...Object.entries(r.firstShortfall).map(([k,v])=>[k+" first shortfall",v===null?"None in model":v===0?"At start":"Month "+v])]);const table=document.createElement("table"),head=document.createElement("thead"),tr=document.createElement("tr");for(const v of ["Month","Baseline","Alternative","Stress"]){const th=document.createElement("th");th.scope="col";th.textContent=v;tr.append(th)}head.append(tr);table.append(head);const body=document.createElement("tbody");for(let i=0;i<r.baseline.series.length;i++){const row=document.createElement("tr");for(const value of [i+1,...[r.baseline,r.alternative,r.stress].map(x=>fmt(x.series[i].balance))]){const td=document.createElement("td");td.textContent=value;row.append(td)}body.append(row)}table.append(body);const wrap=document.createElement("div");wrap.className="table-scroll";wrap.append(table);out.append(wrap)});
 bind("planner",(p,f,out)=>render(out,entries(reservePlan(p,{...f,months:Number(f.months)}),[["remainingLiability","Estimated remaining liability"],["unfunded","Amount still to reserve"],["monthlyNeeded","Monthly reserve target"],["currentReserve","Existing monthly reserve"],["additionalMonthlyReserve","Increase needed"],["monthlyAfterReplacement","Monthly surplus after replacing reserve"]])));
 bind("independent",(p,f,out)=>render(out,entries(independentTarget(p,{...f,hours:Number(f.hours)}),[["monthlyRevenue","Required monthly revenue"],["annualRevenue","Annual revenue target"],["hourlyRevenue","Minimum modeled billable hourly revenue"]])));
 
-advanced=initAdvanced({need,apply,currentBudget,msg});
+advanced=initAdvanced({need,apply,currentBudget,msg,recordPilot});
 
 references=initReferences(need);
+initPilot();
 
 $("example").disabled=false;
 document.documentElement.dataset.workspaceReady="true";

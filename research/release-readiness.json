@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "phase": "feature-freeze",
+  "publicScope": "free local-first planning pilot; user-supplied amounts and assumptions",
+  "baselineCommit": "ffe06182dbfcc941322b0ed65cdf58fbf975fe6e",
+  "baselineDeployment": "30da63e6-9362-43d3-94a9-1ae3811cf840",
+  "externalGates": {
+    "independentSecurity": false,
+    "independentStatutory": false,
+    "hostedIdentityAndSync": false,
+    "originalEvidenceArchiveInR2": false,
+    "offProviderRecovery": false,
+    "commercialDemand": false,
+    "merchantAuthorized": false
+  },
+  "prohibitedActivation": [
+    "public customer enrollment",
+    "public cloud book sync",
+    "statutory liability calculations",
+    "payments"
+  ],
+  "research": {
+    "target": "IN US GB",
+    "minimumIndependentInterviews": 10,
+    "minimumCrediblePriceCommitments": 5,
+    "publicFeedbackIsNotPurchase": true,
+    "localUsageIsSelfReported": true
+  },
+  "build": "must pass unit and browser acceptance; never promote on failure"
+}
