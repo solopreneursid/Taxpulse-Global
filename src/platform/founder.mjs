@@ -1,6 +1,6 @@
 import {assets} from "./founder-assets.mjs";
 const escape=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
-const headers={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex","Referrer-Policy":"no-referrer"};
+const headers={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex","Referrer-Policy":"same-origin"};
 export async function founderConsole(req,db,principal){
  if(principal?.role!=="owner")return new Response("Forbidden",{status:403,headers});
  if(req.method!=="GET")return new Response("Method not allowed",{status:405,headers});

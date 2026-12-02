@@ -3,7 +3,7 @@ import {founderConsole} from "./founder.mjs";
 import {handleCustomerIdentity} from "./customer-identity.mjs";
 const cookieName="__Host-tp_session";
 const opaque=/^[A-Za-z0-9_-]{43}$/;
-const htmlHeaders={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; style-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"};
+const htmlHeaders={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; style-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'","Referrer-Policy":"same-origin","X-Content-Type-Options":"nosniff"};
 const page=(title,content,status=200)=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><main><h1>'+title+'</h1>'+content+'</main></html>',{status,headers:htmlHeaders});
 const redirect=(to,cookie)=>new Response(null,{status:303,headers:{Location:to,"Cache-Control":"no-store","Set-Cookie":cookie}});
 const cookie=(value,age)=>cookieName+"="+value+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+age;

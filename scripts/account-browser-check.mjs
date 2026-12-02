@@ -41,6 +41,7 @@ try{
  await status(page,"/account/register",200);
  await page.locator('input[name="consent"]').check();
  await Promise.all([page.waitForNavigation({waitUntil:"domcontentloaded"}),page.getByRole("button",{name:"Create account",exact:true}).click()]);
+ assert.equal(await page.locator("h1").innerText(),"Save your private credentials");assert.equal(await page.locator("code").count(),2);
  const [access,recovery]=await page.locator("code").allTextContents();
  assert.equal(access.length,43);assert.equal(recovery.length,43);assert.notEqual(access,recovery);
  await login(page,access);assert.equal(new URL(page.url()).pathname,"/account");
@@ -57,6 +58,7 @@ try{
  await status(op,"/account/founder/market-data.json",200);
  await status(page,"/account/recover",200);
  await submit(page,'input[name="recovery"]',"Rotate credentials",recovery);
+ assert.equal(await page.locator("h1").innerText(),"Save your private credentials");assert.equal(await page.locator("code").count(),2);
  const [newAccess,newRecovery]=await page.locator("code").allTextContents();
  assert.equal(newAccess.length,43);assert.notEqual(newAccess,access);assert.notEqual(newRecovery,recovery);
  await status(page,"/api/v2/scenarios",401);
