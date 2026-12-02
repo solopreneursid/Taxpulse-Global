@@ -1,6 +1,6 @@
 // Review candidate only. Never import this module into a public calculator.
 import {isoDate} from "../../public/platform/jurisdictions.mjs";
-export const rule=Object.freeze({id:"gb-england-nonsavings-2026-27",version:2,market:"GB",region:"England",start:"2026-04-06",end:"2027-04-06",status:"draft",currency:"GBP",evidence:Object.freeze(["GB-TAX-2026","GB-NI-2026","GB-NI-EXAMPLE","GB-ANI","GB-CLASS4","GB-NI-ROUND","GB-BR-EXAMPLE","GB-CODES","GB-EXPENSES","GB-JOB-EXPENSE","GB-MIXED-NI","GB-NI-AMENDMENT"])});
+export const rule=Object.freeze({id:"gb-england-nonsavings-2026-27",version:3,market:"GB",region:"England",start:"2026-04-06",end:"2027-04-06",status:"draft",currency:"GBP",evidence:Object.freeze(["GB-TAX-2026","GB-NI-2026","GB-NI-EXAMPLE","GB-ANI","GB-CLASS4","GB-NI-ROUND","GB-BR-EXAMPLE","GB-CODES","GB-EXPENSES","GB-JOB-EXPENSE","GB-MIXED-NI","GB-NI-AMENDMENT","GB-NI-CASE1","GB-NI-CASE2","GB-NI-REG100","GB-PAYE-CUMULATIVE","GB-PAYE-SPEC"])});
 const pound=n=>BigInt(n)*100n;
 const min=(a,b)=>a<b?a:b,max=(a,b)=>a>b?a:b;
 function amount(v){if(typeof v!=="string"||!/^\d{1,9}$/.test(v))throw Error("This annual estimate accepts non-negative whole pounds only.");return pound(v)}
@@ -59,4 +59,28 @@ export function mixedClass4ExhaustedCandidate(input){
  if(main<cap)throw Error("Partial annual maximum cases require further verification; unsupported.");
  const chargeable=max(0n,profit-pound(12570)),due=roundHalfDown(chargeable*2n);
  return {rule:rule.id,version:rule.version,status:"draft-unreviewed",class4:asMoney(due),mainClass1Paid:asMoney(main),mainClass4Cap:asMoney(cap),limitations:["Only exhausted main-rate annual maximum (Case 3), no Class 2 element; main-rate Class 1 amount must be independently established, not total NICs. Other cases, refunds and Class 1 maximum adjustments unsupported."]};
+}
+
+export function cumulativeFlatPAYECandidate(input){
+ exact(input,["date","code","taxablePayToDate","currentPay","previousNetTax","confirmScope"]);date(input.date);
+ const rates={BR:20,D0:40,D1:45,NT:0};
+ if(input.confirmScope!==true||typeof input.code!=="string"||!Object.hasOwn(rates,input.code))throw Error("Only confirmed cumulative flat-rate codes.");
+ const ytd=amount(input.taxablePayToDate),current=amount(input.currentPay),previous=pennies(input.previousNetTax);
+ if(current>ytd)throw Error("Current taxable pay exceeds cumulative pay.");
+ const due=ytd*BigInt(rates[input.code])/100n,delta=due-previous;
+ // Reject rather than approximate overriding deduction limits.
+ if(delta>current/2n)throw Error("Overriding limit or unpaid tax adjustment requires separate payroll processing.");
+ return {rule:rule.id,version:rule.version,status:"draft-unreviewed",taxToDate:asMoney(due),withheld:asMoney(max(0n,delta)),refund:asMoney(max(0n,-delta)),limitations:["Whole-pound taxable pay; current pay equals relevant pay for limit test; no prior unpaid tax, special deductions, earlier employer adjustments or tax-code free pay. Confirmed cumulative flat codes only."]};
+}
+export function mixedClass4Candidate(input){
+ exact(input,["date","profit","mainClass1Paid","confirmScope"]);date(input.date);
+ if(input.confirmScope!==true)throw Error("Requires independently established main-rate Class 1 liability; no special adjustments or refunds.");
+ const profit=amount(input.profit),main=pennies(input.mainClass1Paid),lpl=pound(12570),upl=pound(50270);
+ const chargeable=max(0n,profit-lpl),mainBand=max(0n,min(profit,upl)-lpl),cap=(upl-lpl)*6n/100n;
+ const remaining=max(0n,cap-main);
+ // Retain rational arithmetic until final rounding: main-rate pence capped by remaining; residual profits at 2%.
+ const mainNumerator=min(mainBand*6n,remaining*100n);
+ const numerator=mainNumerator*2n+chargeable*6n;
+ const due=(numerator+149n)/300n;
+ return {rule:rule.id,version:rule.version,status:"draft-unreviewed",class4:asMoney(due),mainClass1Paid:asMoney(main),remainingMainRateCapacity:asMoney(remaining),limitations:["Draft annual maximum model; no Class 2 element from April 2024. No Class 1 annual-maximum refunds, deferment, special cases or filing rounding certification. Main-rate Class 1 must be independently supplied."]};
 }

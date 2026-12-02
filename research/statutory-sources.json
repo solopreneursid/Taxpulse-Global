@@ -61,6 +61,31 @@
       "id": "GB-NI-AMENDMENT",
       "url": "https://www.legislation.gov.uk/ukpga/2024/5/section/2",
       "finding": "2024 amendment substitutes 6% in annual maximum computation."
+    },
+    {
+      "id": "GB-NI-CASE1",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/national-insurance-manual/nim24176",
+      "finding": "Ordinary Class 4 maximum Case 1; no Class 2 element from 2024."
+    },
+    {
+      "id": "GB-NI-CASE2",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/national-insurance-manual/nim24177",
+      "finding": "Case 2 partial main-rate maximum; no Class 2 element from 2024."
+    },
+    {
+      "id": "GB-NI-REG100",
+      "url": "https://www.legislation.gov.uk/uksi/2001/1004/regulation/100",
+      "finding": "Regulation 100 annual maximum. Current rates and effective amendments require reviewer confirmation."
+    },
+    {
+      "id": "GB-PAYE-CUMULATIVE",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/paye-manual/paye11090",
+      "finding": "Cumulative BR, D codes and NT; refund treatment."
+    },
+    {
+      "id": "GB-PAYE-SPEC",
+      "url": "https://www.gov.uk/government/publications/payroll-technical-specifications-income-tax",
+      "finding": "HMRC specification version 24.0 February 2026; complete tax-table routines not yet implemented."
     }
   ]
 }

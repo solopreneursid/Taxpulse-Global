@@ -15,6 +15,6 @@ try{for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
  assert.ok((await page.locator("#pilot-status").innerText()).includes("not been sent"));
  }
  await page.goto(base+"/campaign/us-reserve.html");await page.locator("#analytics").waitFor();assert.equal(await page.locator("script[src*=cloudflareinsights]").count(),0);assert.equal(await page.locator("a.primary").getAttribute("href"),"/?market=US&experiment=reserve");
- await page.goto(base+"/research.html");await page.locator("#pilot-rows tr").first().waitFor();assert.equal(await page.locator("#pilot-rows tr").count(),9);assert.deepEqual(errors,[]);await context.close();
+ await page.goto(base+"/workspace.html");assert.equal(await page.locator(".site-nav [aria-current=page]").innerText(),"Scenario workspace");await page.goto(base+"/research.html");await page.locator("#pilot-rows tr").first().waitFor();assert.equal(await page.locator("#pilot-rows tr").count(),9);assert.deepEqual(errors,[]);await context.close();
  }}finally{await browser.close()}
 console.log("Desktop and mobile prototype browser checks passed.");

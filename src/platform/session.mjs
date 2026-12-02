@@ -1,4 +1,5 @@
 import {digest} from "./api.mjs";
+import {founderConsole} from "./founder.mjs";
 const cookieName="__Host-tp_session";
 const opaque=/^[A-Za-z0-9_-]{43}$/;
 const htmlHeaders={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; style-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"};
@@ -14,6 +15,7 @@ export async function handleSession(req,env){const url=new URL(req.url),db=env.P
  const ip=req.headers.get("CF-Connecting-IP");if(!ip)return page("Unavailable","<p>Access unavailable.</p>",503);
  try{if(!(await env.PLATFORM_RATE_LIMIT.limit({key:ip})).success)return page("Too many requests","<p>Try again later.</p>",429);
  if(req.method==="POST"&&req.headers.get("origin")!==url.origin)return page("Forbidden","<p>Invalid request origin.</p>",403);
+ if(url.pathname==="/account/founder")return founderConsole(req,db,await sessionPrincipal(req,db));
  if(url.pathname==="/account/login"&&req.method==="GET")return page("Private TaxPulse sign-in",'<p>Invitation-only test access. Do not use real financial data.</p><form method="post" action="/account/login"><label>Invitation token <input type="password" name="token" required maxlength="43" autocomplete="off"></label><button type="submit">Sign in</button></form>');
  if(url.pathname==="/account/login"&&req.method==="POST"){let form;try{form=await boundedForm(req)}catch{return page("Invalid sign-in","<p>Invalid request.</p>",400)}const token=form.get("token");if([...form.keys()].length!==1||!token||!opaque.test(token))return page("Sign-in failed","<p>Invalid or expired invitation.</p>",401);
  const hash=await digest(token),a=await db.prepare("SELECT a.id,t.expires_at FROM access_tokens t JOIN accounts a ON a.id=t.account_id WHERE t.digest=? AND t.revoked_at IS NULL AND t.expires_at>unixepoch() AND a.disabled=0").bind(hash).first();if(!a)return page("Sign-in failed","<p>Invalid or expired invitation.</p>",401);
@@ -21,7 +23,7 @@ export async function handleSession(req,env){const url=new URL(req.url),db=env.P
  await db.prepare("DELETE FROM sessions WHERE account_id=? AND expires_at<=unixepoch()").bind(a.id).run();const old=readSession(req);if(old)await db.prepare("DELETE FROM sessions WHERE digest=?").bind(await digest(old)).run();
  await db.prepare("INSERT INTO sessions(digest,account_id,token_digest,expires_at) VALUES(?,?,?,?)").bind(await digest(value),a.id,hash,now+age).run();return redirect("/account",cookie(value,age))}
  if(url.pathname==="/account/logout"&&req.method==="POST"){const value=readSession(req);if(value)await db.prepare("DELETE FROM sessions WHERE digest=?").bind(await digest(value)).run();return redirect("/account/login",cookie("",0))}
- if(url.pathname==="/account"&&req.method==="GET"){const a=await sessionPrincipal(req,db);if(!a)return redirect("/account/login",cookie("",0));return page("TaxPulse private account",'<p>Signed in. This is a synthetic-data acceptance environment, not a commercial account.</p><p><a href="/api/v2/scenarios">View saved scenarios</a> · <a href="/api/v2/account/export">Export account data</a></p><form method="post" action="/account/logout"><button type="submit">Sign out</button></form>')}
+ if(url.pathname==="/account"&&req.method==="GET"){const a=await sessionPrincipal(req,db);if(!a)return redirect("/account/login",cookie("",0));if(a.role==="owner")return new Response(null,{status:303,headers:{Location:"/account/founder","Cache-Control":"no-store"}});return page("TaxPulse private account",'<p>Signed in. This is a synthetic-data acceptance environment, not a commercial account.</p><p><a href="/api/v2/scenarios">View saved scenarios</a> · <a href="/api/v2/account/export">Export account data</a></p><form method="post" action="/account/logout"><button type="submit">Sign out</button></form>')}
  return page("Not found","<p>Unknown account operation.</p>",404);
  }catch{return page("Unavailable","<p>Account service unavailable.</p>",503)}
 }
