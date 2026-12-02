@@ -14,3 +14,5 @@ Structured records include all profile categories. Book payload schema 2 adds sc
 
 ## Public economic context
 Capture script requests fixed ECB daily XML and World Bank historical CPI indicator URLs, with timeout, response-size bounds, SHA-256, source dates, and fail-visible unavailable status. Static data is produced at build time; the browser requests only the same-origin snapshot. FX older than seven days is rejected; historical CPI observations carry year labels and do not become forecast inputs. Manual rate remains explicit. No live quote, automatic daily refresh, or independent statistical assurance claimed. No personal data sent to public providers. Build integration and actual acquisition require verification.
+
+Pages build command configured for the existing greenfield project: run all five product/crypto/reference test files before capturing public economic context. Source acquisition failure produces explicit unavailable status; test failure prevents replacement deployment. This is a build-time acquisition, not guaranteed daily refresh. No new service or subscription. Latest build and full browser acceptance remain separate verification gates.

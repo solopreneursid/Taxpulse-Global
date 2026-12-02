@@ -3,7 +3,7 @@ import {initReferences} from "./reference-ui.mjs";
 import {initAdvanced} from "./advanced-ui.mjs";
 import {openProfile} from "./profile-vault.mjs";
 import {money,format,decimal} from "./money.mjs";
-const $=id=>document.getElementById(id),profileForm=$("profile-form"),key="taxpulse.profile.v1";let profile=null,revision=0,busy=false,advanced=null;const panels=[...document.querySelectorAll("[data-panel]")],nav=[...document.querySelectorAll("[data-section]")];
+const $=id=>document.getElementById(id),profileForm=$("profile-form"),key="taxpulse.profile.v1";let profile=null,revision=0,busy=false,advanced=null,references=null;const panels=[...document.querySelectorAll("[data-panel]")],nav=[...document.querySelectorAll("[data-section]")];
 function msg(t){$("status").textContent=t}
 function show(section){advanced?.dismiss();if(!panels.some(p=>p.dataset.panel===section))return;for(const p of panels)p.hidden=p.dataset.panel!==section;for(const b of nav)b.dataset.section===section?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");msg("");}
 for(const b of [...nav,...document.querySelectorAll("[data-go]")])b.addEventListener("click",()=>show(b.dataset.section||b.dataset.go));
@@ -12,7 +12,7 @@ function card(label,value){const a=document.createElement("div");a.className="me
 function render(el,rows){el.replaceChildren(...rows.map(([k,v])=>card(k,typeof v==="object"?fmt(v):String(v))));el.hidden=false;}
 function clearResults(){for(const k of ["simulator","planner","independent"]){$(k+"-result").hidden=true;$(k+"-result").replaceChildren()}}
 function populate(p){profileForm.elements.market.value=p.market;for(const k of profileFields)profileForm.elements[k].value=p[k];}
-function apply(v){const next=validateProfile(v),o=overview(next);profile=next;revision++;populate(next);advanced?.profileChanged(next);clearResults();$("profile-status").textContent="Active profile · "+o.currency;$("overview-empty").hidden=true;render($("overview-metrics"),[["Monthly cash income",o.income],["Monthly spending",o.expenses],["Additional tax reserve",o.reserve],["Monthly surplus / deficit",o.monthly],["Accessible cash",o.savings],["Estimated net worth",o.netWorth],["Zero-income cash runway",o.runwayMonths===null?"No spending entered":o.runwayMonths+" whole months"]]);}
+function apply(v){const next=validateProfile(v),o=overview(next);profile=next;revision++;populate(next);advanced?.profileChanged(next);references?.clear();clearResults();$("profile-status").textContent="Active profile · "+o.currency;$("overview-empty").hidden=true;render($("overview-metrics"),[["Monthly cash income",o.income],["Monthly spending",o.expenses],["Additional tax reserve",o.reserve],["Monthly surplus / deficit",o.monthly],["Accessible cash",o.savings],["Estimated net worth",o.netWorth],["Zero-income cash runway",o.runwayMonths===null?"No spending entered":o.runwayMonths+" whole months"]]);}
 function readForm(form){return Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,String(v).trim()]));}
 function need(){if(!profile)throw Error("Apply a financial profile first.");return profile;}
 function guard(fn){try{fn()}catch(e){msg(e instanceof Error?e.message:"Operation failed.");}}
@@ -23,7 +23,7 @@ profileForm.addEventListener("input",()=>{msg("Profile edits are not applied yet
 $("example").addEventListener("click",()=>guard(()=>{apply({schema:1,market:"GB",salary:"3200",independent:"400",otherIncome:"0",housing:"1100",essentials:"450",discretionary:"250",workCosts:"180",debtPayments:"150",reserve:"100",savings:"6000",otherAssets:"10000",debtBalance:"3000"});currentBudget();msg("Fictional example applied. Nothing saved.");}));
 async function loadEarlier(){if(busy)return;busy=true;const start=revision,pass=$("passphrase").value;$("passphrase").value="";$("load").disabled=true;try{const raw=localStorage.getItem(key);if(!raw)throw Error("No earlier profile on this device.");const decoded=await openProfile(raw,pass);if(start!==revision)throw Error("Profile changed during load; retry.");apply(decoded);currentBudget();msg("Earlier profile imported. Save a new encrypted decision book.");}catch(e){msg(e instanceof Error?e.message:"Profile import failed.")}finally{busy=false;$("load").disabled=false;}}
 $("load").addEventListener("click",loadEarlier);
-$("clear").addEventListener("click",()=>{profile=null;revision++;$("passphrase").value="";profileForm.reset();for(const f of document.querySelectorAll("main form"))f.reset();clearResults();$("overview-metrics").hidden=true;$("overview-metrics").replaceChildren();$("overview-empty").hidden=false;$("profile-status").textContent="No profile applied";$("import").value="";let failed=false;try{advanced?.clear()}catch{failed=true}try{localStorage.removeItem(key)}catch{failed=true}msg(failed?"In-memory profile cleared. Some browser storage could not be cleared; use browser settings.":"Profile, decision book and saved browser copies cleared. Downloaded files are not removed.");});
+$("clear").addEventListener("click",()=>{profile=null;revision++;references?.clear();$("passphrase").value="";profileForm.reset();for(const f of document.querySelectorAll("main form"))f.reset();clearResults();$("overview-metrics").hidden=true;$("overview-metrics").replaceChildren();$("overview-empty").hidden=false;$("profile-status").textContent="No profile applied";$("import").value="";let failed=false;try{advanced?.clear()}catch{failed=true}try{localStorage.removeItem(key)}catch{failed=true}msg(failed?"In-memory profile cleared. Some browser storage could not be cleared; use browser settings.":"Profile, decision book and saved browser copies cleared. Downloaded files are not removed.");});
 $("import").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;const start=revision;try{if(file.size>16384)throw Error("Profile file exceeds 16 KB.");const parsed=JSON.parse(await file.text());if(start!==revision)throw Error("Profile changed during import; retry.");apply(parsed);currentBudget();msg("Profile imported into this tab; not saved.")}catch(err){msg(err instanceof Error?err.message:"Invalid profile.")}finally{e.target.value=""}});
 $("copy-budget").addEventListener("click",()=>guard(()=>{currentBudget();msg("Current budget copied.");}));
 const entries=(r,labels)=>labels.map(([k,l])=>[l,r[k]]);
@@ -34,4 +34,4 @@ bind("independent",(p,f,out)=>render(out,entries(independentTarget(p,{...f,hours
 
 advanced=initAdvanced({need,apply,currentBudget,msg});
 
-initReferences(need);
+references=initReferences(need);
