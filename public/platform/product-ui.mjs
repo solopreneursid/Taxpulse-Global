@@ -14,7 +14,7 @@ function apply(v){const next=validateProfile(v),o=overview(next);profile=next;re
 function readForm(form){return Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,String(v).trim()]));}
 function need(){if(!profile)throw Error("Apply a financial profile first.");return profile;}
 function guard(fn){try{fn()}catch(e){msg(e instanceof Error?e.message:"Operation failed.");}}
-function currentBudget(){const o=overview(need()),f=$("simulator-form");f.elements.income.value=dec(o.income);f.elements.expenses.value=dec(o.expenses);f.elements.reserve.value=dec(o.reserve);}
+function currentBudget(){const o=overview(need()),f=$("simulator-form");f.elements.income.value=dec(o.income);f.elements.expenses.value=dec(o.expenses);f.elements.reserve.value=dec(o.reserve);$("simulator-result").hidden=true;$("simulator-result").replaceChildren();}
 profileForm.addEventListener("submit",e=>{e.preventDefault();guard(()=>{apply({schema:1,...readForm(profileForm)});currentBudget();msg("Profile applied in this tab. Save explicitly to retain it.");})});
 profileForm.addEventListener("input",()=>{msg("Profile edits are not applied yet. Select Apply profile to update the tools.");});
 $("example").addEventListener("click",()=>guard(()=>{apply({schema:1,market:"GB",salary:"3200",independent:"400",otherIncome:"0",housing:"1100",essentials:"450",discretionary:"250",workCosts:"180",debtPayments:"150",reserve:"100",savings:"6000",otherAssets:"10000",debtBalance:"3000"});currentBudget();msg("Fictional example applied. Nothing saved.");}));
