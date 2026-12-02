@@ -14,11 +14,11 @@
   "excluded": [
     "regional PAYE variants",
     "irregular payroll",
-    "directors NIC",
-    "Freeport and Investment Zone NIC",
     "automatic category eligibility",
     "full reporting and filing",
-    "special combined contribution arrangements"
+    "special combined contribution arrangements",
+    "directors outside confirmed fixed-category A/M and regular weekly alternative or annual method",
+    "unconfirmed zone eligibility and category changes"
   ],
   "releaseGates": {
     "independentStatutoryReview": false,
@@ -27,5 +27,13 @@
     "offProviderBackup": false,
     "hostedAccountLifecycle": false,
     "publicActivation": false
-  }
+  },
+  "additionalDraftCoverage": {
+    "commit": "7422c2db54a6d1c8c78aaa1a9268da27a9b4e857",
+    "freeportAndInvestmentZone": 448,
+    "directors": 102,
+    "directComparison": "passed",
+    "fullCIPendingAtRecord": true
+  },
+  "lastVerifiedOperationalCI": 46901800021
 }
