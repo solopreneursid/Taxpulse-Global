@@ -1,7 +1,7 @@
 import {spawn,spawnSync} from "node:child_process";
 import {setTimeout as delay} from "node:timers/promises";
 const run=(cmd,args,timeout=120000)=>{const r=spawnSync(cmd,args,{stdio:"inherit",timeout});if(r.status!==0)throw Error(cmd+" failed: "+(r.error?.message??r.status))};
-run(process.execPath,["--test","test/product.test.mjs","test/profile-vault.test.mjs","test/advanced.test.mjs","test/life-planning.test.mjs","test/reference-data.test.mjs","test/integrated.test.mjs"]);
+run(process.execPath,["--test","test/product.test.mjs","test/profile-vault.test.mjs","test/advanced.test.mjs","test/life-planning.test.mjs","test/reference-data.test.mjs","test/integrated.test.mjs","test/book-sync.test.mjs"]);
 run(process.execPath,["scripts/capture-reference-data.mjs"]);
 run("npm",["install","--no-save","--package-lock=false","--ignore-scripts","playwright@1.58.2"]);
 run("npx",["--no-install","playwright","install","chromium"],180000);

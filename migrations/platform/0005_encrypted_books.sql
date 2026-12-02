@@ -1,0 +1,1 @@
+CREATE TABLE encrypted_books(account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 2147483647),envelope TEXT CHECK(envelope IS NULL OR (length(envelope)<=180000 AND json_valid(envelope))),updated_at INTEGER NOT NULL DEFAULT(unixepoch()));
