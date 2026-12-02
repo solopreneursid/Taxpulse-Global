@@ -86,6 +86,11 @@
       "id": "GB-PAYE-SPEC",
       "url": "https://www.gov.uk/government/publications/payroll-technical-specifications-income-tax",
       "finding": "HMRC specification version 24.0 February 2026; complete tax-table routines not yet implemented."
+    },
+    {
+      "id": "GB-PAYE-SPEC-ODT",
+      "url": "https://assets.publishing.service.gov.uk/media/698c9824bd090be481c2879a/PAYErout-v24-0.odt",
+      "finding": "Actual linked HMRC PAYE table routines technical specification v24.0; acquisition and interpretation required before full PAYE implementation."
     }
   ]
 }
