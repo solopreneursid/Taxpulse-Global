@@ -1,8 +1,7 @@
-import {validatePlans,validateIntegrated,integratedPlan} from "./integrated.mjs";
-import {overview,validateProfile} from "./product.mjs";
-import {money,format} from "./money.mjs";
+import {validatePlans} from "./integrated.mjs";
+import {validateProfile} from "./product.mjs";
 export function initIntegrated(api){
- const $=id=>document.getElementById(id),form=f=>Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,String(v).trim()])),clone=x=>JSON.parse(JSON.stringify(x)),today=()=>new Date().toISOString().slice(0,10),fmt=v=>format(money(v.currency,BigInt(v.minor)));
+ const $=id=>document.getElementById(id),form=f=>Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,String(v).trim()])),clone=x=>JSON.parse(JSON.stringify(x)),today=()=>new Date().toISOString().slice(0,10);
  let draft=null,editing=null,plans=[];
  const safe=f=>{try{f()}catch(e){api.msg(e instanceof Error?e.message:"Plan operation failed.")}};
  function list(el,rows,describe,remove,load){el.replaceChildren();for(const [i,row] of rows.entries()){const div=document.createElement("div");div.className="record-row";const span=document.createElement("span");span.textContent=describe(row);div.append(span);if(load){const b=document.createElement("button");b.type="button";b.textContent="Edit";b.addEventListener("click",()=>safe(()=>load(i)));div.append(b)}const b=document.createElement("button");b.type="button";b.textContent="Remove";b.addEventListener("click",()=>safe(()=>remove(i)));div.append(b);el.append(div)}}
@@ -18,7 +17,7 @@ export function initIntegrated(api){
  $("integrated-run").addEventListener("click",()=>safe(()=>{const p=readDraft();api.show(p.profile,"integrated",p.label,p.input);api.msg("Integrated plan calculated. Review conflicts and funding gaps.")}));
  function save(copy){const p=readDraft(),next=clone(plans);if(editing!==null&&!copy)next[editing]=p;else next.push(p);plans=validatePlans(next);if(editing===null||copy)editing=plans.length-1;put(p);api.changed();renderPlans();api.msg("Editable plan saved in memory. Save encrypted book to retain it.")} 
  $("integrated-save").addEventListener("click",()=>safe(()=>save(false)));$("integrated-copy").addEventListener("click",()=>safe(()=>save(true)));
- $("integrated-compare").addEventListener("submit",e=>{e.preventDefault();safe(()=>{const {left,right}=form(e.target),l=plans[Number(left)],r=plans[Number(right)];if(!l||!r||left===right)throw Error("Choose two distinct saved plans.");api.show(l.profile,"comparison",l.label+" vs "+r.label,{left:l,right:r})})});
+ $("integrated-compare").addEventListener("submit",e=>{e.preventDefault();safe(()=>{const {left,right}=form(e.target),l=plans[Number(left)],r=plans[Number(right)];if(!l||!r||left===right)throw Error("Choose two distinct saved plans.");api.show(l.profile,"comparison","Plan comparison",{left:l,right:r})})});
  $("integrated-dashboard").addEventListener("click",()=>safe(()=>{if(!plans.length)throw Error("Save an integrated plan first.");const p=plans.at(-1);api.show(p.profile,"integrated",p.label,p.input)}));
  renderDraft();renderPlans();return {get:()=>clone(plans),restore(v){plans=validatePlans(v);draft=null;editing=null;renderDraft();renderPlans()},clear(){plans=[];draft=null;editing=null;renderDraft();renderPlans()}};
 }
