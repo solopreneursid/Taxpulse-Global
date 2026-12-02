@@ -4,7 +4,9 @@
     "https://www.gov.uk/api/content/guidance/rates-and-thresholds-for-employers-2026-to-2027",
     "https://www.gov.uk/api/content/national-insurance-rates-letters",
     "https://www.gov.uk/api/content/self-employed-national-insurance-rates",
-    "https://www.gov.uk/api/content/guidance/adjusted-net-income"
+    "https://www.gov.uk/api/content/guidance/adjusted-net-income",
+    "https://www.gov.uk/api/content/government/consultations/timely-payments-in-income-tax-self-assessment/outcome/timely-payments-in-income-tax-self-assessment-itsa-summary-of-responses",
+    "https://www.gov.uk/api/content/government/statistics/making-tax-digital-for-income-tax-business-population-statistics/making-tax-digital-for-income-tax-business-population-statistics-commentary"
   ],
   "baseline": null,
   "policy": "Official public GOV.UK content API only. No automatic rule changes. Missing baseline is observation only."
