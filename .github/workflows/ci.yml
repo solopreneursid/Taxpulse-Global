@@ -24,6 +24,7 @@ jobs:
           for attempt in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
           node scripts/browser-check.mjs
           node scripts/platform-browser-check.mjs
+          node scripts/account-browser-check.mjs
           node scripts/market-review.mjs > /tmp/taxpulse-market-review.json
           node scripts/sync-market-review.mjs --check
           node --check scripts/platform-admin.mjs
