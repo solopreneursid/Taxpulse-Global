@@ -23,7 +23,7 @@ export async function capture(source, fetcher=fetch){
  const bytes=Buffer.concat(chunks);return {bytes,sha256:sha(bytes),size,media,retrievedAt:new Date().toISOString(),url:url.href,id:source.id};
 }
 export async function archive(sources,dir,fetcher=fetch){
- if(!Array.isArray(sources)||sources.length<1||sources.length>16||new Set(sources.map(s=>s.id)).size!==sources.length)throw Error("Invalid source registry");
+ if(!Array.isArray(sources)||sources.length<1||sources.length>24||new Set(sources.map(s=>s.id)).size!==sources.length)throw Error("Invalid source registry");
  await mkdir(join(dir,"objects"),{recursive:true});const rows=[];
  for(const source of sources){try{const {bytes,...metadata}=await capture(source,fetcher);const filename=metadata.sha256+".bin";try{await writeFile(join(dir,"objects",filename),bytes,{flag:"wx"})}catch(e){if(e.code!=="EEXIST"||sha(await readFile(join(dir,"objects",filename)))!==metadata.sha256)throw e}rows.push({...metadata,status:"captured",object:"objects/"+filename});}catch(e){rows.push({id:source.id,url:source.url,status:"unavailable",error:String(e.message).slice(0,200)});}}
  const manifest={schema:1,classification:"public statutory evidence; unreviewed",rows};const encoded=Buffer.from(JSON.stringify(manifest,null,2)+"\n");await writeFile(join(dir,"manifest.json"),encoded);await writeFile(join(dir,"manifest.sha256"),sha(encoded)+"  manifest.json\n");return manifest;
