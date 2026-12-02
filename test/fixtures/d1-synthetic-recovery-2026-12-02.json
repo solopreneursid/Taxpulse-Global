@@ -1,0 +1,65 @@
+{
+  "classification": "synthetic rows read from isolated D1 recovery database; not provider SQL dump",
+  "observedAt": "2026-12-02",
+  "tables": {
+    "accounts": [
+      {
+        "id": "synthetic-off-provider-20261202",
+        "role": "member",
+        "disabled": 0,
+        "created_at": 1796223072
+      }
+    ],
+    "access_tokens": [
+      {
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "account_id": "synthetic-off-provider-20261202",
+        "expires_at": 1796309473,
+        "revoked_at": 1796223074
+      },
+      {
+        "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "account_id": "synthetic-off-provider-20261202",
+        "expires_at": 1796309474,
+        "revoked_at": null
+      }
+    ],
+    "sessions": [],
+    "scenarios": [
+      {
+        "id": "synthetic-scenario",
+        "account_id": "synthetic-off-provider-20261202",
+        "scenario_json": "{\"synthetic\":true}",
+        "created_at": 1796223074
+      }
+    ],
+    "customer_recovery": [
+      {
+        "account_id": "synthetic-off-provider-20261202",
+        "recovery_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "access_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "access_expires": 1796309474,
+        "recovery_expires": 1796309474,
+        "generation": 2,
+        "consent_version": "synthetic-pilot-v1",
+        "created_at": 1796223073
+      }
+    ],
+    "enrollment_budget": [
+      {
+        "id": 1,
+        "admitted": 1
+      }
+    ],
+    "recovery_probe": [
+      {
+        "id": 1,
+        "value": "before-restore"
+      }
+    ],
+    "evidence": [],
+    "rule_metadata": [],
+    "rule_evidence": [],
+    "source_observations": []
+  }
+}

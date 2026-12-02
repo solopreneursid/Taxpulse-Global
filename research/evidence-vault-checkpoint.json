@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "bucket": "taxpulse-statutory-evidence",
+  "key": "archives/taxpulse-statutory-evidence-2026-12-02.zip",
+  "archiveName": "taxpulse-statutory-evidence-2026-12-02.zip",
+  "archiveSha256": "46172b58ed9afbcd10f913b9c6b5eb63097e89bd9b54c9828f5c53354c063e34",
+  "manifestSha256": "6aad87f5a4ad1df4f7dcbeb6e875b95b53bdef43e01266f1b21f8672b55d6ffc",
+  "bytes": 907040,
+  "documents": 24,
+  "workflow": 46905628758,
+  "artifact": 15618606336,
+  "indexKey": "index/2026-12-02-46905628758.json",
+  "classification": "public statutory documents; unreviewed",
+  "archiveUploadVerified": false
+}
