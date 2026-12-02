@@ -1,6 +1,6 @@
 // Review candidate only. Never import this module into a public calculator.
 import {isoDate} from "../../public/platform/jurisdictions.mjs";
-export const rule=Object.freeze({id:"gb-england-nonsavings-2026-27",version:4,market:"GB",region:"England",start:"2026-04-06",end:"2027-04-06",status:"draft",currency:"GBP",evidence:Object.freeze(["GB-TAX-2026","GB-NI-2026","GB-NI-EXAMPLE","GB-ANI","GB-CLASS4","GB-NI-ROUND","GB-BR-EXAMPLE","GB-CODES","GB-EXPENSES","GB-JOB-EXPENSE","GB-MIXED-NI","GB-NI-AMENDMENT","GB-NI-CASE1","GB-NI-CASE2","GB-NI-REG100","GB-PAYE-CUMULATIVE","GB-PAYE-SPEC"])});
+export const rule=Object.freeze({id:"gb-england-nonsavings-2026-27",version:5,market:"GB",region:"England",start:"2026-04-06",end:"2027-04-06",status:"draft",currency:"GBP",evidence:Object.freeze(["GB-TAX-2026","GB-NI-2026","GB-NI-EXAMPLE","GB-ANI","GB-CLASS4","GB-NI-ROUND","GB-BR-EXAMPLE","GB-CODES","GB-EXPENSES","GB-JOB-EXPENSE","GB-MIXED-NI","GB-NI-AMENDMENT","GB-NI-CASE1","GB-NI-CASE2","GB-NI-REG100","GB-PAYE-CUMULATIVE","GB-PAYE-SPEC"])});
 const pound=n=>BigInt(n)*100n;
 const min=(a,b)=>a<b?a:b,max=(a,b)=>a>b?a:b;
 function amount(v){if(typeof v!=="string"||!/^\d{1,9}$/.test(v))throw Error("This annual estimate accepts non-negative whole pounds only.");return pound(v)}
@@ -84,5 +84,7 @@ export function mixedClass4Candidate(input){
  const mainNumerator=min(mainBand*6n,remaining*100n);
  const numerator=mainNumerator*2n+chargeable*6n;
  const due=(numerator+149n)/300n;
- return {rule:rule.id,version:rule.version,status:"draft-unreviewed",class4:asMoney(due),mainClass1Paid:asMoney(main),remainingMainRateCapacity:asMoney(remaining),limitations:["Draft annual maximum model; no Class 2 element from April 2024. No Class 1 annual-maximum refunds, deferment, special cases or filing rounding certification. Main-rate Class 1 must be independently supplied."]};
+ const initial=roundHalfDown(mainBand*6n+max(0n,profit-upl)*2n);
+ const reduction=max(0n,initial-due);
+ return {rule:rule.id,version:rule.version,status:"draft-unreviewed",class4:asMoney(due),estimatedAdjustedClass4:asMoney(due),initialClass4Liability:asMoney(initial),potentialAnnualMaximumReduction:asMoney(reduction),mainClass1Paid:asMoney(main),remainingMainRateCapacity:asMoney(remaining),limitations:["Regulation 100(6) distinguishes initial full liability from any subsequent annual maximum adjustment. The class4 field is the estimated adjusted liability, not the initial amount payable; no automatic refund or reduced payment instruction.","Draft annual maximum model; no Class 2 element from April 2024. No Class 1 annual-maximum refunds, deferment, reduced-rate elections, special cases or filing rounding certification. Main-rate Class 1 must be independently supplied."]};
 }
