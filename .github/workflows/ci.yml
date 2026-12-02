@@ -25,6 +25,7 @@ jobs:
           node scripts/browser-check.mjs
           node scripts/platform-browser-check.mjs
           node scripts/product-browser-check.mjs
+          node scripts/advanced-browser-check.mjs
           node scripts/account-browser-check.mjs
           node scripts/market-review.mjs > /tmp/taxpulse-market-review.json
           node scripts/sync-market-review.mjs --check
@@ -36,6 +37,7 @@ jobs:
           node scripts/browser-check.mjs
           node scripts/platform-browser-check.mjs
           node scripts/product-browser-check.mjs
+          node scripts/advanced-browser-check.mjs
       - name: Diagnostic analytics delivery (non-customer)
         run: node scripts/analytics-check.mjs
   evidence-capture:
