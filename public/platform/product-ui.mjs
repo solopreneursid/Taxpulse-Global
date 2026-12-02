@@ -1,4 +1,5 @@
 import {validateProfile,profileFields,overview,scenarios,reservePlan,independentTarget} from "./product.mjs";
+import {initReferences} from "./reference-ui.mjs";
 import {initAdvanced} from "./advanced-ui.mjs";
 import {openProfile} from "./profile-vault.mjs";
 import {money,format,decimal} from "./money.mjs";
@@ -17,6 +18,7 @@ function need(){if(!profile)throw Error("Apply a financial profile first.");retu
 function guard(fn){try{fn()}catch(e){msg(e instanceof Error?e.message:"Operation failed.");}}
 function currentBudget(){const o=overview(need()),f=$("simulator-form");f.elements.income.value=dec(o.income);f.elements.expenses.value=dec(o.expenses);f.elements.reserve.value=dec(o.reserve);$("simulator-result").hidden=true;$("simulator-result").replaceChildren();}
 profileForm.addEventListener("submit",e=>{e.preventDefault();guard(()=>{apply({schema:1,...readForm(profileForm)});currentBudget();msg("Profile applied in this tab. Save explicitly to retain it.");})});
+profileForm.elements.market.addEventListener("change",()=>{if(profile&&profileForm.elements.market.value!==profile.market){for(const k of profileFields)profileForm.elements[k].value="0";msg("New currency selected. Enter new amounts; no automatic conversion. Save your existing book first if you want to retain its records.")}});
 profileForm.addEventListener("input",()=>{msg("Profile edits are not applied yet. Select Apply profile to update the tools.");});
 $("example").addEventListener("click",()=>guard(()=>{apply({schema:1,market:"GB",salary:"3200",independent:"400",otherIncome:"0",housing:"1100",essentials:"450",discretionary:"250",workCosts:"180",debtPayments:"150",reserve:"100",savings:"6000",otherAssets:"10000",debtBalance:"3000"});currentBudget();msg("Fictional example applied. Nothing saved.");}));
 async function loadEarlier(){if(busy)return;busy=true;const start=revision,pass=$("passphrase").value;$("passphrase").value="";$("load").disabled=true;try{const raw=localStorage.getItem(key);if(!raw)throw Error("No earlier profile on this device.");const decoded=await openProfile(raw,pass);if(start!==revision)throw Error("Profile changed during load; retry.");apply(decoded);currentBudget();msg("Earlier profile imported. Save a new encrypted decision book.");}catch(e){msg(e instanceof Error?e.message:"Profile import failed.")}finally{busy=false;$("load").disabled=false;}}
@@ -31,3 +33,5 @@ bind("planner",(p,f,out)=>render(out,entries(reservePlan(p,{...f,months:Number(f
 bind("independent",(p,f,out)=>render(out,entries(independentTarget(p,{...f,hours:Number(f.hours)}),[["monthlyRevenue","Required monthly revenue"],["annualRevenue","Annual revenue target"],["hourlyRevenue","Minimum modeled billable hourly revenue"]])));
 
 advanced=initAdvanced({need,apply,currentBudget,msg});
+
+initReferences(need);
