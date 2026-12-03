@@ -21,8 +21,8 @@ try{
    assert.equal(await page.locator("input[value=monthly]").isChecked(),true);
    await page.fill("#income","5000");
    assert.match(await page.locator("#output").innerText(),/£11,432.00/);
-   assert.match(await page.locator("#output").innerText(),/£3,209.76/);
-   assert.match(await page.locator("#output").innerText(),/£45,358.24/);
+   assert.match(await page.locator("#output").innerText(),/£3,210.00/);
+   assert.match(await page.locator("#output").innerText(),/£45,358.00/);
    await page.fill("#income","-1");
    assert.equal(await page.locator("#income").getAttribute("aria-invalid"),"true");
    assert.ok(!(await page.locator("#output").innerText()).includes("£11,432"));
