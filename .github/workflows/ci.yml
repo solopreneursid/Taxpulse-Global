@@ -31,6 +31,7 @@ jobs:
           node scripts/integrated-browser-check.mjs
           node scripts/account-browser-check.mjs
           node scripts/tax-calculator-browser-check.mjs
+          node scripts/global-tax-browser-check.mjs
           node scripts/market-review.mjs > /tmp/taxpulse-market-review.json
           node scripts/sync-market-review.mjs --check
           node --check scripts/platform-admin.mjs

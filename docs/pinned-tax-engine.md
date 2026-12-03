@@ -1,0 +1,2 @@
+# Pinned preview engines
+Exact source commit 6d8917324ecb73f3edf6aa65392491deded0db70 from main; selected modules and data are copied by blob SHA. All results are sample-only, unverified. England uses shared greenfield engine. Other jurisdiction scopes are narrowly defined, not full payroll or tax filing. No production changes. India GST omitted pending classification review. Comparison uses separate currencies, not FX or purchasing power. Registry snapshots are static and do not authorize publication.
