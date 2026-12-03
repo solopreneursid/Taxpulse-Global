@@ -15,14 +15,16 @@ function render(){
     row(list,"Personal allowance used",money(r.allowance));
     row(list,"Taxable income",money(r.taxable));
     row(list,"Effective income tax rate",(Number(r.effectiveRateHundredths)/100).toFixed(2)+"%");
-    row(list,"Annual income after income tax",money(r.afterTax));
-    row(list,"Average monthly income after income tax",money(r.monthlyAfterTax));
+    row(list,"Annual income tax",money(r.tax));
+    row(list,"Employee National Insurance",money(r.employeeNI));
+    row(list,"Annual salary after tax and NI",money(r.net));
+    row(list,"Average monthly salary after tax and NI",money(r.monthlyNet));
     const details=document.createElement("details"),bands=document.createElement("dl");
     details.append(element("summary","View income tax brackets"));
     for(const b of r.breakdown)row(bands,b.rate+"% band · "+money(b.amount),money(b.tax));
     if(!r.breakdown.length)bands.append(element("p","No taxable income."));
     details.append(bands,element("p","Individual band rounding may differ from the rounded total by one penny."));
-    output.replaceChildren(element("p","Estimated annual income tax"),element("p",money(r.tax),"total"),list,details);
+    output.replaceChildren(element("p","Estimated annual salary after tax and NI"),element("p",money(r.net),"total"),list,details);
   }catch(e){income.setAttribute("aria-invalid","true");error.textContent=e.message;output.replaceChildren(element("p","Enter a supported income to see results."));}
 }
 income.addEventListener("input",render);

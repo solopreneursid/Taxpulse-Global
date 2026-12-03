@@ -17,9 +17,12 @@ try{
    assert.match(await page.locator("#output").innerText(),/£7,486.00/);
    await page.locator("#output details summary").click();
    assert.match(await page.locator("#output details").innerText(),/20% band/);
-   await page.locator("input[value=monthly]").check();
+   await page.locator(".period label").nth(1).click();
+   assert.equal(await page.locator("input[value=monthly]").isChecked(),true);
    await page.fill("#income","5000");
    assert.match(await page.locator("#output").innerText(),/£11,432.00/);
+   assert.match(await page.locator("#output").innerText(),/£3,209.76/);
+   assert.match(await page.locator("#output").innerText(),/£45,358.24/);
    await page.fill("#income","-1");
    assert.equal(await page.locator("#income").getAttribute("aria-invalid"),"true");
    assert.ok(!(await page.locator("#output").innerText()).includes("£11,432"));
