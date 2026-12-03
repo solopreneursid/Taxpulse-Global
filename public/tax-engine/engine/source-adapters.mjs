@@ -124,8 +124,12 @@ export function extractUkIncomeBands(html){
  const taper=unique(/Your personal allowance goes down by £([\d,]+) for every £([\d,]+) that your adjusted net income is above £([\d,]+)\. This means your allowance is zero if your income is £([\d,]+) or above\./g);
  const [reduction,step,start,zero]=taper.slice(1).map(pounds);
  if(!a||reduction!==1||step<1||step>100||start<a||start+a*step!==zero)throw Error('Unsupported UK taper');
- const ts=tables(html).filter(t=>t.some(row=>row.join('|')==='Band|Taxable income|Tax rate'));
- if(ts.length!==1)throw Error('Ambiguous UK income table');
+ // GOV.UK may render repeated responsive tables. Accept only identical normalized tables;
+ // do not select one of two conflicting versions or guess missing cells.
+ const all=tables(html).map(t=>t.map(row=>row.map(c=>c.replace(/[\u200B\uFEFF]/g,'').replace(/\s+/g,' ').trim())));
+ const matches=all.filter(t=>t.some(row=>row.join('|').toLowerCase()==='band|taxable income|tax rate'));
+ const ts=[...new Map(matches.map(t=>[JSON.stringify(t),t])).values()];
+ if(ts.length!==1)throw Error('Ambiguous UK income table; matches='+matches.length+', distinct='+ts.length+', headers='+all.map(t=>(t[0]||[]).join('|')).join(';').slice(0,100));
  const row=label=>{const matches=ts[0].filter(r=>r[0]===label);if(matches.length!==1||matches[0].length!==3)throw Error('Missing UK band');return matches[0];};
  const match=(s,re)=>{const m=s.match(re);if(!m)throw Error('Invalid UK income band');return m.slice(1).map(pounds);};
  const allowance=row('Personal Allowance'),basic=row('Basic rate'),higher=row('Higher rate'),additional=row('Additional rate');
