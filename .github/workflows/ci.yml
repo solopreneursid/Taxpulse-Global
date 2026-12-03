@@ -80,6 +80,16 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/source-watch.mjs > source-observations.json
+      - name: Extract official tax candidates (quarantine on divergence)
+        if: always()
+        run: node scripts/extract-tax-candidates.mjs tax-candidates
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extracted-tax-candidates-${{ github.sha }}-${{ github.run_attempt }}
+          path: tax-candidates/
+          retention-days: 90
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:

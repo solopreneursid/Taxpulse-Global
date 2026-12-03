@@ -19,7 +19,7 @@ function explain(bs){return bs.map(({taxableMinor,ratePercent,numerator})=>({tax
 export function incomeTaxCandidate(input){
  exact(input,["date","region","salary","tradeProfit","confirmScope"]);date(input.date);if(input.region!=="England"||input.confirmScope!==true)throw Error("Only England resident adults entitled to standard allowance; no other reliefs, income types or special circumstances.");
  const salary=amount(input.salary),profit=amount(input.tradeProfit),gross=salary+profit;
- const {allowance,taxable,incomeTax,bands:incomeBands}=annualIncomeTaxMinor(gross);
+ const {allowance,taxable,incomeTax,bands:incomeBands}=annualIncomeTaxMinor(gross,input.date);
  return {rule:rule.id,version:rule.version,status:"draft-unreviewed",gross:asMoney(gross),allowance:asMoney(allowance),taxable:asMoney(taxable),incomeTax:asMoney(incomeTax),bands:incomeBands,limitations:["Annual estimate, not PAYE withholding or filing computation.","Only salary and positive taxable trading profit. No deductions beyond standard Personal Allowance and taper; no savings, dividends, pension relief, student loans, benefit charges or losses.","Whole-pound inputs, estimated tax rounded to pence; HMRC filing rounding not validated."]};
 }
 export function employeeNICandidate(input){

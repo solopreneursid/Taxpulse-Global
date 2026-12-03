@@ -23,7 +23,7 @@ export function calculateIncomeTax({jurisdiction,year,period,income}){
  if(typeof income!=="bigint"||income<0n||income>max)throw Error("Invalid income.");
  const gross=income*(period==="monthly"?12n:1n);
  if(gross>max)throw Error("Annual income exceeds the supported range.");
- const r=annualIncomeTaxMinor(gross),tax=r.incomeTax,afterTax=gross-tax;
+ const r=annualIncomeTaxMinor(gross,rule.effectiveFrom),tax=r.incomeTax,afterTax=gross-tax;
  const breakdown=r.bands.filter(b=>BigInt(b.taxableMinor)>0n).map(b=>({rate:BigInt(b.ratePercent),amount:BigInt(b.taxableMinor),tax:(BigInt(b.unroundedTaxNumerator)+49n)/100n}));
  let employeeNI=0n,employerNI=0n;
  // Allocate annual salary into 12 monthly payments differing by at most one penny.
