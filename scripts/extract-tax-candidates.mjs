@@ -1,9 +1,9 @@
 import {capture} from "./archive-statutory-evidence.mjs";
 import {extractUkIncomeBands,extractUkNi} from "../public/tax-engine/engine/source-adapters.mjs";
 import {baseline,validateEnglandRules} from "../public/platform/england-income-rules.mjs";
-import {regularNICandidate} from "../public/platform/england-regular-nic.mjs";
 import {mkdir,writeFile} from "node:fs/promises";
-import {join} from "node:path";
+import {join,resolve} from "node:path";
+import {pathToFileURL} from "node:url";
 export function normalizeIncomeCandidate(value){
  if(!value||value.jurisdiction!=="GB-RUK"||value.component!=="regional-income-tax"||value.automaticActivation!==false||value.legalStatus!=="review_required")throw Error("Invalid candidate");
  const p=value.parameters;if(!p.rates.every(v=>Number.isInteger(v/100)))throw Error("Fractional percent requires arithmetic review");
@@ -27,4 +27,4 @@ export async function acquireCandidates(dir,fetcher=fetch){
  }catch(e){items.push({source:s,metadata:evidence??null,status:"quarantined",reason:String(e.message).slice(0,200),activation:false});}}
  const report={schema:1,observedAt:new Date().toISOString(),items,activation:false};await writeFile(join(dir,"candidates.json"),JSON.stringify(report,null,2)+"\n");return report;
 }
-if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){const report=await acquireCandidates(process.argv[2]||"tax-candidates");console.log(JSON.stringify(report,null,2));if(report.items.some(x=>x.status!=="unchanged"))process.exitCode=1;}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){const report=await acquireCandidates(process.argv[2]||"tax-candidates");console.log(JSON.stringify(report,null,2));if(report.items.some(x=>x.status!=="unchanged"))process.exitCode=1;}
