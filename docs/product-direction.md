@@ -42,3 +42,5 @@ Phase 2 interaction increment: exact explicit k/m and INR lakh/crore shorthand; 
 
 ## 0.10 Phase 2
 Mobile picker complements crawlable links; results precede optional details. Enter advances required fields. Opt-in offline PWA uses exact same-origin static allowlist, content-derived cache release, explicit update/reload; no query URLs, APIs, account or advanced workspace caching. Installation browser-dependent; storage may be evicted. No financial persistence, new services or statutory results. Performance budgets and offline browser check. Multilingual and financial sliders deferred until demand or usability evidence.
+
+Offline hardening: deployment-time SHA-256 of each static resource checked before cache install or cache-miss fallback. Shared modules are served from the offline cache only for quick-page clients. Update activation waits for all existing controlled tabs to close; no forced worker takeover. If content is modified in transit, install fails closed. Browser site-data settings remain the recovery path if offline files are corrupted.
