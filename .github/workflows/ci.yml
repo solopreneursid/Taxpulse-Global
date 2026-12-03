@@ -23,6 +23,7 @@ jobs:
           npm run dev > /tmp/taxpulse-preview.log 2>&1 &
           for attempt in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
           node scripts/browser-check.mjs
+          node scripts/quick-browser-check.mjs
           node scripts/platform-browser-check.mjs
           node scripts/product-browser-check.mjs
           node scripts/advanced-browser-check.mjs
@@ -37,6 +38,7 @@ jobs:
           TEST_BASE_URL: https://taxpulse-decision-lab.pages.dev
         run: |
           node scripts/browser-check.mjs
+          node scripts/quick-browser-check.mjs
           node scripts/platform-browser-check.mjs
           node scripts/product-browser-check.mjs
           node scripts/advanced-browser-check.mjs
