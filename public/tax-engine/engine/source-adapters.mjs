@@ -152,7 +152,7 @@ export function extractScottishIncomeBands(html){
  const allowance=amount(m[0][3]);
  const tops=[...text.matchAll(/if you earn over £([\d,]+)\./g)];if(tops.length!==1)throw Error('Missing Scottish allowance exhaustion point');
  const top=amount(tops[0][1]);
- const ts=tables(html).filter(t=>t.some(r=>r.length===3&&r[1]==='Taxable income'&&r[2]==='Scottish tax rate'));
+ const matches=tables(html).filter(t=>t.some(r=>r.length===3&&r[1].toLowerCase()==='taxable income'&&r[2].toLowerCase()==='scottish tax rate'));const ts=[...new Map(matches.map(t=>[JSON.stringify(t),t])).values()];
  if(ts.length!==1||ts[0].length!==8)throw Error('Ambiguous Scottish table');
  const rows=ts[0].slice(1),names=['Personal Allowance','Starter rate','Basic rate','Intermediate rate','Higher rate','Advanced rate','Top rate'];
  if(rows.some((r,i)=>r.length!==3||r[0]!==names[i]))throw Error('Unsupported Scottish band structure');
@@ -187,7 +187,7 @@ export function extractCraPayroll(html){
  return {jurisdiction:'CA',component:'cpp-ei',taxYear:String(year),effectiveFrom:year+'-01-01',effectiveUntil:(year+1)+'-01-01',parameters:{cppExemption:exemption/100,cppCeiling:ceiling/100,cpp2Ceiling:upper/100,cppRateBasisPoints:bp(combined[4]),cpp2RateBasisPoints:bp(second[4]),cppEnhancedRateBasisPoints:bp(enhanced[4]),eiCeiling:eiCeiling/100,eiRateBasisPoints:eiRate},scope:'Annual employee contributions outside Quebec; excludes pay-period rounding and exemptions',status:'candidate',legalStatus:'review_required',automaticActivation:false};
 }
 export function extractCandidate(source,bytes){
- if(source.id==='CA-6'&&source.url==="https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032oc-jan/t4032oc-january-general-information.html")return extractCraPayroll(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ if(source.id==='CA-6'&&['https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032oc-jan/t4032oc-january-general-information.html','https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html'].includes(source.url))return extractCraPayroll(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  if(source.id==='GB-SCT-bands'&&['https://www.gov.uk/scottish-income-tax/how-it-works','https://www.gov.uk/scottish-rate-income-tax/how-it-works'].includes(source.url))return extractScottishIncomeBands(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  if(source.id==='GB-2'&&source.url==='https://www.gov.uk/income-tax-rates')return extractUkIncomeBands(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  if(source.id==='SG-8'&&source.url==='https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates')return extractIrasResidentBrackets(new TextDecoder('utf-8',{fatal:true}).decode(bytes));

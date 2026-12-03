@@ -10,7 +10,7 @@ export const sources=Object.freeze([
  ["GB-SCT-bands","GB","https://www.gov.uk/scottish-income-tax/how-it-works"],
  ["GB-NI-2026","GB","https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"],
  ["CA-regional-brackets","CA","https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html"],
- ["CA-6","CA","https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032oc-jan/t4032oc-january-general-information.html"],
+ ["CA-6","CA","https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html"],
  ["CA-QC-rate","CA","https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/"],
  ["SG-8","SG","https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates"],
  ["IN-PIT","IN","https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1"],
