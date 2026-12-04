@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - run: node scripts/verify-calculator-budget.mjs
       - run: node --check public/app.mjs && node --check src/worker.mjs && node --check scripts/preview.mjs && node --check src/monitor/worker.mjs
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install chromium
@@ -96,6 +97,10 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/global-source-observation.mjs global-observations
+        continue-on-error: true
+      - name: Verify regulatory observation integrity
+        if: always()
+        run: node scripts/regulatory-health.mjs global-observations
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
