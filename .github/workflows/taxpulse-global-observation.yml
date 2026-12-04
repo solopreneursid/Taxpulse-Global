@@ -15,11 +15,11 @@ jobs:
   observe:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'c3400518c6471149b24f0146bd857b7f76be47a1'
+          ref: 'afe488fa5b9832d54c1ea35af157b8022807e9bf'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -50,6 +50,12 @@ jobs:
       - name: Audit advanced and new-country official-source parameters and coverage
         if: always()
         run: node verification/stage2-source-check.mjs global-observations
+      - name: Build isolated rebuilt calculator
+        if: always()
+        run: node scripts/build-rebuild.mjs
+      - name: Evaluate rebuilt calculator readiness independently
+        if: always()
+        run: node scripts/rebuild-readiness.mjs global-observations dist-rebuild
       - uses: actions/upload-artifact@v4
         if: always()
         with:
