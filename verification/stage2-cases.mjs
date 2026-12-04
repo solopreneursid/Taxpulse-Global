@@ -1,5 +1,13 @@
 // Fixed independently calculated values; no imports of primary formulas or data.
 export const cases=[
+["profit-gb",["50000"],9500],["profit-gb",["100000"],22750],["profit-gb",["250000"],62500],["profit-ae",["375000"],0],["profit-ae",["500000"],11250],
+["profit-au",["100000"],30000],["profit-au-bre",["100000"],25000],["profit-de",["100000"],15825],
+["vat-gb-reduced",["200"],10],["vat-gb-zero",["100"],0],["vat-de-reduced",["100"],7],
+["property-sg-owner",["36000"],960],["property-sg-owner",["84000"],5480],["property-sg-let",["36000"],4800],["property-sg-let",["60000"],10800],
+["dividend-sg",["10000"],0],["employer-ca",["80000"],86018.75],["employer-ca",["85000"],91218.75],
+["employer-au",["100000"],112000],["employer-sg",["5000"],70200],["employer-sg",["10000"],136320],
+["treaty-us-gb",["1000"],150],["credit-gb-us",["1000","150","200"],150],["credit-gb-us",["1000","300","100"],100],
+
 ["gross-up-us",["50390"],60000],["gross-up-au",["91080"],120000],["employer-us",["60000"],64590],["employer-us",["200000"],214339],["self-us",["100000"],14129.55],["self-us",["200000"],28234.3],["self-us",["100"],0],["gross-up-gb",["0"],0],["gross-up-gb",["1000"],1000],["gross-up-gb",["3779.83"],5000],
 ["employer-gb",["5000"],68249.4],["employer-gb",["417"],5004],
 ["regime-in",["1500000","0","0"],159900],["history-gb",["50000"],7486],
