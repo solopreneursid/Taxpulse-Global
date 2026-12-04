@@ -186,7 +186,40 @@ export function extractCraPayroll(html){
  const eiCeiling=cents(ei[1]),eiRate=bp(ei[2]);if(!eiCeiling||eiCeiling%100||Math.round(eiCeiling*eiRate/10000)!==cents(ei[4]))throw Error('EI maximum mismatch');
  return {jurisdiction:'CA',component:'cpp-ei',taxYear:String(year),effectiveFrom:year+'-01-01',effectiveUntil:(year+1)+'-01-01',parameters:{cppExemption:exemption/100,cppCeiling:ceiling/100,cpp2Ceiling:upper/100,cppRateBasisPoints:bp(combined[4]),cpp2RateBasisPoints:bp(second[4]),cppEnhancedRateBasisPoints:bp(enhanced[4]),eiCeiling:eiCeiling/100,eiRateBasisPoints:eiRate},scope:'Annual employee contributions outside Quebec; excludes pay-period rounding and exemptions',status:'candidate',legalStatus:'review_required',automaticActivation:false};
 }
+// Australian resident ordinary income schedule only. Never infer offsets or Medicare.
+export function extractAtoResidentBands(html,year=2026){
+ if(typeof html!=="string"||html.length>2*1024*1024||!Number.isInteger(year)||year<2024||year>2099)throw Error("Invalid ATO source");
+ const clean=s=>normalize(s).replace(/&ndash;|&#8211;|&#x2013;/gi,"–").replace(/&dollar;|&#36;/gi,"$").replace(/[–—]/g,"-");
+ const label="Resident tax rates "+year+"-"+String(year+1).slice(2);
+ const candidates=[];
+ for(const m of html.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/gi)){
+  const caption=m[0].match(/<caption\b[^>]*>([\s\S]*?)<\/caption>/i);
+  const headings=[...html.slice(0,m.index).matchAll(/<h[2-6]\b[^>]*>([\s\S]*?)<\/h[2-6]>/gi)];
+  if(clean(caption?.[1]??headings.at(-1)?.[1]??"")!==label)continue;
+  const t=tables(m[0])[0].map(row=>row.map(clean));
+  if(t[0]?.join("|")!=="Taxable income|Tax on this income")throw Error("Unexpected ATO table header");
+  candidates.push(t.slice(1));
+ }
+ const distinct=[...new Map(candidates.map(t=>[JSON.stringify(t),t])).values()];
+ if(distinct.length!==1||distinct[0].length!==5)throw Error("Missing or ambiguous ATO resident table");
+ const amount=v=>{if(!/^(?:0|[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)$/.test(v))throw Error("Invalid ATO amount");const n=Number(v.replaceAll(",",""));if(!Number.isSafeInteger(n)||n>1e9)throw Error("ATO threshold out of bounds");return n;};
+ const bounds=[],rates=[];let previous=0,accumulatedCents=0;
+ for(const [i,row] of distinct[0].entries()){
+  if(row.length!==2)throw Error("Invalid ATO row");const [range,formula]=row;
+  if(i===0){const match=range.match(/^\$?0 - \$([\d,]+)$/);if(!match||formula!=="Nil")throw Error("Invalid ATO tax-free band");previous=amount(match[1]);if(previous<=0)throw Error("Invalid ATO threshold");bounds.push(previous);rates.push(0);continue;}
+  const last=i===4,match=last?range.match(/^\$([\d,]+) and over$/):range.match(/^\$([\d,]+) - \$([\d,]+)$/);
+  if(!match||amount(match[1])!==previous+1)throw Error("ATO band gap");
+  const m=formula.match(/^(?:\$([\d,]+)(?:\.(\d{2}))? plus )?(\d{1,2}(?:\.\d{1,2})?)c for each \$1 over \$([\d,]+)$/);
+  if(!m||amount(m[4])!==previous)throw Error("Invalid ATO rate formula");
+  const base=m[1]===undefined?0:amount(m[1])*100+Number(m[2]??0),bp=Math.round(Number(m[3])*100);
+  if(base!==accumulatedCents||bp<rates.at(-1)||bp>10000)throw Error("ATO cumulative tax mismatch");
+  rates.push(bp);
+  if(!last){const upper=amount(match[2]);if(upper<=previous)throw Error("Invalid ATO band width");const increment=(upper-previous)*bp;if(increment%100!==0)throw Error("ATO base requires rounding review");accumulatedCents+=increment/100;bounds.push(upper);previous=upper;}
+ }
+ return {jurisdiction:"AU",component:"resident-ordinary-income-bands",taxYear:String(year),effectiveFrom:year+"-07-01",effectiveUntil:(year+1)+"-07-01",parameters:{bounds,rates},scope:"Full-year residents with full tax-free threshold; excludes offsets, Medicare levy and surcharge",status:"candidate",legalStatus:"review_required",automaticActivation:false};
+}
 export function extractCandidate(source,bytes){
+ if(source.id==="AU-PIT"&&source.url==="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents")return extractAtoResidentBands(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
  if(source.id==='CA-6'&&['https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032oc-jan/t4032oc-january-general-information.html','https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html'].includes(source.url))return extractCraPayroll(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  if(source.id==='GB-SCT-bands'&&['https://www.gov.uk/scottish-income-tax/how-it-works','https://www.gov.uk/scottish-rate-income-tax/how-it-works'].includes(source.url))return extractScottishIncomeBands(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  if(source.id==='GB-2'&&source.url==='https://www.gov.uk/income-tax-rates')return extractUkIncomeBands(new TextDecoder('utf-8',{fatal:true}).decode(bytes));

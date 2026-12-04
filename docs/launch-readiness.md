@@ -5,3 +5,5 @@
 - SEO: existing public sitemap retained; new statutory previews explicitly noindex. Create approved scope routes and sitemap entries only after verified deployment.
 - Revenue: retain no-login/no-ad calculator until verified public release. No payment or analytics changes. Evaluate optional support, later paid API/batch workflows if demand is established; pricing, commercial scope and approval outstanding.
 - Production release requires actual authorized signatures, independent fixtures, live publisher verification, genuine Android/iOS acceptance and a tested off-provider recovery path. No synthetic certification.
+
+Australian ordinary resident income bands extractor added against the ATO 2026–27 publication format; it checks contiguous bands, rates and cumulative tax amounts, and excludes Medicare and offsets. Synthetic table regression is not a successful live acquisition or approval. The pinned daily source job must pass live extraction before promotion. Reference: https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents
