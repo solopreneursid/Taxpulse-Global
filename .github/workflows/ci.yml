@@ -137,6 +137,10 @@ jobs:
         if: always()
         run: node scripts/global-review-queue.mjs global-observations
         continue-on-error: true
+      - name: Compare reproduced official parameters with independent reference
+        if: always()
+        run: node verification/source-comparison.mjs global-observations
+        continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
