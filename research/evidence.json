@@ -1,0 +1,213 @@
+{
+  "checked": "2026-12-01",
+  "status": "Desk research: problem evidence and counterevidence; genuine product validation outstanding",
+  "sources": [
+    {
+      "id": "IN-1",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "official",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments",
+      "finding": "Official tax payment guidance includes advance tax and transition questions.",
+      "limit": "Obligation does not establish product demand."
+    },
+    {
+      "id": "US-1",
+      "market": "US",
+      "experiment": "reserve",
+      "type": "official",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes",
+      "finding": "Estimated tax can include income and self-employment taxes.",
+      "limit": "Does not establish willingness to pay."
+    },
+    {
+      "id": "GB-1",
+      "market": "GB",
+      "experiment": "reserve",
+      "type": "official",
+      "url": "https://www.gov.uk/understand-self-assessment-bill/payments-on-account",
+      "finding": "Payments on account and balancing payments create forward-looking cash needs.",
+      "limit": "Rules differ by taxpayer."
+    },
+    {
+      "id": "IN-2",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "competitor",
+      "url": "https://cleartax.in/paytax/advancetaxcalculator",
+      "finding": "Existing advance tax calculation product.",
+      "limit": "No independent adoption or pricing measurement."
+    },
+    {
+      "id": "US-2",
+      "market": "US",
+      "experiment": "reserve",
+      "type": "competitor",
+      "url": "https://www.keepertax.com/features/quarterly-taxes",
+      "finding": "Existing quarterly tax planning and payment feature.",
+      "limit": "Competitive presence, not market share."
+    },
+    {
+      "id": "MULTI-1",
+      "market": "multi",
+      "experiment": "career",
+      "type": "competitor",
+      "url": "https://noloii.com/job-offer-decision-studio",
+      "finding": "Existing offer comparison with deductions and expenses.",
+      "limit": "No traffic or customer satisfaction measurement."
+    },
+    {
+      "id": "MULTI-2",
+      "market": "multi",
+      "experiment": "mobility",
+      "type": "competitor",
+      "url": "https://reloiq.app/",
+      "finding": "Existing international after-tax salary and cost-of-living comparison.",
+      "limit": "No traffic or willingness-to-pay measurement."
+    },
+    {
+      "id": "MULTI-3",
+      "market": "multi",
+      "experiment": "mobility",
+      "type": "competitor",
+      "url": "https://www.numbeo.com/premium/relocation-salary-calculator",
+      "finding": "Existing professional relocation salary comparison.",
+      "limit": "No independent customer uptake measurement."
+    },
+    {
+      "id": "IN-3",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "official",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments-faq",
+      "finding": "Advance tax and interest for missed installments are documented.",
+      "limit": "Current applicable Act and taxpayer classification must be verified before implementing rules."
+    },
+    {
+      "id": "IN-4",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "community",
+      "url": "https://www.reddit.com/r/personalfinanceindia/comments/1xmas3v/freelancers_of_this_sub_how_do_you_handle_advance/",
+      "finding": "Variable freelance income makes estimating annual obligations difficult.",
+      "limit": "Single self-selected discussion; not a prevalence estimate."
+    },
+    {
+      "id": "IN-5",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "community",
+      "url": "https://www.reddit.com/r/IndiaTax/comments/1u4w159/need_help_so_confused_with_the_taxation_process/",
+      "finding": "Salary plus freelance income raises uncertainty about payments already made.",
+      "limit": "Anecdote; comments are not authoritative tax guidance."
+    },
+    {
+      "id": "GB-2",
+      "market": "GB",
+      "experiment": "reserve",
+      "type": "community",
+      "url": "https://www.reddit.com/r/UKPersonalFinance/comments/1477rkh",
+      "finding": "A contributor reports an unexpected payment on account and cash pressure.",
+      "limit": "Historical individual report, not representative."
+    },
+    {
+      "id": "IN-6",
+      "market": "IN",
+      "experiment": "reserve",
+      "type": "pricing",
+      "url": "https://www.clear.in/s/pricing/",
+      "finding": "Listed assisted salary plan INR 999; foreign income plan INR 5999 in retrieved page.",
+      "limit": "Promotional displayed prices; filing and expert assistance are not like-for-like planning products."
+    },
+    {
+      "id": "US-3",
+      "market": "US",
+      "experiment": "reserve",
+      "type": "pricing",
+      "url": "https://www.keepertax.com/pricing",
+      "finding": "Displayed Standard USD 199 and Premium USD 399 plans, including filing and tax professional review.",
+      "limit": "Retrieved snapshot; billing period and live checkout not independently verified."
+    },
+    {
+      "id": "GB-3",
+      "market": "GB",
+      "experiment": "reserve",
+      "type": "pricing",
+      "url": "https://www.untied.io/",
+      "finding": "Lite displayed GBP 64.99/year; includes self-employment and filing functionality.",
+      "limit": "Retrieved page snapshot; bundled offering, not standalone reserve planning."
+    },
+    {
+      "id": "IN-7",
+      "market": "IN",
+      "experiment": "career",
+      "type": "competitor",
+      "url": "https://www.niyamfin.com/decisions/job-offer-comparator",
+      "finding": "Existing CTC, estimated tax, expenses and first-year offer comparison.",
+      "limit": "Feature claims only."
+    },
+    {
+      "id": "US-4",
+      "market": "US",
+      "experiment": "career",
+      "type": "competitor",
+      "url": "https://careerreturns.com/job-offer-comparison",
+      "finding": "Existing after-tax offer comparison with state and federal estimates and benefits.",
+      "limit": "Feature claims only."
+    },
+    {
+      "id": "MULTI-4",
+      "market": "multi",
+      "experiment": "mobility",
+      "type": "competitor",
+      "url": "https://reloiq.app/",
+      "finding": "Salary, rent, income tax and purchasing power comparisons; excludes some relocation costs.",
+      "limit": "Provider-described features and limitations, not independent evaluation."
+    },
+    {
+      "id": "GB-4",
+      "market": "GB",
+      "experiment": "reserve",
+      "type": "official stakeholder consultation",
+      "url": "https://www.gov.uk/government/consultations/timely-payments-in-income-tax-self-assessment/outcome/timely-payments-in-income-tax-self-assessment-itsa-summary-of-responses",
+      "finding": "October 28 2026 response summary reports mixed views about more frequent collection; budgeting difficulties for some and regular income benefit. HMRC is developing digital liability estimates, voluntary payments and progress tracking.",
+      "limit": "Consultation is self-selected and relates to policy, not TaxPulse. Government tooling is a direct competitive threat to generic reserve planning."
+    },
+    {
+      "id": "GB-5",
+      "market": "GB",
+      "experiment": "reserve",
+      "type": "official population statistics",
+      "url": "https://www.gov.uk/government/statistics/making-tax-digital-for-income-tax-business-population-statistics/making-tax-digital-for-income-tax-business-population-statistics-commentary",
+      "finding": "HMRC reports 7.0 million individuals in income tax self assessment with landlord or self-employment businesses in 2023/24.",
+      "limit": "Population proxy, not customers; overlaps multiple segments."
+    },
+    {
+      "id": "US-5",
+      "market": "US",
+      "experiment": "career",
+      "type": "official statistics",
+      "url": "https://www.bls.gov/jlt/",
+      "finding": "BLS measures job openings, hires and separations regularly.",
+      "limit": "Employment flows are not counts of job-offer comparisons or prospective buyers."
+    },
+    {
+      "id": "US-6",
+      "market": "US",
+      "experiment": "reserve",
+      "type": "official statistics",
+      "url": "https://www.irs.gov/statistics/soi-tax-stats-nonfarm-sole-proprietorship-statistics",
+      "finding": "2023 nonfarm sole proprietorship statistics are available.",
+      "limit": "Returns and businesses are not equivalent to distinct potential customers."
+    },
+    {
+      "id": "MULTI-5",
+      "market": "multi",
+      "experiment": "mobility",
+      "type": "official research",
+      "url": "https://www.oecd.org/en/about/news/press-releases/2026/11/migration-to-oecd-countries-declines-for-second-consecutive-year-but-remains-high-by-historical-standards.html",
+      "finding": "OECD reports migration remains high historically despite a second annual decline, with labour migration increasing.",
+      "limit": "Migration volumes do not establish financial-tool usage or willingness to pay."
+    }
+  ]
+}

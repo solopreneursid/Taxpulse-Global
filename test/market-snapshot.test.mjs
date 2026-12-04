@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {evaluateProblems} from "../research/intelligence.mjs";const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),"utf8"));
+test("public evidence snapshot exactly matches validated source registry",()=>assert.deepEqual(read("../public/platform/market-data.json").problems,evaluateProblems(read("../research/problems.json"),read("../research/evidence.json"))));

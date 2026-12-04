@@ -1,0 +1,16 @@
+import {features,prices,storageKey,validateUsage,recordUsage,summarizeUsage,feedbackReport} from "./pilot-local.mjs";
+const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10),blank=()=>({schema:1,days:{}});
+let consent=false;
+function read(){const raw=localStorage.getItem(storageKey);if(raw===null)return null;if(raw.length>8192)throw Error("Local study record too large");return validateUsage(JSON.parse(raw),today())}
+function status(s){$("pilot-local-status").textContent=s}
+function refresh(){try{const v=read();consent=v!==null;$("pilot-opt-in").checked=consent;if(v){const s=summarizeUsage(v,today());localStorage.setItem(storageKey,JSON.stringify(v));status("Optional research is on. "+s.activeDays+" active day(s) recorded on this device.");}else status("Optional research is off. Nothing recorded.");}catch{consent=false;$("pilot-opt-in").checked=false;status("Local research storage unavailable. No new activity is recorded.");}}
+export function recordPilot(feature){if(!consent)return;try{const v=read();if(v===null){refresh();return}localStorage.setItem(storageKey,JSON.stringify(recordUsage(v,feature,today())));refresh()}catch{consent=false;status("Local research storage failed; activity recording stopped.");}}
+export function initPilot(){
+ $("pilot-opt-in").addEventListener("change",()=>{try{if($("pilot-opt-in").checked){if(read()===null)localStorage.setItem(storageKey,JSON.stringify(blank()))}else localStorage.removeItem(storageKey);refresh()}catch{consent=false;$("pilot-opt-in").checked=false;status("Research preference could not be saved. Activity recording is off.")}});
+ $("pilot-erase").addEventListener("click",()=>{consent=false;try{localStorage.removeItem(storageKey);refresh()}catch{status("Could not clear local storage; use browser settings. Recording stopped.");}$("pilot-report").value=""});
+ const form=$("pilot-feedback");const price=()=>{const p=prices[form.elements.market.value];$("pilot-price-label").textContent=p?"Hypothetical subscription: "+p.currency+" "+p.monthly+"/month. No payment offered.":"Choose a market to see the proposed price.";};
+ form.elements.market.addEventListener("change",price);form.addEventListener("input",()=>{$("pilot-report").value=""});
+ form.addEventListener("submit",e=>{e.preventDefault();try{const f=new FormData(form),answers=Object.fromEntries(["market","workflow","completed","useful","frequency","intent"].map(k=>[k,f.get(k)]));let usage=null;if(form.elements.includeUsage.checked){const v=read();if(v)usage=summarizeUsage(v,today())}$("pilot-report").value=feedbackReport(answers,usage);status("Preview generated. Nothing sent. Review it before voluntarily posting it in the public GitHub issue.");}catch(err){status(err instanceof Error?err.message:"Could not generate feedback.");}});
+ $("pilot-copy").addEventListener("click",async()=>{const t=$("pilot-report");if(!t.value){status("Generate your feedback first.");return}try{await navigator.clipboard.writeText(t.value);status("Copied. Nothing sent automatically.")}catch{t.focus();t.select();status("Select and copy the feedback manually.");}});
+ window.addEventListener("storage",e=>{if(e.key===storageKey||e.key===null)refresh()});price();refresh();
+}

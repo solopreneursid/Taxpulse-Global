@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import {previewTaxAwareScenario} from "../src/statutory/scenario-adapter.mjs";
+const p={schema:1,market:"GB",currency:"GBP",asOf:"2026-12-01",months:4,income:[{category:"salary",amount:"2500"}],expenses:[{category:"other",amount:"1000"}],monthlyTaxReserve:"100",oneTimeCost:"0",openingSavings:"0"};const t={date:p.asOf,region:"England",salary:"30000",tradeProfit:"10000",confirmScope:true,incomeTaxPaid:"3486",monthsRemaining:4};
+test("private draft reserves flow into scenario without removing existing reserve",()=>{const r=previewTaxAwareScenario(p,t,true);assert.equal(r.projection.metrics.reserve.minor,"60000");assert.equal(r.projection.metrics.monthly.minor,"90000");assert.equal(r.status,"private-draft-unreviewed");assert.throws(()=>previewTaxAwareScenario(p,t,false));assert.throws(()=>previewTaxAwareScenario({...p,months:5},{...t,monthsRemaining:5},true))});
+
+test("late-month date cannot bypass tax-year boundary",()=>{assert.throws(()=>previewTaxAwareScenario({...p,asOf:"2026-12-31"},{...t,date:"2026-12-31"},true))});

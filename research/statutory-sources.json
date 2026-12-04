@@ -1,0 +1,126 @@
+{
+  "retrieved": "2026-12-01",
+  "status": "Original reference documents acquired in CI; independent review pending",
+  "sources": [
+    {
+      "id": "GB-TAX-2026",
+      "url": "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+      "finding": "England annual bands 20/40/45%; taxable thresholds £37,700 and £125,140; standard allowance £12,570; employee A NI rates and thresholds."
+    },
+    {
+      "id": "GB-NI-2026",
+      "url": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+      "finding": "2026/27 contribution rates and periods."
+    },
+    {
+      "id": "GB-NI-EXAMPLE",
+      "url": "https://www.gov.uk/national-insurance-rates-letters",
+      "finding": "Official category A £1,000 weekly pay example: £58.66 employee NI."
+    },
+    {
+      "id": "GB-ANI",
+      "url": "https://www.gov.uk/guidance/adjusted-net-income",
+      "finding": "Adjusted net income includes taxable income less specified reliefs; taper over £100,000."
+    },
+    {
+      "id": "GB-CLASS4",
+      "url": "https://www.gov.uk/self-employed-national-insurance-rates",
+      "finding": "Class 4 6% above £12,570 to £50,270, 2% above; eligibility constraints."
+    },
+    {
+      "id": "GB-NI-ROUND",
+      "url": "https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions",
+      "finding": "Exact percentage method and contribution period; rounding rules require independent confirmation."
+    },
+    {
+      "id": "GB-BR-EXAMPLE",
+      "url": "https://www.gov.uk/guidance/how-tax-works-if-you-have-more-than-one-job",
+      "finding": "Official example of £1,800 gross with BR code and £360 tax; restricted whole-pound non-cumulative BR candidate."
+    },
+    {
+      "id": "GB-CODES",
+      "url": "https://www.gov.uk/employee-tax-codes/letters",
+      "finding": "BR, D0, D1 and NT definitions; confirmed non-cumulative flat-rate taxable pay only."
+    },
+    {
+      "id": "GB-EXPENSES",
+      "url": "https://www.gov.uk/expenses-if-youre-self-employed",
+      "finding": "Confirmed allowable costs deducted from receipts; no eligibility inferred."
+    },
+    {
+      "id": "GB-JOB-EXPENSE",
+      "url": "https://www.gov.uk/guidance/job-expenses-for-uniforms-work-clothing-and-tools",
+      "finding": "Official £60 flat-rate expense example reduces basic-rate tax by £12."
+    },
+    {
+      "id": "GB-MIXED-NI",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/national-insurance-manual/nim24189",
+      "finding": "Case 3: main Class 4 liability nil; additional percentage on profits above LPL. From April 2024 no Class 2 element and main rate 6%. Historical example not a 2026/27 result."
+    },
+    {
+      "id": "GB-NI-AMENDMENT",
+      "url": "https://www.legislation.gov.uk/ukpga/2024/5/section/2",
+      "finding": "2024 amendment substitutes 6% in annual maximum computation."
+    },
+    {
+      "id": "GB-NI-CASE1",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/national-insurance-manual/nim24176",
+      "finding": "Ordinary Class 4 maximum Case 1; no Class 2 element from 2024."
+    },
+    {
+      "id": "GB-NI-CASE2",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/national-insurance-manual/nim24177",
+      "finding": "Case 2 partial main-rate maximum; no Class 2 element from 2024."
+    },
+    {
+      "id": "GB-NI-REG100",
+      "url": "https://www.legislation.gov.uk/uksi/2001/1004/regulation/100",
+      "finding": "Regulation 100 annual maximum. Current rates and effective amendments require reviewer confirmation."
+    },
+    {
+      "id": "GB-PAYE-CUMULATIVE",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/paye-manual/paye11090",
+      "finding": "Cumulative BR, D codes and NT; refund treatment."
+    },
+    {
+      "id": "GB-PAYE-SPEC",
+      "url": "https://www.gov.uk/government/publications/payroll-technical-specifications-income-tax",
+      "finding": "HMRC specification version 24.0 February 2026; complete tax-table routines not yet implemented."
+    },
+    {
+      "id": "GB-PAYE-SPEC-ODT",
+      "url": "https://assets.publishing.service.gov.uk/media/698c9824bd090be481c2879a/PAYErout-v24-0.odt",
+      "finding": "Actual linked HMRC PAYE table routines technical specification v24.0; acquisition and interpretation required before full PAYE implementation."
+    },
+    {
+      "id": "GB-PAYE-DATA-2026",
+      "url": "https://www.gov.uk/government/publications/software-developers-payroll-test-data-2026-to-2027",
+      "finding": "Official 2026/27 payroll test data publication; individual test datasets require extraction and scope mapping."
+    },
+    {
+      "id": "GB-NI-SPEC",
+      "url": "https://www.gov.uk/government/publications/payroll-technical-specifications-national-insurance",
+      "finding": "Official NIC payroll software specifications and technical guidance; exact dataset compatibility not yet verified."
+    },
+    {
+      "id": "GB-PAYE-TEST-ZIP",
+      "url": "https://assets.publishing.service.gov.uk/media/696f9b5f2b64f0e8c32e33a4/Tax-test-data-examples-2026-27-v1-1.zip",
+      "finding": "Official PAYE 2026–27 v1.1 reference dataset archive; extraction and expected-result mapping pending."
+    },
+    {
+      "id": "GB-NI-TEST-ZIP",
+      "url": "https://assets.publishing.service.gov.uk/media/69676c2297d42030a67b0d60/NI-test-data-examples-from-April-2026-v1-0__1_.zip",
+      "finding": "Official NIC 2026–27 v1.0 reference dataset archive; extraction and expected-result mapping pending."
+    },
+    {
+      "id": "GB-NI-ZONE",
+      "url": "https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-uk-freeport-or-investment-zone-special-tax-sites",
+      "finding": "Zone category and secondary relief eligibility; no automatic eligibility determination."
+    },
+    {
+      "id": "GB-NI-DIRECTOR",
+      "url": "https://www.gov.uk/employee-directors",
+      "finding": "Annual earnings period and alternative calculation with final annual reconciliation."
+    }
+  ]
+}

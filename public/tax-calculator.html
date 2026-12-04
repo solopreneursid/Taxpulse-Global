@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#f4f7f6">
+<title>Salary and income tax calculator — TaxPulse Global | Development preview</title>
+<link rel="stylesheet" href="/tax-calculator.css"><script type="module" src="/platform/tax-calculator-ui.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header><a class="brand" href="/tax-calculator.html">TaxPulse<span> Global</span></a><a href="https://yorphives.com/#ventures">HQventures</a></header>
+<main id="main">
+<section class="intro"><p class="tag">DEVELOPMENT PREVIEW · NOT APPROVED FOR PUBLIC TAX USE</p><h1>Salary and income tax calculator</h1><p>Enter your income. See your estimated salary after income tax and National Insurance instantly.</p></section>
+<div class="layout">
+<section class="card" aria-labelledby="inputs-title"><h2 id="inputs-title">Your income</h2>
+<label for="country">Country / region</label><select id="country"><option value="GB-ENG">United Kingdom — England</option></select>
+<label for="year">Tax year</label><select id="year"><option value="2026-27">2026–27 (6 Apr 2026 – 5 Apr 2027)</option></select>
+<label for="income">Gross employment income (GBP)</label><div class="amount"><span aria-hidden="true">£</span><input id="income" inputmode="decimal" type="text" maxlength="18" autocomplete="off" placeholder="e.g. 50000" aria-describedby="scope input-error"></div>
+<fieldset><legend>Income period</legend><div class="period"><label><input type="radio" name="period" value="annual" checked><span>Annually</span></label><label><input type="radio" name="period" value="monthly"><span>Monthly</span></label></div></fieldset>
+<p id="input-error" role="status"></p><button id="clear" type="button">Clear income</button>
+<details><summary>Calculation assumptions</summary><p id="scope">England resident with only ordinary employment income, full-year employment and the standard Personal Allowance, including its income-based reduction. No other income, reliefs or deductions. Ordinary category A National Insurance, one regular monthly-paid employment, no director or special category. Annual input is divided into 12 monthly payments differing by at most one penny.</p></details>
+</section>
+<section class="card result" aria-labelledby="results-title"><h2 id="results-title">Your estimate</h2><div id="output" aria-live="polite" aria-atomic="true"><p>Enter your income to see results.</p></div>
+<p class="notice">Estimate includes annual income tax and ordinary employee National Insurance. Pension contributions, student loans and other deductions are excluded. Not an exact payslip or PAYE withholding calculation.</p>
+<details><summary>Official rates and coverage</summary><p>2026–27 England candidate. HMRC tables checked 3 December 2026; independent statutory review and publication approval pending.</p><a href="https://www.gov.uk/income-tax-rates">HMRC income tax rates and allowances</a><br><a href="https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027">HMRC National Insurance rates and thresholds</a><p>Other jurisdictions and tax years are not available in this preview. No automatic rate publication is active.</p></details>
+</section></div>
+<section class="trust"><h2>Private by design</h2><p>Calculation runs in your browser. This calculator does not save or transmit income inputs.</p><p><a href="/tools/tax-reserve-calculator">Other financial calculators</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p></section>
+<noscript><p>JavaScript is required for local calculation.</p></noscript>
+</main><footer>TaxPulse Global · A YorpHives application</footer>
+</body></html>

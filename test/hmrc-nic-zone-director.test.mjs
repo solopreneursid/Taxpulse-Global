@@ -1,0 +1,7 @@
+import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {regularNICCandidate} from "../src/statutory/regular-nic-2026.mjs";import {directorNICCandidate} from "../src/statutory/director-nic-2026.mjs";
+const read=p=>JSON.parse(readFileSync(new URL("./fixtures/"+p,import.meta.url),"utf8"));
+const zone=read("hmrc-nic-zone-2026.json"),dirs=read("hmrc-director-nic-2026.json");
+test("all zone rows and paid director rows plus reconciliation and annual rows represented",()=>{assert.equal(zone.rows.length,448);assert.equal(dirs.cases.length,102)});
+for(const [sheet,row,period,payMinor,e,s] of zone.rows)test("HMRC zone "+sheet+" row "+row,()=>{const v=regularNICCandidate({date:"2026-12-02",category:sheet.slice(-1),period,payMinor,confirmScope:true});assert.equal(v.employeeMinor,String(e));assert.equal(v.employerMinor,String(s))});
+for(const {sheet,row,employeeMinor,employerMinor,...input} of dirs.cases)test("HMRC director sheet "+sheet+" row "+row,()=>{const v=directorNICCandidate({date:"2026-12-02",...input,confirmScope:true});assert.equal(v.employeeMinor,String(employeeMinor));assert.equal(v.employerMinor,String(employerMinor))});
+test("unsupported director and zone inputs rejected",()=>{const {sheet,row,employeeMinor,employerMinor,...p}=dirs.cases[0];assert.throws(()=>directorNICCandidate({date:"2026-12-02",...p,confirmScope:true,category:"B"}));assert.throws(()=>regularNICCandidate({date:"2026-12-02",category:"F",period:"weekly",payMinor:100000,confirmScope:false}))});

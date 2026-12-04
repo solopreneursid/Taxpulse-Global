@@ -1,9 +1,7 @@
 node_modules/
-regulatory-probe.json
-*.pem
-*.key
-.env
-.env.*
-coverage/
-playwright-report/
-test-results/
+.wrangler/
+.dev.vars
+.env*
+wrangler.jsonc
+dist-rebuild/
+dist-hatchable/

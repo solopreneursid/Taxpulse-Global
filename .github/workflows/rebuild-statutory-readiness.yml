@@ -1,0 +1,36 @@
+name: TaxPulse rebuild statutory readiness
+on:
+  push:
+    branches: ['rebuild/taxpulse-simple']
+    paths: ['scripts/rebuild-readiness.mjs','scripts/global-source-observation.mjs','.github/workflows/rebuild-statutory-readiness.yml','public/rebuild/**','public/platform/**','public/tax-engine/**','verification/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rebuild-statutory-readiness
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build isolated calculator
+        run: node scripts/build-rebuild.mjs
+      - name: Observe official sources once
+        run: node scripts/global-source-observation.mjs global-observations
+      - name: Evaluate each exposed scope independently
+        if: always()
+        run: node scripts/rebuild-readiness.mjs global-observations dist-rebuild
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rebuild-statutory-readiness
+          path: global-observations/
+          retention-days: 30
+          if-no-files-found: error

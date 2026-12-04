@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "fx": {
+    "status": "not-collected",
+    "source": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+  },
+  "cpi": {
+    "status": "not-collected",
+    "source": "https://api.worldbank.org/v2/country/IND;USA;GBR/indicator/FP.CPI.TOTL.ZG?format=json&per_page=60&mrv=5"
+  }
+}

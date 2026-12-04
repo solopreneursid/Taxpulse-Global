@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://taxpulse.yorphives.com/sitemap.xml

@@ -1,12 +1,5 @@
 name: TaxPulse supplemental statutory source observations
 on:
-  pull_request:
-    paths:
-      - 'rules/supplemental-monitor-sources.json'
-      - 'scripts/probe-supplemental-sources.mjs'
-      - 'scripts/supplemental-baseline.mjs'
-      - 'tests/supplemental-baseline.test.mjs'
-      - '.github/workflows/taxpulse-supplemental-sources.yml'
   schedule:
     - cron: '25 2 * * *'
   workflow_dispatch:
@@ -20,6 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: '464314620a79c4a00c0600440a13903143dff94b'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

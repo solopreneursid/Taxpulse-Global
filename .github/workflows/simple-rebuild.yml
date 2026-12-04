@@ -1,0 +1,86 @@
+name: TaxPulse simple rebuild
+on:
+  push:
+    branches: ['main', 'integration/phase1-consolidation', 'rebuild/taxpulse-simple']
+  pull_request:
+    branches: ['main']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuilt calculator tests
+        run: node --test tests/rebuild-simple.test.mjs
+      - name: Existing regression suite
+        if: always()
+        run: node --test
+      - name: Preview routing and browser assets
+        if: always()
+        run: |
+          set -eu
+          node scripts/preview.mjs &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent http://127.0.0.1:8787/rebuild/ -o /tmp/rebuild.html; then break; fi
+            sleep 1
+          done
+          grep -q 'Calculate your tax' /tmp/rebuild.html
+          for path in /rebuild/style.css /rebuild/model.mjs /rebuild/ui.mjs /platform/global-tax.mjs; do
+            curl --fail --silent "http://127.0.0.1:8787$path" -o /dev/null
+          done
+          node --check public/rebuild/ui.mjs
+      - name: Build standalone preview
+        if: always()
+        run: |
+          node scripts/build-rebuild.mjs
+          test -f dist-rebuild/index.html
+          test ! -e dist-rebuild/plan.html
+          test ! -e dist-rebuild/quick-sw.js
+          node --input-type=module -e 'import {getScope,calculate} from "./dist-rebuild/rebuild/model.mjs"; const s=getScope("income","IN"); if(calculate({mode:"income",country:"IN",values:s.example,confirmed:true}).productionAuthorized!==false) process.exit(1)'
+      - name: Validate static configuration without deployment
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes --package wrangler@4.170.0 wrangler deploy --dry-run --config wrangler.taxpulse-static.example.jsonc --outdir "$RUNNER_TEMP/taxpulse-static-dry-run"
+      - name: Verify portable Hatchable export parity
+        run: node scripts/build-hatchable-preview.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taxpulse-hatchable-mirror
+          path: dist-hatchable/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taxpulse-rebuilt-preview
+          path: dist-rebuild/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Install pinned browser test tooling
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Desktop and mobile browser tests
+        run: |
+          node scripts/preview.mjs &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5; do curl --fail --silent http://127.0.0.1:8787/rebuild/ -o /dev/null && break; sleep 1; done
+          node scripts/rebuild-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rebuild-browser-screenshots
+          path: browser-*.png
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Existing live preview browser verification
+        run: PREVIEW_URL=https://taxpulse-simple-rebuild-preview.solopreneursid-proy.workers.dev/ node scripts/rebuild-browser.mjs

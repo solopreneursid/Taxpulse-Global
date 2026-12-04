@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "sources": [
+    "https://www.gov.uk/api/content/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+    "https://www.gov.uk/api/content/national-insurance-rates-letters",
+    "https://www.gov.uk/api/content/self-employed-national-insurance-rates",
+    "https://www.gov.uk/api/content/guidance/adjusted-net-income",
+    "https://www.gov.uk/api/content/government/consultations/timely-payments-in-income-tax-self-assessment/outcome/timely-payments-in-income-tax-self-assessment-itsa-summary-of-responses",
+    "https://www.gov.uk/api/content/government/statistics/making-tax-digital-for-income-tax-business-population-statistics/making-tax-digital-for-income-tax-business-population-statistics-commentary",
+    "https://www.gov.uk/api/content/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past"
+  ],
+  "baseline": {
+    "https://www.gov.uk/api/content/guidance/rates-and-thresholds-for-employers-2026-to-2027": "c1fd0f9c0819ba994550b715d3ad6ebdcbdcfdf13d3bbd8c45d54211186b4ce1",
+    "https://www.gov.uk/api/content/national-insurance-rates-letters": "9ea4e64cb502fb8df74599d0c34c576d46aa73fa4a8a17a96095938ae5dbee4d",
+    "https://www.gov.uk/api/content/self-employed-national-insurance-rates": "4e588cafb58f625c3d33462eed70ca0346a65b8b10e93de844599ea8fc7da9e1",
+    "https://www.gov.uk/api/content/guidance/adjusted-net-income": "cbf1bd9f7a4bf65ac71a62756210a49a5a0f3b1ef37cdb31c0bf79639e2c2712",
+    "https://www.gov.uk/api/content/government/consultations/timely-payments-in-income-tax-self-assessment/outcome/timely-payments-in-income-tax-self-assessment-itsa-summary-of-responses": "4ec36ad97e5e182a8b56764a1b9f2cf67b6edb210be8bbc71018b5d188d6836b",
+    "https://www.gov.uk/api/content/government/statistics/making-tax-digital-for-income-tax-business-population-statistics/making-tax-digital-for-income-tax-business-population-statistics-commentary": "73f59d87ef6e3d399b1d26f3c36c21641262f2f77e5a985a3779f0be92b68720"
+  },
+  "policy": "Official public GOV.UK content API only. Changes and missing baselines are queued for review. No automatic statutory activation.",
+  "baselineProvenance": {
+    "workflowRun": 46901800021,
+    "artifact": 15614668954,
+    "observedAt": "2026-12-02T14:22:38.990Z",
+    "classification": "CI acquisition only; not Cloudflare scheduled execution or statutory approval",
+    "algorithm": "SHA-256 of JSON.stringify({title,details})"
+  }
+}

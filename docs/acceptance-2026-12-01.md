@@ -1,0 +1,17 @@
+# Stage 2/3 acceptance record — December 1, 2026
+
+## Verified
+- Full GitHub CI 46673083538 (previous Stage 2) and 46676039767 (security, statutory candidates, full-schema SQLite recovery, local and hosted browser regression, diagnostic analytics) succeeded. Earlier CI 46675025719 passed unit tests but failed Ubuntu package downloads; Chromium installation changed to avoid unnecessary apt downloads.
+- Private platform D1 migrations 0001, 0002 and 0003 applied. Confirmed zero accounts, access tokens, sessions, scenarios and rule metadata after synthetic cleanup.
+- Hosted private API synthetic own-record retrieval and anonymous rejection succeeded using a temporary time-limited test runtime. Route and preview URLs disabled afterward; platform and session switches disabled. No actual customer data or public account registration. Hosted cookie-session browser lifecycle remains unverified; local integration tests cover it.
+- Isolated D1 recovery test mutated a synthetic value, then restored it using Cloudflare Time Travel; recovered value matched prior state. Complete schema and synthetic data also restored in local SQLite regression. No real platform database restoration or independent/off-provider backup drill performed.
+- England 2026–27 candidate: annual non-savings tax, standard allowance/taper, category A weekly/monthly NICs, separate eligible Class 4, narrow whole-pound non-cumulative BR withholding, income-tax-only reserve and private scenario adapter. Tests include HMRC £1,000 weekly NIC £58.66 and £1,800 BR £360 examples. Other fixtures are derived from published tables, not independent professional approval. Draft calculation never activated.
+- Ed25519 reviewer/publisher gate checks distinct signer identities and public key material, signed manifest hashes and key expiry/revocation. No actual signer keys enrolled. Does not activate rules.
+- Scheduled Worker taxpulse-stage2-source-monitor deployed with six allowlisted GOV.UK Content API URLs, weekly cron 23 4 * * 1 UTC, 100 ms CPU setting, 2 MiB per response, 10s fetch timeout, no public or preview URL. Initial hosted acquisition recorded six unavailable responses because Workers did not accept redirect:error. Corrected to manual redirect rejection and deployed. A repeat authenticated diagnostic was blocked by tool security checks; no successful baseline or scheduled execution verified. Read-only next cron remains configured. No regulatory publication or product changes triggered.
+- Public Pages preview deployment confirmed at commit 0684d62. Latest code/record changes require their own CI confirmation.
+
+## Release blockers
+Independent statutory and external security review, approved evidence archives and trusted signer enrollment, complete PAYE/reliefs and unsupported NIC aggregation, full hosted browser account lifecycle and self-service customer identity/recovery, off-provider recovery and retention policy, actual source-monitor baseline and scheduled execution, customer demand evidence. Do not activate public account storage or statutory calculations until gates pass.
+
+## Cost and privacy
+Existing paid subscription only. Two bounded temporary browser diagnostics used existing capacity; no claim of a hard zero-overage cap. Weekly monitor is the only new recurring cloud job; public routes disabled. Existing billing alerts and unrelated or legacy resources unchanged. Stage 1 research preview remains available. No fabricated customer or reviewer evidence.

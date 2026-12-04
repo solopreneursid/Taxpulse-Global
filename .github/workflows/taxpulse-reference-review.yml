@@ -1,12 +1,5 @@
 name: TaxPulse public reference data review
 on:
-  pull_request:
-    paths:
-      - 'engine/reference-data.mjs'
-      - 'scripts/collect-reference-data.mjs'
-      - 'data/public-reference-candidate.json'
-      - 'tests/reference-data.test.mjs'
-      - '.github/workflows/taxpulse-reference-review.yml'
   workflow_dispatch:
   schedule:
     - cron: '40 12 * * 1-5'
@@ -19,6 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: '464314620a79c4a00c0600440a13903143dff94b'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

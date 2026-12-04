@@ -1,0 +1,10 @@
+{
+  "name": "taxpulse-decision-lab",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "assets": {"directory":"./public","binding":"ASSETS","run_worker_first":true},
+  "vars": {"STUDY_ENABLED":"false"},
+  "d1_databases": [{"binding":"DB","database_name":"taxpulse-stage1-study","database_id":"REPLACE_WITH_NEW_DATABASE_ID","migrations_dir":"migrations"}],
+  "triggers": {"crons":["15 2 * * *"]}
+}

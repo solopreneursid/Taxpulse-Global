@@ -1,0 +1,10 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE accounts(id TEXT PRIMARY KEY,role TEXT NOT NULL CHECK(role IN ('member','owner')),disabled INTEGER NOT NULL DEFAULT 0 CHECK(disabled IN (0,1)),created_at INTEGER NOT NULL DEFAULT(unixepoch()));
+CREATE TABLE access_tokens(digest TEXT PRIMARY KEY CHECK(length(digest)=64),account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,expires_at INTEGER NOT NULL,revoked_at INTEGER);
+CREATE INDEX token_account ON access_tokens(account_id);
+CREATE TABLE scenarios(id TEXT PRIMARY KEY,account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,scenario_json TEXT NOT NULL CHECK(length(scenario_json)<=32768 AND json_valid(scenario_json)),created_at INTEGER NOT NULL DEFAULT(unixepoch()));
+CREATE INDEX scenarios_owner ON scenarios(account_id,created_at);
+CREATE TRIGGER scenario_limit BEFORE INSERT ON scenarios WHEN (SELECT count(*) FROM scenarios WHERE account_id=NEW.account_id)>=100 BEGIN SELECT RAISE(ABORT,'scenario limit'); END;
+CREATE TABLE evidence(id TEXT PRIMARY KEY,url TEXT NOT NULL,digest TEXT NOT NULL CHECK(length(digest)=64),retrieved TEXT NOT NULL);
+CREATE TABLE rule_metadata(id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>0),market TEXT NOT NULL CHECK(market IN ('IN','US','GB')),scope TEXT NOT NULL,start TEXT NOT NULL,end TEXT NOT NULL CHECK(start<end),status TEXT NOT NULL CHECK(status IN ('draft','reviewed','withdrawn')),PRIMARY KEY(id,version));
+CREATE TABLE rule_evidence(rule_id TEXT NOT NULL,rule_version INTEGER NOT NULL,evidence_id TEXT NOT NULL REFERENCES evidence(id),PRIMARY KEY(rule_id,rule_version,evidence_id),FOREIGN KEY(rule_id,rule_version) REFERENCES rule_metadata(id,version));

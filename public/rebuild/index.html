@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="TaxPulse Global income tax, salary, regional and business tax calculator development preview.">
+<title>TaxPulse Global — Tax calculator</title>
+<link rel="stylesheet" href="/rebuild/style.css">
+<script type="module" src="/rebuild/ui.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header><a class="brand" href="/rebuild/">TaxPulse <span>Global</span></a><span class="badge">Development preview</span></header>
+<main id="main">
+<section class="intro"><h1>Calculate your tax</h1><p>Choose your country and see an instant estimate. No account required.</p></section>
+<p class="notice" role="note">Fictional examples only. Tax rules are not yet authorized for public financial decisions.</p>
+<div class="layout">
+<section class="panel" aria-labelledby="input-title">
+<h2 id="input-title">Your calculation</h2>
+<form id="calculator" novalidate>
+<label for="country">Country</label><select id="country" name="country"></select>
+<label for="kind">Calculator</label><select id="kind" name="kind"><option value="income">Income tax</option><option value="salary">Salary after modeled deductions</option><option value="regional">Regional income tax</option><option value="corporate">Corporate income tax</option><option value="indirect">VAT / GST / sales tax</option><option value="gain">Capital gains</option><option value="dividend">Dividend tax</option><option value="history">Historical income tax</option></select>
+<div id="jurisdiction-wrap" hidden><label for="jurisdiction">Region / tax scope</label><select id="jurisdiction"></select></div>
+<p class="period" id="period"></p>
+<div id="transaction" hidden><label for="transaction-date">Transaction date</label><input id="transaction-date" type="date" min="2026-01-01" max="2026-12-31" value="2026-06-01"><label for="price-mode">Price includes tax?</label><select id="price-mode"><option value="exclusive">No — add tax</option><option value="inclusive">Yes — extract tax</option></select></div>
+<div id="fields"></div>
+<details><summary>Assumptions and eligibility</summary><p id="scope"></p></details>
+<label class="check"><input type="checkbox" id="confirm"> Use these assumptions for a fictional example</label>
+<div class="actions"><button type="button" id="example">Try an example</button><button type="button" id="clear" class="secondary">Clear</button></div>
+</form>
+</section>
+<section class="panel result" aria-labelledby="result-title">
+<h2 id="result-title">Your estimate</h2>
+<div id="output" role="status" aria-live="polite" aria-atomic="true"><p>Enter an amount to get started.</p></div>
+<details id="references" hidden><summary>Official references and limitations</summary><ul id="sources"></ul><p id="warnings"></p></details>
+</section>
+</div>
+<noscript><p>Enable JavaScript to calculate privately in your browser.</p></noscript>
+<p class="privacy">Private by design. Inputs are not submitted, stored, or converted between currencies by this calculator.</p>
+</main>
+<footer>TaxPulse Global · A YorpHives application</footer>
+</body>
+</html>

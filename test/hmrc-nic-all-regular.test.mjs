@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {regularNICCandidate} from "../src/statutory/regular-nic-2026.mjs";
+const f=JSON.parse(readFileSync(new URL("./fixtures/hmrc-nic-all-regular-2026.json",import.meta.url),"utf8"));
+test("all regular NIC workbook rows represented",()=>{assert.equal(f.rows.length,448);assert.equal(new Set(f.rows.map(r=>r[0]+":"+r[1])).size,448)});
+for(const [sheet,row,period,payMinor,employee,employer] of f.rows)test("HMRC "+sheet+" row "+row,()=>{const r=regularNICCandidate({date:"2026-12-02",period,category:sheet.slice(-1),payMinor,confirmScope:true});assert.equal(r.employeeMinor,String(employee));assert.equal(r.employerMinor,String(employer))});
+test("unsupported category, period, invalid pay and unconfirmed eligibility rejected",()=>{const p={date:"2026-12-02",period:"weekly",category:"A",payMinor:100000,confirmScope:true};for(const c of [{category:"Q"},{period:"annual"},{payMinor:1.2},{confirmScope:false},{date:"2027-04-06"}])assert.throws(()=>regularNICCandidate({...p,...c}))});

@@ -1,0 +1,5 @@
+export function evaluateProblems(registry,evidence){
+ if(!Array.isArray(registry?.problems)||!Array.isArray(evidence?.sources))throw Error("Invalid research registry.");
+ const source=new Map();for(const e of evidence.sources){if(!e.id||source.has(e.id)||!e.finding||!e.limit||new URL(e.url).protocol!=="https:")throw Error("Invalid or duplicate evidence.");source.set(e.id,e)}
+ const ids=new Set();return registry.problems.map(p=>{if(ids.has(p.id)||!p.title||!p.next||!Array.isArray(p.support)||!p.support.length||!Array.isArray(p.counter)||!p.counter.length)throw Error("Invalid problem or missing counterevidence.");ids.add(p.id);const resolve=list=>[...new Set(list)].map(id=>{if(!source.has(id))throw Error("Unknown evidence "+id);return source.get(id)});const support=resolve(p.support),counter=resolve(p.counter);if(support.some(e=>counter.some(c=>c.id===e.id)))throw Error("Evidence classified twice.");return {id:p.id,title:p.title,audience:p.audience,experiment:p.experiment,support,counter,next:p.next,decision:"investigate; customer validation required"};});
+}

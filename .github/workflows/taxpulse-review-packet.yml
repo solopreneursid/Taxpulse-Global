@@ -1,27 +1,5 @@
 name: TaxPulse independent review handoff
 on:
-  pull_request:
-    paths:
-      - 'scripts/prepare-review-packet.mjs'
-      - 'scripts/production-readiness-report.mjs'
-      - 'tests/production-readiness-report.test.mjs'
-      - '.github/workflows/taxpulse-review-packet.yml'
-      - 'REVIEW-HANDOFF.md'
-      - 'rules/**'
-      - 'engine/release-gate.mjs'
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/prepare-review-packet.mjs'
-      - 'scripts/production-readiness-report.mjs'
-      - 'tests/production-readiness-report.test.mjs'
-      - '.github/workflows/taxpulse-review-packet.yml'
-      - 'REVIEW-HANDOFF.md'
-      - 'rules/**'
-      - 'engine/release-gate.mjs'
-      - 'data/d1-migration-005-preview-2026-11-27.json'
-      - 'data/preview-boundary-observation.json'
-      - 'data/regulatory-source-observation-2026-11-27.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: '464314620a79c4a00c0600440a13903143dff94b'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

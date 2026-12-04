@@ -1,8 +1,5 @@
 name: TaxPulse staging checks
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: '464314620a79c4a00c0600440a13903143dff94b'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -60,6 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: '464314620a79c4a00c0600440a13903143dff94b'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

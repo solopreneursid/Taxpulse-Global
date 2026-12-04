@@ -1,0 +1,27 @@
+name: Bounded statutory source observation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/source-watch.mjs > source-observations.json
+      - name: Extract official England tax candidates
+        if: always()
+        run: node scripts/extract-tax-candidates.mjs tax-candidates
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-source-observations-${{ github.run_id }}
+          path: |
+            source-observations.json
+            tax-candidates/
+          retention-days: 30
+          if-no-files-found: error

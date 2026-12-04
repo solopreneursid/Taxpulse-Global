@@ -1,0 +1,197 @@
+name: TaxPulse platform checks
+on:
+  push:
+    branches: [greenfield-stage1]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: node scripts/verify-calculator-budget.mjs
+      - run: node --check scripts/england-release-cli.mjs
+      - run: node --check public/app.mjs && node --check src/worker.mjs && node --check scripts/preview.mjs && node --check src/monitor/worker.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install chromium
+      - run: |
+          npm run dev > /tmp/taxpulse-preview.log 2>&1 &
+          for attempt in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
+          node scripts/browser-check.mjs
+          node scripts/quick-browser-check.mjs
+          node scripts/platform-browser-check.mjs
+          node scripts/product-browser-check.mjs
+          node scripts/advanced-browser-check.mjs
+          node scripts/life-planning-browser-check.mjs
+          node scripts/integrated-browser-check.mjs
+          node scripts/account-browser-check.mjs
+          node scripts/tax-calculator-browser-check.mjs
+          node scripts/global-tax-browser-check.mjs
+          node scripts/market-review.mjs > /tmp/taxpulse-market-review.json
+          node scripts/sync-market-review.mjs --check
+          node --check scripts/platform-admin.mjs
+      - name: Hosted preview smoke check
+        env:
+          TEST_BASE_URL: https://taxpulse-decision-lab.pages.dev
+        run: |
+          node scripts/browser-check.mjs
+          node scripts/quick-browser-check.mjs
+          node scripts/platform-browser-check.mjs
+          node scripts/product-browser-check.mjs
+          node scripts/advanced-browser-check.mjs
+          node scripts/life-planning-browser-check.mjs
+          node scripts/integrated-browser-check.mjs
+      - name: Diagnostic analytics delivery (non-customer)
+        run: node scripts/analytics-check.mjs
+  independent-calculation-verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node verification/run.mjs verification-report.json
+      - name: Verify Stage 2 fixed independent reference cases
+        if: always()
+        run: node verification/stage2-run.mjs stage2-verification.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-calculation-verification-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            verification-report.json
+            stage2-verification.json
+          if-no-files-found: error
+          retention-days: 90
+  public-demo-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/verify-demo-recovery.mjs
+  calculator-cross-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: |
+          npm run dev > /tmp/taxpulse-calculator.log 2>&1 &
+          for attempt in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/global-tax.html >/dev/null && break; sleep 1; done
+          node scripts/all-scope-browser-check.mjs
+          node scripts/advanced-tax-browser-check.mjs
+  evidence-capture:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Acquire approved public evidence
+        run: node scripts/archive-statutory-evidence.mjs evidence-output
+      - name: Verify captured archive integrity
+        run: node scripts/verify-evidence-archive.mjs evidence-output
+      - name: Inventory official payroll datasets
+        run: python3 scripts/inventory-payroll-fixtures.py evidence-output > evidence-output/payroll-dataset-inventory.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: evidence-output/
+          retention-days: 90
+          if-no-files-found: error
+  global-source-observation:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/global-source-observation.mjs global-observations
+        continue-on-error: true
+      - name: Verify regulatory observation integrity
+        if: always()
+        run: node scripts/regulatory-health.mjs global-observations
+        continue-on-error: true
+      - name: Prepare reproducible global statutory review queue
+        if: always()
+        run: node scripts/global-review-queue.mjs global-observations
+        continue-on-error: true
+      - name: Compare reproduced official parameters with independent reference
+        if: always()
+        run: node verification/source-comparison.mjs global-observations
+        continue-on-error: true
+      - name: Audit Stage 2 source parameters and coverage
+        if: always()
+        run: node verification/stage2-source-check.mjs global-observations
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-source-observations-${{ github.sha }}-${{ github.run_attempt }}
+          path: global-observations/
+          retention-days: 30
+          if-no-files-found: error
+  source-observation:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/source-watch.mjs > source-observations.json
+      - name: Extract official tax candidates (quarantine on divergence)
+        if: always()
+        run: node scripts/extract-tax-candidates.mjs tax-candidates
+      - name: Prepare unsigned statutory review kit
+        if: success()
+        run: node scripts/england-review-kit.mjs tax-candidates england-review-kit
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: unsigned-england-review-kit-${{ github.sha }}-${{ github.run_attempt }}
+          path: england-review-kit/
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extracted-tax-candidates-${{ github.sha }}-${{ github.run_attempt }}
+          path: tax-candidates/
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-observations-${{ github.sha }}-${{ github.run_attempt }}
+          path: source-observations.json
+          retention-days: 90
+          if-no-files-found: error
