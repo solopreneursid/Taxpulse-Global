@@ -36,3 +36,17 @@ jobs:
             curl --fail --silent "http://127.0.0.1:8787$path" -o /dev/null
           done
           node --check public/rebuild/ui.mjs
+      - name: Build standalone preview
+        if: always()
+        run: |
+          node scripts/build-rebuild.mjs
+          test -f dist-rebuild/index.html
+          test ! -e dist-rebuild/plan.html
+          test ! -e dist-rebuild/quick-sw.js
+          node --input-type=module -e 'import {getScope,calculate} from "./dist-rebuild/rebuild/model.mjs"; const s=getScope("income","IN"); if(calculate({mode:"income",country:"IN",values:s.example,confirmed:true}).productionAuthorized!==false) process.exit(1)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taxpulse-rebuilt-preview
+          path: dist-rebuild/
+          if-no-files-found: error
+          retention-days: 14
