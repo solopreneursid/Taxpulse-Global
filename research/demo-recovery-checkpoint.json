@@ -1,24 +1,54 @@
 {
   "schema": 1,
-  "revision": "8432192528f59851518f3c30266650d23f0699bd",
+  "revision": "28d156be45e1fedd904a4d4ccdc73d40423332e6",
   "rows": [
     {
-      "path": "/global-tax.html",
-      "bytes": 2284,
+      "path": "/advanced-tax.html",
+      "bytes": 2213,
       "mime": "text/html; charset=utf-8",
-      "sha256": "608960f3d69770d09d94e915a4a7f4fb3918c16cf41700632a909ea511c3b34b"
+      "sha256": "056774f8dbd717a7f130af8f0ee5b7adb60b21561022b3baf137a0d4ac27b58d"
+    },
+    {
+      "path": "/global-tax.html",
+      "bytes": 2394,
+      "mime": "text/html; charset=utf-8",
+      "sha256": "0a04a40d33eae8bd21e128ec291ac034ed63f2188ff7b3a46d1125e0222c2fdd"
+    },
+    {
+      "path": "/platform/advanced-tax-extension.mjs",
+      "bytes": 17880,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "ba6476b8fe863b5877a973747cb684a2652293bae0ed7aef04649f95cd79e094"
+    },
+    {
+      "path": "/platform/advanced-tax-ui.mjs",
+      "bytes": 2747,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "a07cfb48c2f302e28c0029298b68f4163ffbd577a29c65277ae5d1439bccde51"
+    },
+    {
+      "path": "/platform/advanced-tax.mjs",
+      "bytes": 15882,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "5fce9fc62516633723b894c184fdfb10148ae5dfa0c04fad91126b5442c49d23"
+    },
+    {
+      "path": "/platform/country-onboarding.mjs",
+      "bytes": 7865,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "0bb84694ca56d10d701b51fa5be8bf4fcb99f653120049ae315bc7ca161c0f0d"
     },
     {
       "path": "/platform/england-income-core.mjs",
-      "bytes": 1275,
+      "bytes": 1391,
       "mime": "text/javascript; charset=utf-8",
-      "sha256": "25008a00978fec454b0d12a797903b13ef89dc67e35c958de5cd9807d014c36f"
+      "sha256": "7c4c63fdf762a4305c927127c99b2c917b116297e20e54e497ede9cd75429e17"
     },
     {
       "path": "/platform/england-income-rules.mjs",
-      "bytes": 2003,
+      "bytes": 3142,
       "mime": "text/javascript; charset=utf-8",
-      "sha256": "c8dc869ac2ca3361a9eef5022e0f534ef5253515afed08a8cc56ad0078e75bfe"
+      "sha256": "bd7db49621eb5fe1fb290d56d8f7d130b6eb4fb07a8fa0caa3dc7ed78896cc40"
     },
     {
       "path": "/platform/england-regular-nic.mjs",
@@ -52,9 +82,9 @@
     },
     {
       "path": "/platform/global-tax.mjs",
-      "bytes": 14332,
+      "bytes": 14416,
       "mime": "text/javascript; charset=utf-8",
-      "sha256": "964e3f481991571880dc083ba44c5b011964fde07d155923ad58b06cef588763"
+      "sha256": "d028c41e67566da4a1f5d47ec1fb45b7eaf3db676cbf29a2a8214d59368bbe2f"
     },
     {
       "path": "/platform/jurisdictions.mjs",
@@ -242,6 +272,5 @@
       "mime": "text/html; charset=utf-8",
       "sha256": "ce5e2ad3f4aa5ab45d9ed4cc8499cf0c55b48d214da015fb1ffac3b60df0487a"
     }
-  ],
-  "scope": "Public calculator assets only; live D1 read-back hashes; no credentials, customer data or approved release state."
+  ]
 }

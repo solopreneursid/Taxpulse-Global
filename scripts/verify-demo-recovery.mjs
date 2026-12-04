@@ -5,7 +5,7 @@ import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
 const cp=JSON.parse(await readFile(new URL("../research/demo-recovery-checkpoint.json",import.meta.url),"utf8"));
 const hash=b=>createHash("sha256").update(b).digest("hex");
-assert.equal(cp.schema,1);assert.match(cp.revision,/^[a-f0-9]{40}$/);assert.equal(cp.rows.length,40);
+assert.equal(cp.schema,1);assert.match(cp.revision,/^[a-f0-9]{40}$/);assert.ok(Array.isArray(cp.rows)&&cp.rows.length===45);
 const db=new DatabaseSync(":memory:");try{
  db.exec("CREATE TABLE restored(path TEXT PRIMARY KEY,mime TEXT NOT NULL,body BLOB NOT NULL)");
  const insert=db.prepare("INSERT INTO restored VALUES(?,?,?)");
