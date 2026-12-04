@@ -13,8 +13,13 @@ export async function queue({report,readEvidence,now=new Date()}){
  const bytes=await readEvidence(row.digest);if(sha(bytes)!==row.digest)throw Error("Evidence changed during review preparation");
  const actual=extractCandidate(row,bytes);if(!actual||canonical(actual)!==canonical(row.candidate))throw Error("Candidate not reproducible from evidence: "+row.id);
  const candidates=Array.isArray(actual.candidates)?actual.candidates:[actual];if(candidates.length<1||candidates.length>32)throw Error("Invalid candidate group");
- for(const c of candidates){if(!c||c.automaticActivation!==false||c.legalStatus!=="review_required"||!/^[A-Z]{2}(?:-[A-Z]{2,3})?$/.test(c.jurisdiction)||!c.jurisdiction.startsWith(row.country)||typeof c.component!=="string"||!/^[a-z0-9-]{1,80}$/.test(c.component)||!date(c.effectiveFrom)||!date(c.effectiveUntil)||c.effectiveFrom>=c.effectiveUntil||!c.parameters||typeof c.parameters!=="object")throw Error("Invalid extracted candidate");
- const key=[c.jurisdiction,c.component,c.effectiveFrom,c.effectiveUntil].join(":");const digest=sha(canonical(c.parameters));const item=groups.get(key)||{key,jurisdiction:c.jurisdiction,component:c.component,effectiveFrom:c.effectiveFrom,effectiveUntil:c.effectiveUntil,variants:[],activation:false};
+ for(const c of candidates){if(!c||c.automaticActivation!==false||c.legalStatus!=="review_required"||!/^[A-Z]{2}(?:-[A-Z]{2,3})?$/.test(c.jurisdiction)||c.jurisdiction.split("-")[0]!==row.country||typeof c.component!=="string"||!/^[a-z0-9-]{1,80}$/.test(c.component)||!c.parameters||typeof c.parameters!=="object")throw Error("Invalid extracted candidate from "+row.id);
+ const assessment=c.jurisdiction==="SG"&&c.component==="national-assessment"&&typeof c.assessmentYearFrom==="string"&&/^20\d{2}$/.test(c.assessmentYearFrom)&&c.effectiveFrom===undefined&&c.effectiveUntil===undefined;
+ if(!assessment&&(!date(c.effectiveFrom)||!date(c.effectiveUntil)||c.effectiveFrom>=c.effectiveUntil))throw Error("Unsupported effective period from "+row.id);
+ // IRAS publishes an assessment-year-onwards schedule, not a finite income-date interval.
+ // Preserve that distinction; only a qualified review may map it to a specific income year.
+ const period=assessment?{basis:"assessment-year-onwards",assessmentYearFrom:c.assessmentYearFrom}:{basis:"effective-dates",effectiveFrom:c.effectiveFrom,effectiveUntil:c.effectiveUntil};
+ const key=[c.jurisdiction,c.component,canonical(period)].join(":");const digest=sha(canonical(c.parameters));const item=groups.get(key)||{key,jurisdiction:c.jurisdiction,component:c.component,period,variants:[],activation:false};
  let variant=item.variants.find(v=>v.parameterDigest===digest);if(!variant){variant={parameterDigest:digest,parameters:c.parameters,evidence:[]};item.variants.push(variant);}variant.evidence.push({sourceId:row.id,url:row.url,sha256:row.digest});groups.set(key,item);}
  }
  const items=[...groups.values()].sort((a,b)=>a.key.localeCompare(b.key)).map(item=>({...item,status:item.variants.length===1?"independent-review-required":"conflicting-evidence",activation:false}));
