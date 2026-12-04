@@ -40,6 +40,23 @@ export async function qualifyScope({row,version,expiresAt,attestations,trustedKe
  await evaluateReleaseReview(manifest,attestations,trustedKeys,now);
  return {scopeKey:row.scopeKey,version,expiresAt,status:"eligible-for-controlled-release-review",productionAuthorized:false,activation:false};
 }
+// Match only relevant structured statutory components; never treat unrelated
+// jurisdiction failures as global blockers or absence of a check as proof.
+export function scopeUsesCoreComponent({mode,id,country},row){
+ const key=row.jurisdiction+":"+row.component;
+ if(mode==="regional"){
+  if(id==="regional-ca-qc")return key==="CA-QC:regional-income-tax";
+  if(id==="GB-SCT")return ["GB-SCT:regional-income-tax","GB-SCT:regional-paye-bands"].includes(key);
+  return key===id+":regional-income-tax";
+ }
+ if(mode==="history"&&country==="GB")return key==="GB-RUK:regional-income-tax";
+ if(country==="GB"&&["income","salary","gain","dividend"].includes(mode))return (key==="GB-RUK:regional-income-tax"&&row.period?.effectiveFrom==="2026-04-06")||(mode==="salary"&&key==="GB:ni");
+ if(country==="US"&&mode==="salary")return key==="US:oasdi";
+ if(country==="CA"&&["income","salary"].includes(mode))return key==="CA:national-assessment"||(mode==="salary"&&["CA-AB:regional-income-tax","CA:cpp-ei"].includes(key));
+ if(country==="SG"&&["income","salary"].includes(mode))return key==="SG:national-assessment";
+ if(country==="AU"&&["income","salary"].includes(mode))return key==="AU:resident-ordinary-income-bands";
+ return false;
+}
 export async function readiness({report,readEvidence,buildDigest,now=new Date()}){
  if(typeof buildDigest!=="string"||!hex.test(buildDigest))throw Error("Invalid build digest");
  const health=await assessHealth({report,readEvidence,now});
@@ -59,7 +76,7 @@ export async function readiness({report,readEvidence,buildDigest,now=new Date()}
   });
   const ids=new Set(observed.flatMap(x=>x.evidence.map(e=>e.id)));
   const failures=advancedAudit.rows.filter(r=>(ids.has(r.id)||(s.advanced&&r.tools.includes(id)))&&r.status!=="reference-parameters-matched").map(r=>({id:r.id,status:r.status}));
-  const related=coreAudit.rows.filter(r=>r.jurisdiction===country||r.jurisdiction===id||(country==="GB"&&r.jurisdiction.startsWith("GB-")));
+  const related=coreAudit.rows.filter(r=>scopeUsesCoreComponent({mode,id,country},r));
   const coreFailures=related.filter(r=>r.status!=="reference-parameters-matched").map(r=>({component:r.component,jurisdiction:r.jurisdiction,status:r.status}));
   const blockers=[...(!tested?["reference-tests-incomplete"]:[]),...(!urls.length||observed.some(o=>o.status!=="captured")?["source-evidence-incomplete"]:[]),...(failures.length||coreFailures.length?["statutory-component-check-failed"]:[])];
   scopeRows.push({scopeKey,country,period:s.period,checkedAt:report.checkedAt,buildDigest,evidenceDigest:digest(observed),testsDigest:digest([...checks,...external]),testCount:checks.length+external.length,arithmeticStatus:tested?"reference-matched":"incomplete",sourceEvidence:observed,componentFailures:[...failures,...coreFailures],blockers,status:blockers.length?"blocked":"ready-for-independent-review",productionAuthorized:false,activation:false});

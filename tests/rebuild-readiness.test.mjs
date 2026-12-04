@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {scopeManifest,qualifyScope} from "../scripts/rebuild-readiness.mjs";
+import {scopeManifest,qualifyScope,scopeUsesCoreComponent,readiness} from "../scripts/rebuild-readiness.mjs";
 import {signedPayload} from "../public/platform/statutory-review-gate.mjs";
 test("scope release requires distinct independently enrolled signer roles, freshness and sequence",async()=>{
  const now=new Date("2026-12-04T12:00:00.000Z"),expiresAt="2026-12-05T00:00:00.000Z";
@@ -22,4 +22,21 @@ test("scope release requires distinct independently enrolled signer roles, fresh
  await assert.rejects(qualifyScope({...input,row:{...row,buildDigest:"d".repeat(64)}}));
  await assert.rejects(qualifyScope({...input,row:{...row,status:"blocked"}}));
  await assert.rejects(qualifyScope({...input,now:new Date("2026-12-06T00:00:00.000Z")}));
+});
+
+test("Scottish and Quebec failures are isolated from unrelated calculators",()=>{
+ const sct={jurisdiction:"GB-SCT",component:"regional-paye-bands"};
+ const qc={jurisdiction:"CA-QC",component:"regional-income-tax"};
+ assert.equal(scopeUsesCoreComponent({mode:"income",id:"GB",country:"GB"},sct),false);
+ assert.equal(scopeUsesCoreComponent({mode:"regional",id:"GB-SCT",country:"GB"},sct),true);
+ assert.equal(scopeUsesCoreComponent({mode:"salary",id:"CA",country:"CA"},qc),false);
+ assert.equal(scopeUsesCoreComponent({mode:"regional",id:"regional-ca-qc",country:"CA"},qc),true);
+});
+test("missing official observations never qualify an exposed scope",async()=>{
+ const now=new Date("2026-12-04T12:00:00.000Z");
+ const report={schema:1,checkedAt:now.toISOString(),activation:false,rows:[]};
+ const result=await readiness({report,readEvidence:async()=>{throw Error("Unexpected read");},buildDigest:"a".repeat(64),now});
+ assert.ok(result.scopes.length>=75);
+ assert.ok(result.scopes.every(s=>s.status==="blocked"&&s.productionAuthorized===false));
+ assert.ok(result.sourceHealthIssues.length>0);
 });
