@@ -285,7 +285,23 @@ export function extractScottishEmployerBands(html){
  const allowance=[...new Set([...text.matchAll(/standard employee personal allowance for the 2026 to 2027 tax year is: £[\d,]+ per week £[\d,]+ per month £([\d,]+) per year/g)].map(m=>num(m[1])))];if(allowance.length!==1)throw Error("Ambiguous annual allowance");
  return {jurisdiction:"GB-SCT",component:"regional-paye-bands",taxYear:"2026",effectiveFrom:"2026-04-06",effectiveUntil:"2027-04-06",parameters:{bounds,rates,allowanceBase:allowance[0]},status:"candidate",legalStatus:"review_required",automaticActivation:false,scope:"PAYE ordinary-income thresholds above allowance; allowance exhaustion and taper require separate evidence"};
 }
+
+// Historical HMRC tables give the income-after-allowances bands and taper in the same publication.
+export function extractScottishHistorical2026(html){
+ const ordinary=extractHmrcHistoricalOrdinaryIncome(html),base=ordinary.candidates.find(c=>c.effectiveFrom==="2026-04-06"&&c.effectiveUntil==="2027-04-06");if(!base)throw Error("Scottish historical allowance period missing");
+ const tablesWithStarter=tables(html).filter(t=>t[0]?.[0]==="Band"&&t[0]?.[1]==="Rate"&&t[0].includes("Income after allowances 2026 to 2027")&&t.some(r=>r[0]==="Starter rate"));
+ if(tablesWithStarter.length!==1)throw Error("Ambiguous Scottish historical table");
+ const t=tablesWithStarter[0],col=t[0].indexOf("Income after allowances 2026 to 2027");
+ const labels=[/^Starter rate$/,/^Basic rate$/,/^Intermediate rate$/,/^Higher rate for tax year 2026 to 2027$/,/^Advanced rate for tax years up to and including 2026 to 2027$/,/^Top rate for tax years up to and including 2026 to 2027$/];
+ const num=s=>{if(!/^\d[\d,]*$/.test(s))throw Error("Invalid Scottish historical bound");const n=Number(s.replaceAll(",",""));if(!Number.isSafeInteger(n)||n<=0||n>1e9)throw Error("Invalid Scottish historical bound");return n;};
+ const bounds=[],rates=[];let last=0;
+ for(const [i,label] of labels.entries()){const matches=t.filter(r=>label.test(r[0]));if(matches.length!==1||matches[0].length!==t[0].length)throw Error("Missing or ambiguous Scottish historical row");const r=matches[0],rate=r[1].match(/^(\d{1,2}(?:\.\d{1,2})?)%$/);if(!rate)throw Error("Invalid Scottish historical rate");rates.push(Math.round(Number(rate[1])*100));const value=r[col];if(i===0){const m=value.match(/^Up to £([\d,]+)$/);if(!m)throw Error("Invalid Scottish historical first band");last=num(m[1]);bounds.push(last);}else if(i===5){const m=value.match(/^Over £([\d,]+)$/);if(!m||num(m[1])!==last+1)throw Error("Invalid Scottish historical top band");}else{const m=value.match(/^£([\d,]+) to £([\d,]+)$/);if(!m||num(m[1])!==last+1||num(m[2])<=last)throw Error("Discontinuous Scottish historical bands");last=num(m[2]);bounds.push(last);}}
+ const a=base.parameters.allowance,zeroAllowanceIncome=a.taperStart+a.base*a.taperDivisor;if(last!==zeroAllowanceIncome)throw Error("Scottish top band and taper disagree");
+ return {jurisdiction:"GB-SCT",component:"regional-income-tax",taxYear:"2026",effectiveFrom:"2026-04-06",effectiveUntil:"2027-04-06",parameters:{bounds,rates,allowanceBase:a.base,zeroAllowanceIncome},status:"candidate",legalStatus:"review_required",automaticActivation:false};
+}
 export function extractCandidate(source,bytes){
+ if(source.id==="GB-SCT-HISTORY"&&source.url==="https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past")return extractScottishHistorical2026(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+
  if(source.id==="US-OASDI-2026"&&source.url==="https://www.ssa.gov/news/en/cola/factsheets/2026.html")return extractSsa2026FactSheet(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
  if(source.id==="GB-SCT-PAYE-2026"&&source.url==="https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027")return extractScottishEmployerBands(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
 

@@ -4,7 +4,9 @@ import {resolve,join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {assessHealth} from "../scripts/regulatory-health.mjs";
 import {advancedScopes} from "../public/platform/advanced-tax.mjs";
-const normalize=s=>s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&pound;|&#163;/gi,"£").replace(/&euro;|&#8364;/gi,"€").replace(/&rsquo;|&#8217;/gi,"’").replace(/\s+/g," ").trim();
+const entities={nbsp:" ",pound:"£",euro:"€",rsquo:"’",lsquo:"‘",apos:"'",auml:"ä",ouml:"ö",uuml:"ü",Auml:"Ä",Ouml:"Ö",Uuml:"Ü",szlig:"ß",eacute:"é",egrave:"è",agrave:"à",ecirc:"ê",ocirc:"ô",ccedil:"ç",amp:"&"};
+const decodeEntities=s=>s.replace(/&(#x[0-9a-fA-F]+|#\d+|[A-Za-z]+);/g,(whole,key)=>{if(key[0]!=="#")return Object.hasOwn(entities,key)?entities[key]:whole;const n=key[1].toLowerCase()==="x"?parseInt(key.slice(2),16):Number(key.slice(1));return Number.isInteger(n)&&n>0&&n<=0x10ffff&&!(n>=0xd800&&n<=0xdfff)?String.fromCodePoint(n):whole;});
+const normalize=s=>decodeEntities(s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ")).replace(/\s+/g," ").trim();
 const tables=html=>[...html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)].map(t=>[...t[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(r=>[...r[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c=>normalize(c[1]))));
 function unique(list,label){const distinct=[...new Map(list.map(v=>[JSON.stringify(v),v])).values()];if(distinct.length!==1)throw Error("Missing or conflicting "+label);return distinct[0];}
 function match(text,re,label){return unique([...text.matchAll(re)].map(m=>m.slice(1)),label);}
