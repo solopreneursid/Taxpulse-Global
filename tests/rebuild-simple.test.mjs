@@ -9,7 +9,7 @@ test("fourteen countries, all exposed scopes execute their fictional examples",(
   assert.equal(r.currency,s.currency);assert.equal(r.productionAuthorized,false);assert.equal(r.taxRulesVerified,false);
   assert.ok(Number.isFinite(r.advanced?r.amount:r.tax));count++;
  }
- assert.ok(count>=90);
+ assert.ok(count>=92);
 });
 test("invalid inputs and unsupported scopes fail closed",()=>{
  assert.throws(()=>getScope("unknown","IN"));assert.throws(()=>getScope("income","XX"));
@@ -24,3 +24,5 @@ test("existing scoped self-employment and regime comparison are exposed",()=>{fo
 test("scoped historical partnership and GST credit reconciliation",()=>{for(const [mode,id,values,expected] of [["partnership","partnership-in",["1000000"],312000],["partnership","partnership-in",["10000000"],3120000],["partnership","partnership-in",["10"],0],["credit","gst-credit-au",["1000","400"],600],["credit","gst-credit-sg",["900","300"],600],["credit","gst-credit-au",["100","200"],0]])assert.equal(calculate({mode,country:id,values,confirmed:true}).amount,expected);for(const amount of ["10000010","1","-1"])assert.throws(()=>calculate({mode:"partnership",country:"partnership-in",values:[amount],confirmed:true}));});
 
 test("new scope navigation",()=>{assert.ok(getOptions("credit","AU").some(s=>s.id==="gst-credit-au"));assert.ok(getOptions("credit","SG").some(s=>s.id==="gst-credit-sg"));assert.ok(getOptions("partnership","IN").some(s=>s.id==="partnership-in"));assert.deepEqual(getOptions("partnership","GB"),[]);});
+
+test("India GST arithmetic requires an explicitly supplied rate",()=>{for(const [id,values,expected] of [["vat-in-gst-exclusive",["1000","18"],180],["vat-in-gst-inclusive",["1180","18"],180],["vat-in-gst-inclusive",["100","0"],0],["vat-in-gst-inclusive",["0.03","18"],0]])assert.equal(calculate({mode:"indirect",country:id,values,confirmed:true}).amount,expected);assert.throws(()=>calculate({mode:"indirect",country:"vat-in-gst-exclusive",values:["100","101"],confirmed:true}));assert.ok(getOptions("indirect","IN").some(s=>s.id==="vat-in-gst-inclusive"));});
