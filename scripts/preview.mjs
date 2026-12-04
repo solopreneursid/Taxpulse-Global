@@ -21,5 +21,8 @@ for(const f of ["tax-engine/engine/business-tax.mjs","tax-engine/engine/country.
 files.set("/platform/england-income-rules.mjs","platform/england-income-rules.mjs");
 for(const f of ["platform/england-rule-runtime.mjs","platform/england-rule-trust.mjs","platform/england-release-contract.mjs","platform/statutory-review-gate.mjs","data/england-income-release.json"])files.set("/"+f,f);
 for(const f of ["advanced-tax.html","platform/country-onboarding.mjs","platform/advanced-tax-extension.mjs","platform/advanced-tax.mjs","platform/advanced-tax-ui.mjs"])files.set("/"+f,f);
+files.set("/rebuild/","rebuild/index.html");
+files.set("/rebuild","rebuild/index.html");
+for(const f of ["style.css","model.mjs","ui.mjs"])files.set("/rebuild/"+f,"rebuild/"+f);
 const types={html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",mjs:"text/javascript; charset=utf-8",json:"application/json; charset=utf-8",txt:"text/plain; charset=utf-8",xml:"application/xml; charset=utf-8",js:"text/javascript; charset=utf-8",webmanifest:"application/manifest+json",svg:"image/svg+xml",png:"image/png"};
 http.createServer(async(req,res)=>{const path=new URL(req.url,"http://localhost").pathname;if(req.method!=="GET"){res.writeHead(405).end();return}if(path==="/api/status"){res.writeHead(200,{"Content-Type":"application/json"}).end('{"enabled":false}');return}const file=files.get(path);if(!file){res.writeHead(404).end();return}try{const content=await readFile(new URL("../public/"+file,import.meta.url));res.writeHead(200,{"Content-Type":types[file.split(".").pop()],"Cache-Control":"no-store"}).end(content)}catch{res.writeHead(500).end()}}).listen(8787,"127.0.0.1",()=>console.log("Preview: http://127.0.0.1:8787 (study tracking disabled)"));
