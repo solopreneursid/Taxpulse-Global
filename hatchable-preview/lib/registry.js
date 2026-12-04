@@ -1,0 +1,42 @@
+export const sources = [
+{id:'uk-income',name:'HMRC income tax tables',url:'https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past'},
+{id:'uk-corp',name:'HMRC corporation tax',url:'https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax'},
+{id:'uk-vat',name:'HMRC VAT rates',url:'https://www.gov.uk/vat-rates'},
+{id:'us-corp',name:'IRS Form 1120 instructions',url:'https://www.irs.gov/instructions/i1120'},
+{id:'in-income',name:'India Income Tax Department individual rates',url:'https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1'},
+{id:'in-corp',name:'India Income Tax Department company rates',url:'https://www.incometax.gov.in/iec/foportal/help/company/return-applicable'}
+ ,{id:'us-pit',name:'IRS Revenue Procedure 2025-32',url:'https://www.irs.gov/irb/2025-45_IRB'},
+{id:'au-corp',name:'ATO company tax rates',url:'https://www.ato.gov.au/tax-rates-and-codes/company-tax-rates/tax-rates-2025-26'},
+{id:'au-gst',name:'ATO GST',url:'https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/how-gst-works'},
+{id:'sg-gst',name:'IRAS GST rates',url:'https://www.iras.gov.sg/quick-links/tax-rates/goods-and-services-tax-%28gst%29-rates'},
+{id:'uk-cgt',name:'HMRC capital gains rates',url:'https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances'}
+];
+const baseRules=[
+{id:'uk-income-2026',source:'uk-income',country:'United Kingdom',type:'Individual',name:'Income tax · England, Wales & Northern Ireland',period:'2026–27 (6 Apr 2026 – 5 Apr 2027)',currency:'GBP',input:'Taxable non-savings income after allowances',limit:1000000000,scope:'Ordinary non-savings, non-dividend taxable income only. Enter income AFTER applicable allowances and deductions. Excludes Scotland, National Insurance, credits and special adjustments.',bands:[[37700,20],[125140,40],[null,45]]},
+{id:'uk-corp-main-2026',source:'uk-corp',country:'United Kingdom',type:'Corporate',name:'Corporation tax · main rate',period:'Financial year 2026 (1 Apr 2026 – 31 Mar 2027)',currency:'GBP',input:'Taxable profits qualifying for main rate',limit:1000000000,scope:'Only ordinary companies already qualifying for the 25% main rate. Excludes small profits, marginal relief, ring-fence profits, credits and periods spanning rate changes.',bands:[[null,25]]},
+{id:'uk-vat-2026',source:'uk-vat',country:'United Kingdom',type:'Enterprise',name:'VAT · standard-rated sale',period:'2026 calendar year',currency:'GBP',input:'Net sale value excluding VAT',limit:1000000000,scope:'Only supplies independently confirmed as standard-rated. Not a VAT return; excludes input VAT, reduced rates, exemptions and special schemes.',bands:[[null,20]]},
+{id:'us-corp-2025',source:'us-corp',country:'United States',type:'Corporate',name:'Federal C corporation · regular tax',period:'Tax year 2025',currency:'USD',input:'Federal taxable income',limit:1000000000,scope:'Regular federal corporate income tax only, before credits. Excludes state taxes, CAMT, special entities and other taxes.',bands:[[null,21]]},
+{id:'in-income-2025',source:'in-income',country:'India',type:'Individual',name:'Resident individual · new regime',period:'FY 2025–26 / AY 2026–27',currency:'INR',input:'Total ordinary taxable income after deductions',limit:5000000,scope:'Resident individual with only normal-rate income, new regime. Maximum ₹50 lakh; excludes special-rate income, surcharge, foreign relief and credits. Includes section 87A rebate, marginal relief and 4% cess.',bands:[[400000,0],[800000,5],[1200000,10],[1600000,15],[2000000,20],[2400000,25],[null,30]]},
+{id:'in-corp-2025',source:'in-corp',country:'India',type:'Corporate',name:'Domestic company · section 115BAA',period:'FY 2025–26 / AY 2026–27',currency:'INR',input:'Taxable income qualifying under section 115BAA',limit:1000000000,scope:'Only domestic companies validly opting for section 115BAA with ordinary taxable income. Includes 10% surcharge and 4% cess; excludes credits and special-rate income.',bands:[[null,22]]}
+];
+
+const plain=(id,source,country,type,name,period,currency,input,scope,bands,limit=1000000000)=>({id,source,country,type,name,period,currency,input,scope,bands,limit});
+const usScope='Ordinary federal taxable income after applicable deductions, before credits. No preferential gains, AMT, state tax, payroll or self-employment tax. Rate schedule estimate, not IRS tax-table rounding.';
+const taxSale='Only independently confirmed standard-rated supplies. Net price excludes tax. Not a tax return; no input credits or exemptions.';
+baseRules.push(
+plain('us-single-2026','us-pit','United States','Individual','Federal income tax · single','Tax year 2026','USD','Ordinary taxable income',usScope,[[12400,10],[50400,12],[105700,22],[201775,24],[256225,32],[640600,35],[null,37]]),
+plain('us-joint-2026','us-pit','United States','Individual','Federal income tax · married filing jointly','Tax year 2026','USD','Ordinary taxable income',usScope,[[24800,10],[100800,12],[211400,22],[403550,24],[512450,32],[768700,35],[null,37]]),
+plain('us-hoh-2026','us-pit','United States','Individual','Federal income tax · head of household','Tax year 2026','USD','Ordinary taxable income',usScope,[[17700,10],[67450,12],[105700,22],[201750,24],[256200,32],[640600,35],[null,37]]),
+plain('us-mfs-2026','us-pit','United States','Individual','Federal income tax · married filing separately','Tax year 2026','USD','Ordinary taxable income',usScope,[[12400,10],[50400,12],[105700,22],[201775,24],[256225,32],[384350,35],[null,37]]),
+plain('uk-small-2026','uk-corp','United Kingdom','Corporate','Corporation tax · small profits','Financial year 2026 (1 Apr 2026 – 31 Mar 2027)','GBP','Qualifying taxable profit','Full 12-month period, no associated companies; already qualifies for small profits rate. Excludes ring-fence activity and credits.',[[null,19]],50000),
+plain('uk-cgt-upper-2026','uk-cgt','United Kingdom','Individual','Capital gains · higher-rate slice','2026–27 (6 Apr 2026 – 5 Apr 2027)','GBP','Net chargeable gains wholly in 24% band','Only ordinary gains independently confirmed as subject to 24%, after losses and exemptions. Excludes carried interest, special relief and lower-rate slice.',[[null,24]]),
+plain('au-base-2025','au-corp','Australia','Corporate','Company tax · base rate entity','2025–26 income year','AUD','Qualifying taxable profits','Ordinary for-profit company independently confirmed as a base rate entity; excludes special entities, credits and offsets.',[[null,25]]),
+plain('au-main-2025','au-corp','Australia','Corporate','Company tax · other ordinary companies','2025–26 income year','AUD','Qualifying taxable profits','Ordinary for-profit companies not qualifying as base rate entities. Excludes special entities, credits and offsets.',[[null,30]]),
+plain('au-gst-2026','au-gst','Australia','Enterprise','GST · standard-rated sale','2026 calendar year','AUD','Net sale value excluding GST',taxSale,[[null,10]]),
+plain('sg-gst-2026','sg-gst','Singapore','Enterprise','GST · standard-rated sale','2026 calendar year','SGD','Net sale value excluding GST',taxSale,[[null,9]]),
+plain('uk-freelance-2026','uk-income','United Kingdom','Self-employed','Sole trader · ordinary income tax','2026–27 (6 Apr 2026 – 5 Apr 2027)','GBP','Total taxable ordinary income after deductions','England, Wales and Northern Ireland only. Include all ordinary taxable income after allowances; excludes National Insurance, VAT, savings, dividends and credits.',[[37700,20],[125140,40],[null,45]])
+);
+const periods={
+ 'uk-income-2026':['2026-04-06','2027-04-05'],'uk-corp-main-2026':['2026-04-01','2027-03-31'],'uk-small-2026':['2026-04-01','2027-03-31'],'uk-cgt-upper-2026':['2026-04-06','2027-04-05'],'uk-freelance-2026':['2026-04-06','2027-04-05'],'us-corp-2025':['2025-01-01','2025-12-31'],'in-income-2025':['2025-04-01','2026-03-31'],'in-corp-2025':['2025-04-01','2026-03-31'],'au-base-2025':['2025-07-01','2026-06-30'],'au-main-2025':['2025-07-01','2026-06-30']
+};
+export const rules=Object.freeze(baseRules.map(r=>{const [effectiveFrom,effectiveTo]=periods[r.id]||['2026-01-01','2026-12-31'];return Object.freeze({...r,revision:1,effectiveFrom,effectiveTo,status:'research-preview',adjustments:r.id==='in-income-2025'?{rebate:{threshold:1200000,maximum:60000,marginal:true},cess:4,rounding:10}:r.id==='in-corp-2025'?{surcharge:10,cess:4,rounding:10}:{},bands:Object.freeze(r.bands.map(b=>Object.freeze(b)))});}));

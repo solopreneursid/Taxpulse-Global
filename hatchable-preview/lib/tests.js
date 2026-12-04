@@ -1,0 +1,8 @@
+import {calculate} from './rules.js';
+export function runTests(){
+ const fixtures=[['uk-income-2026','0',0],['uk-income-2026','37700',7540],['uk-income-2026','50000',12460],['uk-income-2026','125140',42516],['uk-income-2026','126140',42966],['uk-corp-main-2026','300000',75000],['uk-vat-2026','99.99',20],['us-corp-2025','100000',21000],['in-income-2025','1200000',0],['in-income-2025','1210000',10400],['in-income-2025','1300000',78000],['in-income-2025','5000000',1123200],['in-corp-2025','1000000',251680]];
+ fixtures.push(['us-single-2026','50400',5800],['us-single-2026','105700',17966],['us-joint-2026','100800',11600],['us-hoh-2026','67450',7740],['us-mfs-2026','384350',103291.75],['uk-small-2026','50000',9500],['uk-cgt-upper-2026','10000',2400],['au-base-2025','100000',25000],['au-main-2025','100000',30000],['au-gst-2026','1000',100],['sg-gst-2026','1000',90],['uk-freelance-2026','50000',12460]);
+ const checks=fixtures.map(([id,input,expected])=>{const actual=calculate(id,input).tax;return {id,input,expected,actual,pass:actual===expected};});
+ for(const [id,input] of [['unknown','1'],['uk-vat-2026','-1'],['uk-vat-2026','1e5'],['uk-vat-2026','1.001'],['in-income-2025','5000001'],['uk-vat-2026',12]]){let pass=false;try{calculate(id,input);}catch{pass=true;}checks.push({id,input,pass,kind:'invalid input'});}
+ return {passed:checks.filter(c=>c.pass).length,total:checks.length,checks};
+}
