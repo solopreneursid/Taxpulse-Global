@@ -1,5 +1,5 @@
 // Extract only a narrowly defined official publication format; all observations are candidates.
-const normalize=s=>s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim();
+const normalize=s=>s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;|&#xA0;/gi,' ').replace(/&amp;/gi,'&').replace(/[\u200B\uFEFF]/g,'').replace(/\s+/g,' ').trim();
 export function extractSsaWageBase(html){
  if(typeof html!=='string'||html.length>2*1024*1024)throw Error('Invalid source body');
  const text=normalize(html);
@@ -278,7 +278,7 @@ export function extractSsa2026FactSheet(html){
 export function extractScottishEmployerBands(html){
  const text=normalize(html).replace(/&pound;|&#163;/g,"£");if(!text.includes("Rates and thresholds for employers 2026 to 2027")||!text.includes("6 April 2026 to 5 April 2027"))throw Error("Scottish employer period mismatch");
  const names=["Starter tax rate","Basic tax rate","Intermediate tax rate","Higher tax rate","Advanced tax rate","Top tax rate"];
- const ts=[...new Map(tables(html).filter(t=>t.length===7&&t[0][0].replace(/\s+/g," ")==="PAYE (Pay As You Earn) tax rate"&&t.slice(1).every((r,i)=>r.length===3&&r[0].replace(/\s+/g," ").toLowerCase()===names[i].toLowerCase())).map(t=>[JSON.stringify(t.slice(1)),t])).values()];
+ const ts=[...new Map(tables(html).filter(t=>t.length===7&&t[0]?.[0]?.replace(/\s+/g," ").trim()==="PAYE (Pay As You Earn) tax rate"&&t.slice(1).every((r,i)=>r.length===3&&r[0].replace(/\s+/g," ").toLowerCase()===names[i].toLowerCase())).map(t=>[JSON.stringify(t.slice(1)),t])).values()];
  if(ts.length!==1)throw Error("Ambiguous Scottish employer table");
  const num=v=>{if(!/^\d[\d,]*$/.test(v))throw Error("Invalid Scottish employer bound");const n=Number(v.replaceAll(",",""));if(!Number.isSafeInteger(n)||n<=0||n>1e9)throw Error("Invalid Scottish employer bound");return n;};
  const bounds=[],rates=[];let last=0;for(const [i,r] of ts[0].slice(1).entries()){const rate=r[1].match(/^(\d{1,2}(?:\.\d{1,2})?)%$/);if(!rate)throw Error("Invalid Scottish employer rate");rates.push(Math.round(Number(rate[1])*100));if(i===0){const m=r[2].match(/^Up to £([\d,]+)$/);if(!m)throw Error("Invalid first band");last=num(m[1]);bounds.push(last);}else if(i===5){const m=r[2].match(/^Above £([\d,]+)$/);if(!m||num(m[1])!==last)throw Error("Invalid top band");}else{const m=r[2].match(/^From £([\d,]+) to £([\d,]+)$/);if(!m||num(m[1])!==last+1||num(m[2])<=last)throw Error("Noncontiguous Scottish employer bands");last=num(m[2]);bounds.push(last);}}
