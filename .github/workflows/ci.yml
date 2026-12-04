@@ -48,6 +48,20 @@ jobs:
           node scripts/integrated-browser-check.mjs
       - name: Diagnostic analytics delivery (non-customer)
         run: node scripts/analytics-check.mjs
+  calculator-cross-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: |
+          npm run dev > /tmp/taxpulse-calculator.log 2>&1 &
+          for attempt in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/global-tax.html >/dev/null && break; sleep 1; done
+          node scripts/all-scope-browser-check.mjs
   evidence-capture:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
