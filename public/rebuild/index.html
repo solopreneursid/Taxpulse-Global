@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="TaxPulse Global income tax and salary calculator development preview.">
+<meta name="description" content="TaxPulse Global income tax, salary, regional and business tax calculator development preview.">
 <title>TaxPulse Global — Tax calculator</title>
 <link rel="stylesheet" href="/rebuild/style.css">
 <script type="module" src="/rebuild/ui.mjs"></script>
@@ -20,8 +20,10 @@
 <h2 id="input-title">Your calculation</h2>
 <form id="calculator" novalidate>
 <label for="country">Country</label><select id="country" name="country"></select>
-<label for="kind">Calculator</label><select id="kind" name="kind"><option value="income">Income tax</option><option value="salary">Salary after modeled deductions</option></select>
+<label for="kind">Calculator</label><select id="kind" name="kind"><option value="income">Income tax</option><option value="salary">Salary after modeled deductions</option><option value="regional">Regional income tax</option><option value="corporate">Corporate income tax</option><option value="indirect">VAT / GST / sales tax</option></select>
+<div id="jurisdiction-wrap" hidden><label for="jurisdiction">Region / tax scope</label><select id="jurisdiction"></select></div>
 <p class="period" id="period"></p>
+<div id="transaction" hidden><label for="transaction-date">Transaction date</label><input id="transaction-date" type="date" min="2026-01-01" max="2026-12-31" value="2026-06-01"><label for="price-mode">Price includes tax?</label><select id="price-mode"><option value="exclusive">No — add tax</option><option value="inclusive">Yes — extract tax</option></select></div>
 <div id="fields"></div>
 <details><summary>Assumptions and eligibility</summary><p id="scope"></p></details>
 <label class="check"><input type="checkbox" id="confirm"> Use these assumptions for a fictional example</label>
