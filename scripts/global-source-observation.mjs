@@ -4,6 +4,15 @@ import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 export const sources=Object.freeze([
+ ["GB-DIVIDEND","GB","https://www.gov.uk/tax-on-dividends"],
+ ["GB-CLASS4","GB","https://www.gov.uk/self-employed-national-insurance-rates"],
+ ["GB-CGT","GB","https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances"],
+ ["GB-RENTAL","GB","https://www.gov.uk/guidance/income-tax-when-you-rent-out-a-property-working-out-your-rental-income"],
+ ["GB-SDLT","GB","https://www.gov.uk/stamp-duty-land-tax/residential-property-rates"],
+ ["GB-ESTATE","GB","https://www.gov.uk/inheritance-tax/overview"],
+ ["US-BACKUP","US","https://www.irs.gov/instructions/i945"],
+ ["US-FICA","US","https://www.irs.gov/taxtopics/tc751"],
+ ["US-SE","US","https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes"],
  ["US-1","US","https://www.ssa.gov/OACT/COLA/cbb.html"],
  ["US-0","US","https://www.irs.gov/irb/2025-45_IRB"],
  ["GB-2","GB","https://www.gov.uk/income-tax-rates"],

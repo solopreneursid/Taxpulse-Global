@@ -61,11 +61,16 @@ jobs:
         with:
           node-version: '22'
       - run: node verification/run.mjs verification-report.json
+      - name: Verify Stage 2 fixed independent reference cases
+        if: always()
+        run: node verification/stage2-run.mjs stage2-verification.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: independent-calculation-verification-${{ github.sha }}-${{ github.run_attempt }}
-          path: verification-report.json
+          path: |
+            verification-report.json
+            stage2-verification.json
           if-no-files-found: error
           retention-days: 90
   public-demo-recovery:
