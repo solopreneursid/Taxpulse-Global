@@ -7,6 +7,7 @@ export const sources=Object.freeze([
  ["US-1","US","https://www.ssa.gov/OACT/COLA/cbb.html"],
  ["US-0","US","https://www.irs.gov/irb/2025-45_IRB"],
  ["GB-2","GB","https://www.gov.uk/income-tax-rates"],
+ ["GB-HISTORY","GB","https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past"],
  ["GB-SCT-bands","GB","https://www.gov.uk/scottish-income-tax/how-it-works"],
  ["GB-NI-2026","GB","https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"],
  ["CA-regional-brackets","CA","https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html"],

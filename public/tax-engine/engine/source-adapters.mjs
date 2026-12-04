@@ -221,7 +221,31 @@ export function extractAtoResidentBands(html,year=2026){
  }
  return {jurisdiction:"AU",component:"resident-ordinary-income-bands",taxYear:String(year),effectiveFrom:year+"-07-01",effectiveUntil:(year+1)+"-07-01",parameters:{bounds,rates},scope:"Full-year residents with full tax-free threshold; excludes offsets, Medicare levy and surcharge",status:"candidate",legalStatus:"review_required",automaticActivation:false};
 }
+// HMRC historical tables: use explicit year columns, never copy the latest year backwards.
+export function extractHmrcHistoricalOrdinaryIncome(html){
+ if(typeof html!=="string"||html.length>2*1024*1024)throw Error("Invalid historical HMRC source");
+ const clean=s=>s.replace(/[\u200B\uFEFF]/g,"").replace(/\s+/g," ").trim();
+ const all=tables(html).map(t=>t.map(row=>row.map(clean)));
+ const unique=ts=>[...new Map(ts.map(t=>[JSON.stringify(t),t])).values()];
+ const allowances=unique(all.filter(t=>t[0]?.[0]==="Allowances"&&t.some(r=>r[0]==="Personal Allowance")&&t.some(r=>r[0]==="Income limit for Personal Allowance")&&t[0].slice(1).every(s=>/^\d{4} to \d{4}$/.test(s))));
+ if(allowances.length!==1)throw Error("Ambiguous HMRC historical allowance table");
+ const a=allowances[0],years=a[0].slice(1).map(s=>{const m=s.match(/^(\d{4}) to (\d{4})$/);if(+m[2]!==+m[1]+1||+m[1]<2023||+m[1]>2099)throw Error("Unsupported HMRC historical year");return +m[1];});
+ if(years.length<2||years.length>10||new Set(years).size!==years.length)throw Error("Invalid historical year columns");
+ if(!normalize(html).includes("The Personal Allowance goes down by £1 for every £2 of income above the £100,000 limit.".replaceAll("£","£"))&&!normalize(html).replace(/&pound;|&#163;/g,"£").includes("The Personal Allowance goes down by £1 for every £2 of income above the £100,000 limit."))throw Error("Missing explicit HMRC taper");
+ const num=s=>{if(!/^£(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(s))throw Error("Invalid HMRC historical amount");const n=Number(s.slice(1).replaceAll(",",""));if(!Number.isSafeInteger(n)||n<0||n>1e9)throw Error("Historical amount out of range");return n;};
+ const row=(t,label)=>{const hits=t.filter(r=>r[0]===label);if(hits.length!==1||hits[0].length!==t[0].length)throw Error("Missing or ambiguous historical row "+label);return hits[0];};
+ const england=unique(all.filter(t=>t[0]?.[0]==="Band"&&t[0]?.[1]==="Rate"&&t.some(r=>r[0]==="Basic rate")&&t.some(r=>r[0]==="Higher rate")&&t.some(r=>r[0]==="Additional rate")&&t[0].slice(2).every(s=>/^Income after allowances \d{4} to \d{4}$/.test(s))));
+ if(england.length!==1)throw Error("Ambiguous historical England table");
+ const e=england[0],cols=e[0].slice(2).map(s=>Number(s.match(/\d{4}/)[0]));
+ if(cols.length!==years.length||years.some(y=>!cols.includes(y))||new Set(cols).size!==cols.length)throw Error("HMRC historical year columns disagree");
+ const pa=row(a,"Personal Allowance"),limit=row(a,"Income limit for Personal Allowance"),basic=row(e,"Basic rate"),higher=row(e,"Higher rate"),top=row(e,"Additional rate");
+ const rate=s=>{if(!/^\d{1,2}%$/.test(s))throw Error("Invalid historical rate");return Number(s.slice(0,-1))*100;};
+ const rates=[basic[1],higher[1],top[1]].map(rate);if(rates.some((v,i)=>i&&v<rates[i-1]))throw Error("Nonmonotonic historical rates");
+ const candidates=years.map((year,i)=>{const j=cols.indexOf(year)+2,allowance=num(pa[i+1]),taperStart=num(limit[i+1]);const b=basic[j].match(/^Up to (£[\d,]+)$/),h=higher[j].match(/^(£[\d,]+) to (£[\d,]+)$/),z=top[j].match(/^Over (£[\d,]+)$/i);if(!b||!h||!z)throw Error("Unsupported HMRC historical bracket format");const lower=num(b[1]),upper=num(h[2]);if(num(h[1])!==lower+1||num(z[1])!==upper+1||upper!==taperStart+2*allowance||lower<=0||upper<=lower||taperStart!==100000)throw Error("Historical HMRC brackets or taper disagree");return {jurisdiction:"GB-RUK",component:"regional-income-tax",taxYear:String(year),effectiveFrom:year+"-04-06",effectiveUntil:(year+1)+"-04-06",parameters:{bounds:[lower,upper],rates,allowance:{base:allowance,taperStart,taperDivisor:2}},status:"candidate",legalStatus:"review_required",automaticActivation:false};});
+ return {jurisdiction:"GB",component:"historical-ordinary-income",candidates,status:"candidate",legalStatus:"review_required",automaticActivation:false};
+}
 export function extractCandidate(source,bytes){
+ if(source.id==="GB-HISTORY"&&source.url==="https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past")return extractHmrcHistoricalOrdinaryIncome(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
  if(source.id==="AU-PIT"&&source.url==="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents")return extractAtoResidentBands(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
  if(source.id==='CA-6'&&['https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032oc-jan/t4032oc-january-general-information.html','https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html','https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032pe-july/t4032pe-july-general-information.html'].includes(source.url))return extractCraPayroll(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  if(source.id==='GB-SCT-bands'&&['https://www.gov.uk/scottish-income-tax/how-it-works','https://www.gov.uk/scottish-rate-income-tax/how-it-works'].includes(source.url))return extractScottishIncomeBands(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
