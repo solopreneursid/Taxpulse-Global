@@ -50,6 +50,18 @@ jobs:
           node scripts/integrated-browser-check.mjs
       - name: Diagnostic analytics delivery (non-customer)
         run: node scripts/analytics-check.mjs
+  public-demo-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/verify-demo-recovery.mjs
   calculator-cross-browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
