@@ -115,6 +115,10 @@ jobs:
         if: always()
         run: node scripts/regulatory-health.mjs global-observations
         continue-on-error: true
+      - name: Prepare reproducible global statutory review queue
+        if: always()
+        run: node scripts/global-review-queue.mjs global-observations
+        continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

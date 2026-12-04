@@ -152,7 +152,10 @@ export function extractScottishIncomeBands(html){
  const allowance=amount(m[0][3]);
  const tops=[...text.matchAll(/if you earn over £([\d,]+)\./g)];if(tops.length!==1)throw Error('Missing Scottish allowance exhaustion point');
  const top=amount(tops[0][1]);
- const matches=tables(html).filter(t=>t.some(r=>r.length===3&&r[1].toLowerCase()==='taxable income'&&r[2].toLowerCase()==='scottish tax rate'));const ts=[...new Map(matches.map(t=>[JSON.stringify(t),t])).values()];
+ const clean=s=>s.replace(/[\u200B\uFEFF]/g,'').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim();
+ const expected=['Personal Allowance','Starter rate','Basic rate','Intermediate rate','Higher rate','Advanced rate','Top rate'];
+ const matches=tables(html).map(t=>t.map(r=>r.map(clean))).filter(t=>t.length===8&&t[0].length===3&&t[0][1].toLowerCase()==='taxable income'&&t[0][2].toLowerCase()==='scottish tax rate'&&t.slice(1).every((r,i)=>r.length===3&&r[0]===expected[i]));
+ const ts=[...new Map(matches.map(t=>[JSON.stringify(t.slice(1)),t])).values()];
  if(ts.length!==1||ts[0].length!==8)throw Error('Ambiguous Scottish table');
  const rows=ts[0].slice(1),names=['Personal Allowance','Starter rate','Basic rate','Intermediate rate','Higher rate','Advanced rate','Top rate'];
  if(rows.some((r,i)=>r.length!==3||r[0]!==names[i]))throw Error('Unsupported Scottish band structure');
@@ -220,7 +223,7 @@ export function extractAtoResidentBands(html,year=2026){
 }
 export function extractCandidate(source,bytes){
  if(source.id==="AU-PIT"&&source.url==="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents")return extractAtoResidentBands(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
- if(source.id==='CA-6'&&['https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032oc-jan/t4032oc-january-general-information.html','https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html'].includes(source.url))return extractCraPayroll(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ if(source.id==='CA-6'&&['https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032oc-jan/t4032oc-january-general-information.html','https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html','https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032pe-july/t4032pe-july-general-information.html'].includes(source.url))return extractCraPayroll(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  if(source.id==='GB-SCT-bands'&&['https://www.gov.uk/scottish-income-tax/how-it-works','https://www.gov.uk/scottish-rate-income-tax/how-it-works'].includes(source.url))return extractScottishIncomeBands(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  if(source.id==='GB-2'&&source.url==='https://www.gov.uk/income-tax-rates')return extractUkIncomeBands(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  if(source.id==='SG-8'&&source.url==='https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates')return extractIrasResidentBrackets(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
