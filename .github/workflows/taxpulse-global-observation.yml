@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '0c28f1d26383338cb48e2d18da2ae91446d19429'
+          ref: 'be5b811b3984c7ebf2d10bdb0b1594d6f5083fda'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -44,6 +44,9 @@ jobs:
       - name: Verify official source parameters and periods against independent reference
         if: always()
         run: node verification/source-comparison.mjs global-observations
+      - name: Verify Stage 2 fixed reference cases
+        if: always()
+        run: node verification/stage2-run.mjs global-observations/stage2-verification.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
