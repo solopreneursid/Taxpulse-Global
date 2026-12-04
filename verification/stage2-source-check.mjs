@@ -4,7 +4,7 @@ import {resolve,join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {assessHealth} from "../scripts/regulatory-health.mjs";
 import {advancedScopes} from "../public/platform/advanced-tax.mjs";
-const entities={nbsp:" ",pound:"£",euro:"€",rsquo:"’",lsquo:"‘",apos:"'",szlig:"ß",auml:"ä",ouml:"ö",uuml:"ü",Auml:"Ä",Ouml:"Ö",Uuml:"Ü",szlig:"ß",eacute:"é",egrave:"è",agrave:"à",ecirc:"ê",ocirc:"ô",ccedil:"ç",amp:"&",ntilde:"ñ",Ntilde:"Ñ",ndash:"–",mdash:"—",shy:""};
+const entities={nbsp:" ",pound:"£",euro:"€",rsquo:"’",lsquo:"‘",apos:"'",auml:"ä",ouml:"ö",uuml:"ü",Auml:"Ä",Ouml:"Ö",Uuml:"Ü",szlig:"ß",eacute:"é",egrave:"è",agrave:"à",ecirc:"ê",ocirc:"ô",ccedil:"ç",amp:"&",ntilde:"ñ",Ntilde:"Ñ",ndash:"–",mdash:"—",shy:""};
 const decodeEntities=s=>s.replace(/&(#x[0-9a-fA-F]+|#\d+|[A-Za-z]+);/g,(whole,key)=>{if(key[0]!=="#")return Object.hasOwn(entities,key)?entities[key]:whole;const n=key[1].toLowerCase()==="x"?parseInt(key.slice(2),16):Number(key.slice(1));return Number.isInteger(n)&&n>0&&n<=0x10ffff&&!(n>=0xd800&&n<=0xdfff)?String.fromCodePoint(n):whole;});
 const normalize=s=>decodeEntities(s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ")).replace(/[\u200B\uFEFF\u00AD]/g,"").replace(/\s+/g," ").trim();
 const tables=html=>[...html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)].map(t=>[...t[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(r=>[...r[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c=>normalize(c[1]))));
