@@ -7,7 +7,7 @@ const extra=advancedScopes.flatMap(s=>{
  const id=s.id;
  const mode=id.startsWith("gain-")?"gain":id.startsWith("dividend-")?"dividend":id==="history-gb"?"history":id.startsWith("self-")?"self":id==="regime-in"?"compare":id==="partnership-in"?"partnership":id.startsWith("gst-credit-")?"credit":id.startsWith("income-")?"income":id.startsWith("salary-")?"salary":id.startsWith("vat-")||id==="regional-us-ny-sales"?"indirect":id.startsWith("profit-")?"corporate":id==="regional-ca-qc"?"regional":null;
  if(!mode||(!onboardingScopes.some(x=>x.id===id)&&!["partnership-in","gst-credit-au","gst-credit-sg","self-gb","self-us","regime-in","gain-gb","gain-us","gain-in","dividend-gb","dividend-sg","history-gb","profit-gb","profit-ae","profit-au","profit-au-bre","profit-in","profit-de","vat-gb-reduced","vat-gb-zero","vat-de-reduced"].includes(id)))return [];
- const country=s.country||id.split("-")[1].toUpperCase();
+ const country=s.country||(id.startsWith("gst-credit-")?id.slice(-2):id.split("-")[1]).toUpperCase();
  return [{...s,mode,country,label:s.title,advanced:true}];
 });
 const examples=Object.freeze({income:{IN:["1500000"],US:["60000"],GB:["50000"],CA:["60000","60000"],AU:["80000"],DE:["60000"],SG:["60000"],AE:["120000"]},salary:{IN:["1500000","15000","0"],US:["60000"],GB:["5000"],CA:["80000"],AU:["120000"],DE:["5000","45000","2.9"],SG:["5000"],AE:["5000","3000"]}});

@@ -9,7 +9,7 @@ test("fourteen countries, all exposed scopes execute their fictional examples",(
   assert.equal(r.currency,s.currency);assert.equal(r.productionAuthorized,false);assert.equal(r.taxRulesVerified,false);
   assert.ok(Number.isFinite(r.advanced?r.amount:r.tax));count++;
  }
- assert.ok(count>=75);
+ assert.ok(count>=90);
 });
 test("invalid inputs and unsupported scopes fail closed",()=>{
  assert.throws(()=>getScope("unknown","IN"));assert.throws(()=>getScope("income","XX"));
@@ -22,3 +22,5 @@ test("invalid inputs and unsupported scopes fail closed",()=>{
 test("existing scoped self-employment and regime comparison are exposed",()=>{for(const [mode,id,expected] of [["self","self-us",14129.55],["self","self-gb",13888.6],["compare","regime-in",159900]]){const s=getScope(mode,id);assert.equal(calculate({mode,country:id,values:s.example,confirmed:true}).amount,expected);}const r=calculate({mode:"income",country:"IN",values:["1200000"],confirmed:true});assert.equal(r.tax,0);assert.ok(r.detail.some(x=>x.label==="Rebate"&&x.amount>0));assert.ok(r.sources.length>0);});
 
 test("scoped historical partnership and GST credit reconciliation",()=>{for(const [mode,id,values,expected] of [["partnership","partnership-in",["1000000"],312000],["partnership","partnership-in",["10000000"],3120000],["partnership","partnership-in",["10"],0],["credit","gst-credit-au",["1000","400"],600],["credit","gst-credit-sg",["900","300"],600],["credit","gst-credit-au",["100","200"],0]])assert.equal(calculate({mode,country:id,values,confirmed:true}).amount,expected);for(const amount of ["10000010","1","-1"])assert.throws(()=>calculate({mode:"partnership",country:"partnership-in",values:[amount],confirmed:true}));});
+
+test("new scope navigation",()=>{assert.ok(getOptions("credit","AU").some(s=>s.id==="gst-credit-au"));assert.ok(getOptions("credit","SG").some(s=>s.id==="gst-credit-sg"));assert.ok(getOptions("partnership","IN").some(s=>s.id==="partnership-in"));assert.deepEqual(getOptions("partnership","GB"),[]);});
