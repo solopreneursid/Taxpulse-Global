@@ -15,11 +15,11 @@ jobs:
   observe:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'be5b811b3984c7ebf2d10bdb0b1594d6f5083fda'
+          ref: '4eb462415e4887031384b4e79a405da6a1ab00ef'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -47,6 +47,9 @@ jobs:
       - name: Verify Stage 2 fixed reference cases
         if: always()
         run: node verification/stage2-run.mjs global-observations/stage2-verification.json
+      - name: Audit Stage 2 official-source parameters and coverage
+        if: always()
+        run: node verification/stage2-source-check.mjs global-observations
       - uses: actions/upload-artifact@v4
         if: always()
         with:
