@@ -1,0 +1,38 @@
+name: TaxPulse simple rebuild
+on:
+  push:
+    branches: ['rebuild/taxpulse-simple']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuilt calculator tests
+        run: node --test tests/rebuild-simple.test.mjs
+      - name: Existing regression suite
+        if: always()
+        run: node --test
+      - name: Preview routing and browser assets
+        if: always()
+        run: |
+          set -eu
+          node scripts/preview.mjs &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent http://127.0.0.1:8787/rebuild/ -o /tmp/rebuild.html; then break; fi
+            sleep 1
+          done
+          grep -q 'Calculate your tax' /tmp/rebuild.html
+          for path in /rebuild/style.css /rebuild/model.mjs /rebuild/ui.mjs /platform/global-tax.mjs; do
+            curl --fail --silent "http://127.0.0.1:8787$path" -o /dev/null
+          done
+          node --check public/rebuild/ui.mjs
