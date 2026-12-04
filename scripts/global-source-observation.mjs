@@ -17,6 +17,8 @@ export const sources=Object.freeze([
  ["SG-DIVIDEND","SG","https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/dividends"],
  ["SG-CPF","SG","https://www.cpf.gov.sg/employer/employer-obligations/how-much-cpf-contributions-to-pay"],
  ["GB-US-TREATY","GB","https://www.gov.uk/government/publications/usa-tax-treaties/2001-uk-usa-double-taxation-convention-as-amended-by-the-2002-protocol-in-force"],
+ ["CA-US-TREATY","CA","https://www.canada.ca/en/department-finance/programs/tax-policy/tax-treaties/country/united-states-america-convention-consolidated-1980-1983-1984-1995-1997-2007.html"],
+ ["IN-CT-AY2026","IN","https://www.incometaxindia.gov.in/en/domestic-company"],
  ["GB-DIVIDEND","GB","https://www.gov.uk/tax-on-dividends"],
  ["GB-CLASS4","GB","https://www.gov.uk/self-employed-national-insurance-rates"],
  ["GB-CGT","GB","https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances"],

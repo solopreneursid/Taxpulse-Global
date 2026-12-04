@@ -1,5 +1,7 @@
 // Fixed independently calculated values; no imports of primary formulas or data.
 export const cases=[
+["profit-in",["1000000"],251680],["profit-in",["0"],0],["treaty-us-ca",["1000"],150],["treaty-ca-us",["1000"],150],
+
 ["profit-gb",["50000"],9500],["profit-gb",["100000"],22750],["profit-gb",["250000"],62500],["profit-ae",["375000"],0],["profit-ae",["500000"],11250],
 ["profit-au",["100000"],30000],["profit-au-bre",["100000"],25000],["profit-de",["100000"],15825],
 ["vat-gb-reduced",["200"],10],["vat-gb-zero",["100"],0],["vat-de-reduced",["100"],7],

@@ -290,6 +290,58 @@ export const extensionScopes=[
       "https://www.gov.uk/government/publications/usa-tax-treaties/2001-uk-usa-double-taxation-convention-as-amended-by-the-2002-protocol-in-force",
       "https://www.gov.uk/tax-foreign-income/taxed-twice"
     ]
+  },
+  {
+    "id": "profit-in",
+    "title": "Company profit tax · India concessional regime",
+    "currency": "INR",
+    "period": "AY 2026–27 (FY 2025–26)",
+    "description": "Domestic company that validly opted for section 115BAA under Income-tax Act 1961, all ordinary taxable profit already assessed. No special-rate income, MAT, credits or reliefs; includes flat surcharge and cess, final liability rounded to nearest ₹10. This is the previous income year, not FY 2026–27.",
+    "fields": [
+      {
+        "label": "Taxable profit (whole rupees, multiple of 10)",
+        "type": "money",
+        "example": "1000000"
+      }
+    ],
+    "sources": [
+      "https://www.incometaxindia.gov.in/en/domestic-company",
+      "https://wm.incometaxindia.gov.in/w/tax-rates-and-computation"
+    ]
+  },
+  {
+    "id": "treaty-us-ca",
+    "title": "US dividends · Canadian treaty resident",
+    "currency": "USD",
+    "period": "Calendar 2026",
+    "description": "Ordinary US resident company dividends to Canadian-resident non-US individual beneficial owner entitled to treaty Article X(2)(b), with valid documentation and no saving-clause, permanent-establishment, REIT/RIC, pension or special distribution issue. Source withholding ceiling only; no final tax assessment.",
+    "fields": [
+      {
+        "label": "Gross US dividend",
+        "type": "money",
+        "example": "1000"
+      }
+    ],
+    "sources": [
+      "https://www.canada.ca/en/department-finance/programs/tax-policy/tax-treaties/country/united-states-america-convention-consolidated-1980-1983-1984-1995-1997-2007.html"
+    ]
+  },
+  {
+    "id": "treaty-ca-us",
+    "title": "Canadian dividends · US treaty resident",
+    "currency": "CAD",
+    "period": "Calendar 2026",
+    "description": "Ordinary Canadian resident company dividends to a US-resident non-Canadian individual beneficial owner entitled to treaty Article X(2)(b), valid documentation and no permanent-establishment, pension or special distribution issue. Source withholding ceiling only; excludes residence-country tax and foreign credits.",
+    "fields": [
+      {
+        "label": "Gross Canadian dividend",
+        "type": "money",
+        "example": "1000"
+      }
+    ],
+    "sources": [
+      "https://www.canada.ca/en/department-finance/programs/tax-policy/tax-treaties/country/united-states-america-convention-consolidated-1980-1983-1984-1995-1997-2007.html"
+    ]
   }
 ];
 
@@ -301,7 +353,8 @@ function progressive(x,bounds,rates){let lower=0n,raw=0n;for(let i=0;i<rates.len
 export function extensionEstimate(id,v){
  const scope=extensionScopes.find(x=>x.id===id);if(!scope||v.length!==scope.fields.length||v.some(x=>typeof x!=="bigint"||x<0n))throw Error("Invalid extension scope");
  const [a,b,c]=v;let tax,label="Estimated tax",detail=[];
- if(id==="profit-gb"){const small=5000000n,upper=25000000n;const relief=a>small&&a<upper?round((upper-a)*3n,200n):0n;tax=a<=small?round(a*1900n):round(a*2500n)-relief;detail=rows(["Taxable profit",a],["Marginal relief",relief],["Profit after modeled tax",a-tax]);}
+ if(id==="profit-gb"){const small=5000000n,upper=25000000n;const relief=a>small&&a<upper?round((upper-a)*3n,200n):0n;tax=a<=small?round(a*1900n):round(a*2500n-(a<upper?(upper-a)*150n:0n));detail=rows(["Taxable profit",a],["Marginal relief",relief],["Profit after modeled tax",a-tax]);}
+ else if(id==="profit-in"){if(a%1000n!==0n)throw Error("Taxable profit must be a multiple of INR 10");const base=round(a*2200n),surcharge=round(base*1000n),cess=round((base+surcharge)*400n);tax=round(base+surcharge+cess,1000n)*1000n;detail=rows(["Ordinary income tax",base],["Surcharge",surcharge],["Cess",cess],["Profit after modeled tax",a-tax]);}
  else if(id==="profit-ae"){tax=round(max(0n,a-37500000n)*900n);detail=rows(["Taxable profit above zero-rate band",max(0n,a-37500000n)],["Profit after modeled tax",a-tax]);}
  else if(id==="profit-au"||id==="profit-au-bre"){tax=round(a*(id==="profit-au"?3000n:2500n));detail=rows(["Taxable profit",a],["Profit after modeled tax",a-tax]);}
  else if(id==="profit-de"){if(a%100n!==0n)throw Error("Whole euros required");const corporate=round(a*1500n),solidarity=corporate*550n/10000n;tax=corporate+solidarity;detail=rows(["Corporate income tax",corporate],["Solidarity surcharge",solidarity]);}
@@ -311,7 +364,7 @@ export function extensionEstimate(id,v){
  else if(id==="employer-ca"){const cpp=round(max(0n,min(a,7460000n)-350000n)*595n),cpp2=round(max(0n,min(a,8500000n)-7460000n)*400n),ei=round(min(a,6890000n)*2282n,100000n);tax=a+cpp+cpp2+ei;label="Annual employer cost (CPP/EI only)";detail=rows(["Gross wages",a],["Employer CPP",cpp],["Employer CPP2",cpp2],["Employer EI",ei]);}
  else if(id==="employer-au"){if(a>27083000n)throw Error("Earnings exceed supported annual maximum");const superannuation=round(a*1200n);tax=a+superannuation;label="Annual employer cost (super only)";detail=rows(["Qualifying earnings",a],["Employer super guarantee",superannuation]);}
  else if(id==="employer-sg"){if(a%100n!==0n||a<=75000n||a>10000000n)throw Error("Whole-dollar wages from SGD 751 to 100,000 required");const base=min(a,800000n),total=round(base*37n,10000n)*100n,employee=base*20n/10000n*100n,employer=total-employee;tax=(a+employer)*12n;label="Annual employer cost (CPF only)";detail=rows(["Annual gross wages",a*12n],["Annual employer CPF",employer*12n],["Annual employee CPF",employee*12n]);}
- else if(id==="treaty-us-gb"){tax=round(a*1500n);label="Treaty source withholding ceiling";detail=rows(["Gross dividend",a],["Indicative cash after maximum withholding",a-tax]);}
+ else if(["treaty-us-gb","treaty-us-ca","treaty-ca-us"].includes(id)){tax=round(a*1500n);label="Treaty source withholding ceiling";detail=rows(["Gross dividend",a],["Indicative cash after maximum withholding",a-tax]);}
  else if(id==="credit-gb-us"){if(b>a||c>a)throw Error("Tax amounts cannot exceed gross dividend within this scope");const eligible=min(b,round(a*1500n));tax=min(eligible,c);label="Estimated foreign tax credit ceiling";detail=rows(["US tax within treaty ceiling",eligible],["UK attributable tax before credit",c],["UK attributable tax after modeled credit",c-tax],["US tax above treaty ceiling (not credited)",b-eligible]);}
  else throw Error("Unsupported extension");
  return {id,currency:scope.currency,period:scope.period,label,amount:money(tax),detail,sources:scope.sources,warnings:[],activation:false,taxRulesVerified:false};
