@@ -4,7 +4,7 @@ const positive=x=>Math.max(0,x);
 const cents=x=>Math.round((x+1e-9)*100)/100;
 const downHalf=x=>Math.floor(x*100+0.5-1e-7)/100;
 const bands=(x,thresholds,rates)=>{let t=x*rates[0]/10000;for(let i=0;i<thresholds.length;i++)t+=positive(x-thresholds[i])*(rates[i+1]-rates[i])/10000;return t;};
-const uk=(x,b=[37700,125140],r=[2000,4000,4500])=>bands(positive(x-positive(12570-positive(x-100000)/2)),b,r);
+const uk=(x,b=[37700,125140],r=[2000,4000,4500])=>bands(positive(x-Math.ceil(positive(12570-positive(x-100000)/2))),b,r);
 const us=x=>bands(positive(x-16100),[12400,50400,105700,201775,256225,640600],[1000,1200,2200,2400,3200,3500,3700]);
 const ca=(x,n=x)=>positive(cents(bands(x,[58523,117045,181440,258482],[1400,2050,2600,2900,3300]))-cents((16452-cents(1623*Math.min(1,positive(n-181440)/77042)))*.14));
 const au=x=>positive(cents(bands(x,[18200,45000,135000,190000],[0,1500,3000,3700,4500]))-positive(x<=37500?700:x<=45000?700-cents((x-37500)*.05):325-cents((x-45000)*.015)));

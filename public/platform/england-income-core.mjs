@@ -8,4 +8,5 @@ function bands(base,thresholds,rates){const result=[];let lo=0n;for(let i=0;i<ra
 function total(bs){return roundHalfDown(bs.reduce((s,b)=>s+b.numerator,0n))}
 function explain(bs){return bs.map(({taxableMinor,ratePercent,numerator})=>({taxableMinor,ratePercent,unroundedTaxNumerator:numerator.toString(),denominator:100}))}
 
-export function annualIncomeTaxMinor(gross,date='2026-04-06',registry){if(typeof gross!=="bigint"||gross<0n)throw Error("Invalid gross income");const r=resolveEnglandRule(date,registry);const allowance=max(0n,pound(r.allowance)-max(0n,gross-pound(r.taperStart))/BigInt(r.taperDivisor)),taxable=max(0n,gross-allowance);const bs=bands(taxable,r.bounds.map(pound),r.rates);return {allowance,taxable,incomeTax:total(bs),bands:explain(bs)};}
+export function annualIncomeTaxMinor(gross,date='2026-04-06',registry){if(typeof gross!=="bigint"||gross<0n)throw Error("Invalid gross income");const r=resolveEnglandRule(date,registry);// Income Tax Act 2007 s35(3): round remaining allowance UP to a whole pound.
+const unrounded=max(0n,pound(r.allowance)-max(0n,gross-pound(r.taperStart))/BigInt(r.taperDivisor)),allowance=((unrounded+99n)/100n)*100n,taxable=max(0n,gross-allowance);const bs=bands(taxable,r.bounds.map(pound),r.rates);return {allowance,taxable,incomeTax:total(bs),bands:explain(bs)};}
