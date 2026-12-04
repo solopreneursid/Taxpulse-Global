@@ -28,6 +28,8 @@ export const sources=Object.freeze([
  ["US-BACKUP","US","https://www.irs.gov/instructions/i945"],
  ["US-FICA","US","https://www.irs.gov/taxtopics/tc751"],
  ["US-SE","US","https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes"],
+ ["US-OASDI-2026","US","https://www.ssa.gov/news/en/cola/factsheets/2026.html"],
+ ["GB-SCT-PAYE-2026","GB","https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"],
  ["US-1","US","https://www.ssa.gov/OACT/COLA/cbb.html"],
  ["US-0","US","https://www.irs.gov/irb/2025-45_IRB"],
  ["GB-2","GB","https://www.gov.uk/income-tax-rates"],

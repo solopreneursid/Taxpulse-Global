@@ -264,7 +264,31 @@ export function extractCraFormulaPayroll(html,year=2026){
  if(cap-exemption!==span||exemption>=cap||[cap,exemption,secondCap,eiCap].some(x=>x%100)||cents(base[0])!==cap||cents(extra[0])!==cap||cents(second[0])!==cap||secondCap<=cap||cents(second[2])!==secondCap-cap||baseRate+extraRate!==p||!matches(span,p,total[4])||!matches(span,baseRate,base[2])||!matches(span,extraRate,extra[2])||!matches(secondCap-cap,secondRate,second[4])||!matches(eiCap,eiRate,ei[3]))throw Error("CRA formula contribution maxima disagree");
  return {jurisdiction:"CA",component:"cpp-ei",taxYear:String(year),effectiveFrom:year+"-01-01",effectiveUntil:(year+1)+"-01-01",parameters:{cppExemption:exemption/100,cppCeiling:cap/100,cpp2Ceiling:secondCap/100,cppRateBasisPoints:p,cpp2RateBasisPoints:secondRate,cppEnhancedRateBasisPoints:extraRate,eiCeiling:eiCap/100,eiRateBasisPoints:eiRate},scope:"Annual employee contributions outside Quebec; excludes pay-period rounding and exemptions",status:"candidate",legalStatus:"review_required",automaticActivation:false};
 }
+
+export function extractSsa2026FactSheet(html){
+ const text=normalize(html);if(!text.includes("2026 SOCIAL SECURITY CHANGES"))throw Error("Missing SSA 2026 heading");
+ const candidates=tables(html).filter(t=>t.some(r=>r[0]==="Social Security (OASDI only)"));
+ const rows=candidates.flatMap(t=>{const header=t.find(r=>r.length===3&&r[1]==="2025"&&r[2]==="2026");return header?t.filter(r=>r[0]==="Social Security (OASDI only)"&&r.length===3):[];});
+ const rate=[...text.matchAll(/Social Security portion \(OASDI\) is ([\d.]+) percent on earnings up to the applicable taxable maximum amount/g)];
+ if(rows.length!==1||rate.length!==1||!/^\$[\d,]+$/.test(rows[0][2]))throw Error("Missing or ambiguous SSA dated table");
+ const annualWageBase=Number(rows[0][2].replace(/[$,]/g,"")),employeeRateBasisPoints=Number(rate[0][1])*100;
+ if(!Number.isSafeInteger(annualWageBase)||annualWageBase<=0||annualWageBase>1e7||!Number.isSafeInteger(employeeRateBasisPoints)||employeeRateBasisPoints<0||employeeRateBasisPoints>10000)throw Error("Invalid SSA dated parameters");
+ return {jurisdiction:"US",component:"oasdi",taxYear:"2026",effectiveFrom:"2026-01-01",effectiveUntil:"2027-01-01",parameters:{annualWageBase,employeeRateBasisPoints},status:"candidate",legalStatus:"review_required",automaticActivation:false};
+}
+export function extractScottishEmployerBands(html){
+ const text=normalize(html).replace(/&pound;|&#163;/g,"£");if(!text.includes("Rates and thresholds for employers 2026 to 2027")||!text.includes("6 April 2026 to 5 April 2027"))throw Error("Scottish employer period mismatch");
+ const names=["Starter tax rate","Basic tax rate","Intermediate tax rate","Higher tax rate","Advanced tax rate","Top tax rate"];
+ const ts=tables(html).filter(t=>t.length===7&&t[0][0]==="PAYE (Pay As You Earn) tax rate"&&t.slice(1).every((r,i)=>r.length===3&&r[0]===names[i]));
+ if(ts.length!==1)throw Error("Ambiguous Scottish employer table");
+ const num=v=>{if(!/^\d[\d,]*$/.test(v))throw Error("Invalid Scottish employer bound");const n=Number(v.replaceAll(",",""));if(!Number.isSafeInteger(n)||n<=0||n>1e9)throw Error("Invalid Scottish employer bound");return n;};
+ const bounds=[],rates=[];let last=0;for(const [i,r] of ts[0].slice(1).entries()){const rate=r[1].match(/^(\d{1,2}(?:\.\d{1,2})?)%$/);if(!rate)throw Error("Invalid Scottish employer rate");rates.push(Math.round(Number(rate[1])*100));if(i===0){const m=r[2].match(/^Up to £([\d,]+)$/);if(!m)throw Error("Invalid first band");last=num(m[1]);bounds.push(last);}else if(i===5){const m=r[2].match(/^Above £([\d,]+)$/);if(!m||num(m[1])!==last)throw Error("Invalid top band");}else{const m=r[2].match(/^From £([\d,]+) to £([\d,]+)$/);if(!m||num(m[1])!==last+1||num(m[2])<=last)throw Error("Noncontiguous Scottish employer bands");last=num(m[2]);bounds.push(last);}}
+ const allowance=[...new Set([...text.matchAll(/standard employee personal allowance for the 2026 to 2027 tax year is: £[\d,]+ per week £[\d,]+ per month £([\d,]+) per year/g)].map(m=>num(m[1])))];if(allowance.length!==1)throw Error("Ambiguous annual allowance");
+ return {jurisdiction:"GB-SCT",component:"regional-paye-bands",taxYear:"2026",effectiveFrom:"2026-04-06",effectiveUntil:"2027-04-06",parameters:{bounds,rates,allowanceBase:allowance[0]},status:"candidate",legalStatus:"review_required",automaticActivation:false,scope:"PAYE ordinary-income thresholds above allowance; allowance exhaustion and taper require separate evidence"};
+}
 export function extractCandidate(source,bytes){
+ if(source.id==="US-OASDI-2026"&&source.url==="https://www.ssa.gov/news/en/cola/factsheets/2026.html")return extractSsa2026FactSheet(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+ if(source.id==="GB-SCT-PAYE-2026"&&source.url==="https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027")return extractScottishEmployerBands(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+
  if(source.id==="CA-6"&&source.url==="https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html")return extractCraFormulaPayroll(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
  if(source.id==="GB-HISTORY"&&source.url==="https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past")return extractHmrcHistoricalOrdinaryIncome(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
  if(source.id==="AU-PIT"&&source.url==="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents")return extractAtoResidentBands(new TextDecoder("utf-8",{fatal:true}).decode(bytes));

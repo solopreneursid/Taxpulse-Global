@@ -12,6 +12,7 @@ const brackets=(bounds,rates)=>({bounds,rates});
 // No substitution of an assessment year with a calendar year, and no 2027 data as 2026 evidence.
 export const targets=[
  ...[2023,2024,2025,2026].map(y=>req("GB-RUK","regional-income-tax",period(y+"-04-06",(y+1)+"-04-06"),{...brackets([37700,125140],[2000,4000,4500]),allowance:{base:12570,taperStart:100000,taperDivisor:2}})),
+ req("GB-SCT","regional-paye-bands",uk,{...brackets([3967,16956,31092,62430,125140],[1900,2000,2100,4200,4500,4800]),allowanceBase:12570}),
  req("GB-SCT","regional-income-tax",uk,{...brackets([3967,16956,31092,62430,125140],[1900,2000,2100,4200,4500,4800]),allowanceBase:12570,zeroAllowanceIncome:125140}),
  req("GB","ni",uk,{monthlyLower:1048,monthlyUpper:4189,mainRateBasisPoints:800,upperRateBasisPoints:200}),
  req("US","oasdi",calendar,{annualWageBase:184500,employeeRateBasisPoints:620}),
