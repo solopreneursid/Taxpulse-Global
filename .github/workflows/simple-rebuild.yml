@@ -44,6 +44,14 @@ jobs:
           test ! -e dist-rebuild/plan.html
           test ! -e dist-rebuild/quick-sw.js
           node --input-type=module -e 'import {getScope,calculate} from "./dist-rebuild/rebuild/model.mjs"; const s=getScope("income","IN"); if(calculate({mode:"income",country:"IN",values:s.example,confirmed:true}).productionAuthorized!==false) process.exit(1)'
+      - name: Verify portable Hatchable export parity
+        run: node scripts/build-hatchable-preview.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taxpulse-hatchable-mirror
+          path: dist-hatchable/
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: taxpulse-rebuilt-preview
