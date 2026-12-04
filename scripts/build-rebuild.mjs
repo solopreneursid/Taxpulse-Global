@@ -1,6 +1,7 @@
 import {mkdir,copyFile,writeFile,rm} from "node:fs/promises";
 import {dirname,join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {countryPages} from "./rebuild-country-pages.mjs";
 const root=fileURLToPath(new URL("../",import.meta.url)),src=join(root,"public"),dest=join(root,"dist-rebuild");
 const files=[
  "rebuild/index.html","rebuild/style.css","rebuild/model.mjs","rebuild/ui.mjs",
@@ -12,6 +13,7 @@ const files=[
 await rm(dest,{recursive:true,force:true});
 for(const file of files){const target=join(dest,file);await mkdir(dirname(target),{recursive:true});await copyFile(join(src,file),target);}
 await copyFile(join(src,"rebuild/index.html"),join(dest,"index.html"));
+for(const [path,html] of Object.entries(countryPages())){const target=join(dest,path);await mkdir(dirname(target),{recursive:true});await writeFile(target,html);}
 await writeFile(join(dest,"robots.txt"),"User-agent: *\nDisallow: /\n");
 await writeFile(join(dest,"_headers"),"/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'\n");
 console.log("Built isolated development preview in dist-rebuild; production authorization remains false.");

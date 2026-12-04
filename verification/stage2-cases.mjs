@@ -1,5 +1,6 @@
 // Fixed independently calculated values; no imports of primary formulas or data.
 export const cases=[
+["history-in-2025",["1500000"],97500],["history-in-2025",["1200000"],0],
 ["partnership-in-2026",["1000000"],312000],
 ["profit-in-2026-25",["1000000"],260000],
 ["profit-in-2026-30",["1000000"],312000],

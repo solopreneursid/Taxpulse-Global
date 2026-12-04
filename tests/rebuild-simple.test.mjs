@@ -9,13 +9,13 @@ test("fourteen countries, all exposed scopes execute their fictional examples",(
   assert.equal(r.currency,s.currency);assert.equal(r.productionAuthorized,false);assert.equal(r.taxRulesVerified,false);
   assert.ok(Number.isFinite(r.advanced?r.amount:r.tax));count++;
  }
- assert.ok(count>=100);
+ assert.ok(count>=101);
 });
 test("invalid inputs and unsupported scopes fail closed",()=>{
  assert.throws(()=>getScope("unknown","IN"));assert.throws(()=>getScope("income","XX"));
  for(const values of [[],[""],["-1"],["1e9"],["NaN"]])assert.throws(()=>calculate({country:"IN",mode:"income",values,confirmed:true}));
  assert.throws(()=>calculate({country:"IN",mode:"income",values:["100000"],confirmed:false}));
- assert.deepEqual(getOptions("history","IN"),[]);
+ assert.ok(getOptions("history","IN").some(s=>s.id==="history-in-2025"));assert.deepEqual(getOptions("history","US"),[]);
  assert.throws(()=>calculate({country:"GB",mode:"indirect",values:["100"],confirmed:true,date:"2027-01-01",priceMode:"exclusive"}));
 });
 

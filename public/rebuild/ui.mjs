@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const country=$("country"),kind=$("kind"),fields=$("fields"),confirm=$("confirm"),output=$("output");
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 for(const c of getCountries()){const o=node("option",c.label+" · "+c.currency);o.value=c.id;country.append(o);}
-country.value="IN";
+const requestedCountry=new URLSearchParams(location.search).get("country");country.value=getCountries().some(c=>c.id===requestedCountry)?requestedCountry:"IN";
 let inputs=[];
 const jurisdiction=$("jurisdiction"), date=$("transaction-date"), price=$("price-mode");
 let scopeId=null,current=null,baseline=null;
