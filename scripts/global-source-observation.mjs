@@ -4,6 +4,19 @@ import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 export const sources=Object.freeze([
+ ["GB-CT","GB","https://www.gov.uk/corporation-tax-rates"],
+ ["GB-CT-2026","GB","https://www.legislation.gov.uk/ukpga/2025/8/part/1/crossheading/corporation-tax-charge-and-rates"],
+ ["GB-VAT","GB","https://www.gov.uk/vat-rates"],
+ ["DE-VAT","DE","https://www.gesetze-im-internet.de/ustg_1980/__12.html"],
+ ["DE-CT","DE","https://www.gesetze-im-internet.de/kstg_1977/__23.html"],
+ ["DE-SOLI","DE","https://www.gesetze-im-internet.de/solzg_1995/__4.html"],
+ ["AE-CT","AE","https://u.ae/en/information-and-services/finance-and-investment/taxation/corporate-tax"],
+ ["AU-CT-2025","AU","https://www.ato.gov.au/tax-rates-and-codes/company-tax-rates/tax-rates-2025-26"],
+ ["AU-SUPER","AU","https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/super-guarantee"],
+ ["SG-PROPERTY","SG","https://www.iras.gov.sg/taxes/property-tax/property-owners/property-tax-rates"],
+ ["SG-DIVIDEND","SG","https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/dividends"],
+ ["SG-CPF","SG","https://www.cpf.gov.sg/employer/employer-obligations/how-much-cpf-contributions-to-pay"],
+ ["GB-US-TREATY","GB","https://www.gov.uk/government/publications/usa-tax-treaties/2001-uk-usa-double-taxation-convention-as-amended-by-the-2002-protocol-in-force"],
  ["GB-DIVIDEND","GB","https://www.gov.uk/tax-on-dividends"],
  ["GB-CLASS4","GB","https://www.gov.uk/self-employed-national-insurance-rates"],
  ["GB-CGT","GB","https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances"],
