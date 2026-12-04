@@ -18,6 +18,7 @@ export const targets=[
  req("US","oasdi",calendar,{annualWageBase:184500,employeeRateBasisPoints:620}),
  req("CA","national-assessment",calendar,brackets([58523,117045,181440,258482],[1400,2050,2600,2900,3300])),
  ...Object.entries(provincial).filter(([id])=>id.startsWith("CA-")).map(([id,[bounds,rates]])=>req(id,"regional-income-tax",calendar,brackets(bounds,rates))),
+ req("CA-QC","regional-income-tax",calendar,brackets([54345,108680,132245],[1400,1900,2400,2575])),
  req("CA","cpp-ei",calendar,{cppExemption:3500,cppCeiling:74600,cpp2Ceiling:85000,cppRateBasisPoints:595,cpp2RateBasisPoints:400,cppEnhancedRateBasisPoints:100,eiCeiling:68900,eiRateBasisPoints:163}),
  req("SG","national-assessment",{basis:"assessment-year-onwards",assessmentYearFrom:"2024"},brackets([20000,30000,40000,80000,120000,160000,200000,240000,280000,320000,500000,1000000],[0,200,350,700,1150,1500,1800,1900,1950,2000,2200,2300,2400])),
  req("AU","resident-ordinary-income-bands",period("2026-07-01","2027-07-01"),brackets([18200,45000,135000,190000],[0,1500,3000,3700,4500]))

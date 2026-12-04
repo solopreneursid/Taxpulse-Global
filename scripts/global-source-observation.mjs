@@ -4,6 +4,13 @@ import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 export const sources=Object.freeze([
+ ["IT-VAT","IT","https://agenziaentrate.gov.it/portale/web/english/general-vat-rules-and-rates"],
+ ["ES-VAT","ES","https://sede.agenciatributaria.gob.es/Sede/iva/calculo-iva-repercutido-clientes/tipos-impositivos-iva.html"],
+ ["NL-VAT","NL","https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/vat/vat_in_the_netherlands/calculating_vat/vat_tariffs"],
+ ["IT-CT","IT","https://agenziaentrate.gov.it/portale/web/english/corporate-income-tax-ires"],
+ ["ES-CT","ES","https://sede.agenciatributaria.gob.es/Sede/impuesto-sobre-sociedades/que-base-imponible-se-determina-sociedades/tipo-impositivo.html"],
+ ["US-NY-ST","US","https://www.tax.ny.gov/bus/st/rates.htm"],
+ ["CA-QC-EMPLOYER-2026","CA","https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-principal-changes-for-2027/employers-principal-changes-for-2026-1/"],
  ["NZ-PIT","NZ","https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals"],
  ["NZ-ACC","NZ","https://www.ird.govt.nz/income-tax/income-tax-for-individuals/acc-clients-and-carers/acc-earners-levy-rates"],
  ["NZ-GST","NZ","https://www.ird.govt.nz/gst/filing-and-paying-gst-and-refunds/calculating-gst"],

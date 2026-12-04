@@ -158,7 +158,7 @@ export function extractScottishIncomeBands(html){
  const header=t[0]||[],validHeader=header.length===2||header.length===3;
  if(!validHeader||header.at(-2).toLowerCase()!=="taxable income"||header.at(-1).toLowerCase()!=="scottish tax rate")return [];
  const rows=t.slice(1);
- if(rows.length!==expected.length||!rows.every((r,i)=>r.length===3&&r[0]===expected[i]))return [];
+ if(rows.length!==expected.length||!rows.every((r,i)=>r.length===3&&r[0].toLowerCase()===expected[i].toLowerCase()))return [];
  return [rows];
  });
  const ts=[...new Map(matches.map(t=>[JSON.stringify(t),t])).values()];
@@ -278,7 +278,7 @@ export function extractSsa2026FactSheet(html){
 export function extractScottishEmployerBands(html){
  const text=normalize(html).replace(/&pound;|&#163;/g,"£");if(!text.includes("Rates and thresholds for employers 2026 to 2027")||!text.includes("6 April 2026 to 5 April 2027"))throw Error("Scottish employer period mismatch");
  const names=["Starter tax rate","Basic tax rate","Intermediate tax rate","Higher tax rate","Advanced tax rate","Top tax rate"];
- const ts=tables(html).filter(t=>t.length===7&&t[0][0]==="PAYE (Pay As You Earn) tax rate"&&t.slice(1).every((r,i)=>r.length===3&&r[0]===names[i]));
+ const ts=[...new Map(tables(html).filter(t=>t.length===7&&t[0][0].replace(/\s+/g," ")==="PAYE (Pay As You Earn) tax rate"&&t.slice(1).every((r,i)=>r.length===3&&r[0].replace(/\s+/g," ").toLowerCase()===names[i].toLowerCase())).map(t=>[JSON.stringify(t.slice(1)),t])).values()];
  if(ts.length!==1)throw Error("Ambiguous Scottish employer table");
  const num=v=>{if(!/^\d[\d,]*$/.test(v))throw Error("Invalid Scottish employer bound");const n=Number(v.replaceAll(",",""));if(!Number.isSafeInteger(n)||n<=0||n>1e9)throw Error("Invalid Scottish employer bound");return n;};
  const bounds=[],rates=[];let last=0;for(const [i,r] of ts[0].slice(1).entries()){const rate=r[1].match(/^(\d{1,2}(?:\.\d{1,2})?)%$/);if(!rate)throw Error("Invalid Scottish employer rate");rates.push(Math.round(Number(rate[1])*100));if(i===0){const m=r[2].match(/^Up to £([\d,]+)$/);if(!m)throw Error("Invalid first band");last=num(m[1]);bounds.push(last);}else if(i===5){const m=r[2].match(/^Above £([\d,]+)$/);if(!m||num(m[1])!==last)throw Error("Invalid top band");}else{const m=r[2].match(/^From £([\d,]+) to £([\d,]+)$/);if(!m||num(m[1])!==last+1||num(m[2])<=last)throw Error("Noncontiguous Scottish employer bands");last=num(m[2]);bounds.push(last);}}
@@ -299,7 +299,17 @@ export function extractScottishHistorical2026(html){
  const a=base.parameters.allowance,zeroAllowanceIncome=a.taperStart+a.base*a.taperDivisor;if(last!==zeroAllowanceIncome)throw Error("Scottish top band and taper disagree");
  return {jurisdiction:"GB-SCT",component:"regional-income-tax",taxYear:"2026",effectiveFrom:"2026-04-06",effectiveUntil:"2027-04-06",parameters:{bounds,rates,allowanceBase:a.base,zeroAllowanceIncome},status:"candidate",legalStatus:"review_required",automaticActivation:false};
 }
+export function extractQuebecEmployer2026(html){
+ const text=normalize(html);if(!text.includes("The taxable income thresholds have been indexed; however, the income tax rates remain unchanged for 2026."))throw Error("Quebec 2026 context missing");
+ const hits=[...text.matchAll(/(\d+(?:\.\d+)?)% for taxable income (up to \$([\d,]+)|over \$([\d,]+) but not more than \$([\d,]+)|over \$([\d,]+))/g)];
+ if(hits.length!==4)throw Error("Ambiguous Quebec employer bands");
+ const n=s=>{if(!/^\d[\d,]*$/.test(s))throw Error("Invalid Quebec amount");const v=Number(s.replaceAll(",",""));if(!Number.isSafeInteger(v)||v<=0||v>1e9)throw Error("Invalid Quebec amount");return v;};
+ const bounds=[n(hits[0][3])],rates=[Math.round(Number(hits[0][1])*100)];for(let i=1;i<4;i++){const m=hits[i],last=i===3;if(n(last?m[6]:m[4])!==bounds.at(-1))throw Error("Quebec threshold discontinuity");if(!last){const b=n(m[5]);if(b<=bounds.at(-1))throw Error("Quebec threshold order");bounds.push(b);}const rate=Math.round(Number(m[1])*100);if(rate<rates.at(-1)||rate>10000)throw Error("Invalid Quebec rate");rates.push(rate);}
+ return {jurisdiction:"CA-QC",component:"regional-income-tax",taxYear:"2026",effectiveFrom:"2026-01-01",effectiveUntil:"2027-01-01",parameters:{bounds,rates},status:"candidate",legalStatus:"review_required",automaticActivation:false};
+}
 export function extractCandidate(source,bytes){
+ if(source.id==="CA-QC-EMPLOYER-2026"&&source.url==="https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-principal-changes-for-2027/employers-principal-changes-for-2026-1/")return extractQuebecEmployer2026(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+
  if(source.id==="GB-SCT-HISTORY"&&source.url==="https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past")return extractScottishHistorical2026(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
 
  if(source.id==="US-OASDI-2026"&&source.url==="https://www.ssa.gov/news/en/cola/factsheets/2026.html")return extractSsa2026FactSheet(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
