@@ -3,6 +3,7 @@ import {assessTaxableIncome,compareIndiaRegimes,calculateSalaryRemainder,calcula
 import {calculateIndirectTax,calculateCorporateTaxComponent} from "../tax-engine/engine/business-tax.mjs";
 import data from "../tax-engine/rules/business-tax-2026.json" with {type:"json"};
 import regionalData from "../tax-engine/rules/regional-versions.json" with {type:"json"};
+import {resolveEnglandRule} from "./england-income-rules.mjs";
 import {annualIncomeTaxMinor} from "./england-income-core.mjs";
 import {calculateIncomeTax,parseIncome} from "./tax-calculator.mjs";
 export const engineRevision="6d8917324ecb73f3edf6aa65392491deded0db70";
@@ -39,7 +40,7 @@ export function estimate(mode,id,values,confirmed,date,priceMode,englandContext)
  const [a,b,c]=values.map(num);
  let r,tax,base,net=null,contributions=null,sources=[],warnings=[];
  if(mode==="income"){
- if(id==="GB"){const chosen=englandContext?.date??"2026-04-06";const x=annualIncomeTaxMinor(parseIncome(values[0]),chosen,englandContext?.registry);tax=Number(x.incomeTax)/100;base=a;sources=["https://www.gov.uk/income-tax-rates"];r={taxYearLabel:chosen.slice(0,4)+"–"+String(Number(chosen.slice(0,4))+1).slice(2),sourceUrls:sources};}
+ if(id==="GB"){const chosen=englandContext?.date??"2026-04-06";const x=annualIncomeTaxMinor(parseIncome(values[0]),chosen,englandContext?.registry);tax=Number(x.incomeTax)/100;base=a;sources=[resolveEnglandRule(chosen,englandContext?.registry).source];r={taxYearLabel:chosen.slice(0,4)+"–"+String(Number(chosen.slice(0,4))+1).slice(2),sourceUrls:sources};}
  else if(id==="IN"){r=compareIndiaRegimes({country:id,taxYear:"2026",grossSalary:a,residentIndividual:true,ageGroup:"under-60",ordinarySalaryOnly:true,oldEligibleDeductions:0,newEligibleDeductions:0}).newRegime;tax=r.incomeTax;base=a;}
  else if(id==="US"){r=countryCalculate({country:id,taxYear:"2026",module:"pit",parameters:{grossSalary:a,preTaxDeductions:0,filingStatus:"single"}});tax=r.result.incomeTax;base=a;}
  else{r=assessTaxableIncome({country:id,taxYear:"2026",...(id==="AE"?{salaryIncome:a,employeeWagesOnly:true}:id==="CA"?{taxableIncome:a,netIncome:b,fullYearResident:true}:id==="DE"?{taxableIncome:a,assessment:"individual"}:{taxableIncome:a,residentEligible:true})});tax=r.incomeTax;base=a;}
