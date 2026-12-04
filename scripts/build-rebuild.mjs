@@ -4,7 +4,7 @@ import {fileURLToPath} from "node:url";
 const root=fileURLToPath(new URL("../",import.meta.url)),src=join(root,"public"),dest=join(root,"dist-rebuild");
 const files=[
  "rebuild/index.html","rebuild/style.css","rebuild/model.mjs","rebuild/ui.mjs",
- ...["global-tax","tax-calculator","england-income-core","england-income-rules","england-regular-nic","jurisdictions"].map(x=>"platform/"+x+".mjs"),
+ ...["global-tax","tax-calculator","england-income-core","england-income-rules","england-regular-nic","jurisdictions","advanced-tax","advanced-tax-extension","country-onboarding","england-rule-trust"].map(x=>"platform/"+x+".mjs"),
  ...["country","taxable-income","business-tax","primitives","us-filing-statuses","statutory-context","national-registry","payroll-registry","india-salary-registry","regional-registry"].map(x=>"tax-engine/engine/"+x+".mjs"),
  ...["IN","US","GB","CA","DE","AU","SG","AE"].map(x=>"tax-engine/rules/2026/"+x+".json"),
  ...["business-tax-2026","national-investment-2026","payroll-versions","india-salary-versions","regional-versions"].map(x=>"tax-engine/rules/"+x+".json")

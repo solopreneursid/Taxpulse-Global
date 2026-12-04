@@ -11,7 +11,7 @@ function syncOptions(){
  const options=getOptions(kind.value,country.value);
  jurisdiction.replaceChildren(...options.map(s=>{const o=node("option",s.label);o.value=s.id;return o;}));
  $("jurisdiction-wrap").hidden=options.length<=1;
- $("transaction").hidden=kind.value!=="indirect";
+ $("transaction").hidden=true;
  draw();
 }
 function resetOutput(text,error=false){
@@ -23,11 +23,12 @@ function draw(){
  $("example").disabled=!scopeId;confirm.disabled=!scopeId;
  if(!scopeId){$("period").textContent="";$("scope").textContent="This calculator is not available for the selected country.";return resetOutput("Choose a different calculator or country.");}
  const s=getScope(kind.value,scopeId);
+ $("transaction").hidden=kind.value!=="indirect"||s.advanced===true;
  $("period").textContent="Tax period: "+s.period;
  $("scope").textContent=s.description;
  for(const [i,label] of s.fields.entries()){
   const l=node("label",label+(label.endsWith("(%)")?"":" ("+s.currency+")"));l.htmlFor="field-"+i;
-  const input=node("input");input.id=l.htmlFor;input.type="text";input.inputMode="decimal";input.autocomplete="off";input.maxLength=18;input.addEventListener("input",render);fields.append(l,input);inputs.push(input);
+  const input=node("input");input.id=l.htmlFor;const spec=s.fieldSpecs?.[i];input.type=spec?.type==="date"?"date":"text";if(input.type==="date"){input.min=spec.min;input.max=spec.max;l.textContent=label;}else{input.inputMode="decimal";input.maxLength=18;}input.autocomplete="off";input.addEventListener("input",render);fields.append(l,input);inputs.push(input);
  }
  resetOutput("Enter an amount to get started.");
 }
@@ -38,15 +39,17 @@ function render(){
  try{
  const r=calculate({mode:kind.value,country:scopeId,values:inputs.map(i=>i.value),confirmed:true,date:date.value,priceMode:price.value});
  const money=v=>new Intl.NumberFormat(undefined,{style:"currency",currency:r.currency}).format(v);
- const value=node("p",money(r.tax));value.className="amount";
+ const value=node("p",money(r.advanced?r.amount:r.tax));value.className="amount";
  const dl=node("dl");
  const add=(k,v)=>{const row=node("div");row.append(node("dt",k),node("dd",v));dl.append(row);};
+ if(r.advanced){for(const row of r.detail)add(row.label,money(row.amount));}else{
  add(kind.value==="salary"?"Modeled annual gross":kind.value==="indirect"?"Taxable price":"Modeled income or profit",money(r.base));
  if(r.contributions!==null)add("Modeled employee contributions",money(r.contributions));
  add(r.remainderLabel,money(r.remainder));
  if(kind.value==="income")add("Effective income-tax rate",new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(r.percent)+"%");
+ }
  add("Tax period",r.period);
- output.replaceChildren(node("p",kind.value==="indirect"?"Estimated transaction tax":kind.value==="corporate"?"Estimated corporate tax":kind.value==="regional"?"Estimated regional income tax":"Estimated income tax"),value,dl);
+ output.replaceChildren(node("p",r.advanced?r.label:kind.value==="indirect"?"Estimated transaction tax":kind.value==="corporate"?"Estimated corporate tax":kind.value==="regional"?"Estimated regional income tax":"Estimated income tax"),value,dl);
  const sources=$("sources");sources.replaceChildren();
  for(const url of r.sources){try{const u=new URL(url);if(u.protocol!=="https:")continue;const a=node("a",u.hostname+u.pathname);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";const li=node("li");li.append(a);sources.append(li);}catch{}}
  if(!sources.children.length)sources.append(node("li","No source link returned by the current engine."));
