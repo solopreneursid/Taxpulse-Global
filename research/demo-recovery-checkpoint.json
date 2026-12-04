@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "revision": "28d156be45e1fedd904a4d4ccdc73d40423332e6",
+  "revision": "b2b3db242df1adf21c7fb4761dc19d637bfaff40",
   "rows": [
     {
       "path": "/advanced-tax.html",
-      "bytes": 2213,
+      "bytes": 2311,
       "mime": "text/html; charset=utf-8",
-      "sha256": "056774f8dbd717a7f130af8f0ee5b7adb60b21561022b3baf137a0d4ac27b58d"
+      "sha256": "fd4752b1c8e38090761e746312af0dc2d363572c157deedb586b3c32cffd9ce0"
     },
     {
       "path": "/global-tax.html",
@@ -22,9 +22,9 @@
     },
     {
       "path": "/platform/advanced-tax-ui.mjs",
-      "bytes": 2747,
+      "bytes": 3550,
       "mime": "text/javascript; charset=utf-8",
-      "sha256": "a07cfb48c2f302e28c0029298b68f4163ffbd577a29c65277ae5d1439bccde51"
+      "sha256": "16859ee70df3a9929b8b90a0a942ab6a5db0c702471fb629f38c1623e530ae6c"
     },
     {
       "path": "/platform/advanced-tax.mjs",
@@ -34,9 +34,9 @@
     },
     {
       "path": "/platform/country-onboarding.mjs",
-      "bytes": 7865,
+      "bytes": 10144,
       "mime": "text/javascript; charset=utf-8",
-      "sha256": "0bb84694ca56d10d701b51fa5be8bf4fcb99f653120049ae315bc7ca161c0f0d"
+      "sha256": "f8620b0225c71abb7b7e1c453b292ec63a91bb18a85f782c2d5883ec929c0b2e"
     },
     {
       "path": "/platform/england-income-core.mjs",
