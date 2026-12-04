@@ -20,7 +20,7 @@
 <h2 id="input-title">Your calculation</h2>
 <form id="calculator" novalidate>
 <label for="country">Country</label><select id="country" name="country"></select>
-<label for="kind">Calculator</label><select id="kind" name="kind"><option value="income">Income tax</option><option value="salary">Salary after modeled deductions</option><option value="regional">Regional income tax</option><option value="corporate">Corporate income tax</option><option value="indirect">VAT / GST / sales tax</option><option value="gain">Capital gains</option><option value="dividend">Dividend tax</option><option value="history">Historical income tax</option></select>
+<label for="kind">Calculator</label><select id="kind" name="kind"><option value="income">Income tax</option><option value="salary">Salary after modeled deductions</option><option value="regional">Regional income tax</option><option value="corporate">Corporate income tax</option><option value="indirect">VAT / GST / sales tax</option><option value="gain">Capital gains</option><option value="dividend">Dividend tax</option><option value="history">Historical income tax</option><option value="self">Self-employment tax</option><option value="compare">Compare tax regimes</option></select>
 <div id="jurisdiction-wrap" hidden><label for="jurisdiction">Region / tax scope</label><select id="jurisdiction"></select></div>
 <p class="period" id="period"></p>
 <div id="transaction" hidden><label for="transaction-date">Transaction date</label><input id="transaction-date" type="date" min="2026-01-01" max="2026-12-31" value="2026-06-01"><label for="price-mode">Price includes tax?</label><select id="price-mode"><option value="exclusive">No — add tax</option><option value="inclusive">Yes — extract tax</option></select></div>
@@ -34,11 +34,11 @@
 <section class="panel result" aria-labelledby="result-title">
 <h2 id="result-title">Your estimate</h2>
 <div id="output" role="status" aria-live="polite" aria-atomic="true"><p>Enter an amount to get started.</p></div>
-<details id="references" hidden><summary>Official references and limitations</summary><ul id="sources"></ul><p id="warnings"></p></details>
+<div id="result-actions" class="actions" hidden><button type="button" class="secondary" id="save-baseline">Save scenario A</button><button type="button" class="secondary" id="receipt">Download receipt</button></div><div id="comparison" aria-live="polite"></div><details id="references" hidden><summary>Official references and limitations</summary><ul id="sources"></ul><p id="warnings"></p></details>
 </section>
 </div>
 <noscript><p>Enable JavaScript to calculate privately in your browser.</p></noscript>
-<p class="privacy">Private by design. Inputs are not submitted, stored, or converted between currencies by this calculator.</p>
+<section class="panel guide"><h2>Calculator coverage and limits</h2><p>Choose a country and calculator to see the exact covered taxpayer, tax period, and assumptions. Income and salary calculations are not interchangeable; corporate and transaction results may cover only one tax component. Compare scenarios in the same scope and currency, not different countries or regimes. The India regime comparison is a separate calculator.</p><p>Partnership returns, comprehensive input-credit eligibility, filing and automatic statutory publication are not available. Historical comparisons cover only the periods shown. Official sources are linked in each result.</p></section><p class="privacy">Private by design. Inputs are not submitted, stored, or converted between currencies by this calculator.</p>
 </main>
 <footer>TaxPulse Global · A YorpHives application</footer>
 </body>

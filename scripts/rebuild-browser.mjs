@@ -23,6 +23,12 @@ try{
    await page.locator("#calculate").click();
    assert.equal(await page.inputValue("#field-0"),"1300000");
    assert.equal(await page.locator("#example").isDisabled(),true);
+   if(await page.locator("#save-baseline").count()){
+    await page.locator("#save-baseline").click();
+    await page.fill("#field-0","1500000");
+    assert.match(await page.locator("#comparison").innerText(),/Change/);
+    const download=page.waitForEvent("download");await page.locator("#receipt").click();assert.equal((await download).suggestedFilename(),"taxpulse-calculation-receipt.json");
+   }
    await page.locator("#clear").click();
    assert.equal(await page.inputValue("#field-0"),"");
    assert.equal(await page.locator("#example").isEnabled(),true);

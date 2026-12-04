@@ -6,7 +6,11 @@ for(const c of getCountries()){const o=node("option",c.label+" · "+c.currency);
 country.value="IN";
 let inputs=[];
 const jurisdiction=$("jurisdiction"), date=$("transaction-date"), price=$("price-mode");
-let scopeId=null;
+let scopeId=null,current=null,baseline=null;
+const money=(v,currency)=>new Intl.NumberFormat(currency==="INR"?"en-IN":undefined,{style:"currency",currency}).format(v);
+function showComparison(){const box=$("comparison");box.replaceChildren();if(!baseline)return;box.append(node("h3","Scenario comparison"));if(!current){box.append(node("p","Scenario A saved. Enter different values and calculate."));return;}if(current.key!==baseline.key){box.append(node("p","Choose the same calculator, period and price basis."));return;}for(const [label,n] of [["Scenario A",baseline.amount],["Current scenario B",current.amount],["Change (B − A)",current.amount-baseline.amount]])box.append(node("p",label+": "+money(n,current.currency)));}
+function downloadReceipt(){if(!current)return;const {key,...receipt}=current;const blob=new Blob([JSON.stringify({schema:1,classification:"Unverified fictional calculation; not a tax return or professional certification",...receipt},null,2)+"\n"],{type:"application/json"});const href=URL.createObjectURL(blob),a=node("a");a.href=href;a.download="taxpulse-calculation-receipt.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);}
+$("receipt").addEventListener("click",downloadReceipt);$("save-baseline").addEventListener("click",()=>{if(current){baseline=structuredClone(current);showComparison();}});
 function syncOptions(){
  const options=getOptions(kind.value,country.value);
  jurisdiction.replaceChildren(...options.map(s=>{const o=node("option",s.label);o.value=s.id;return o;}));
@@ -15,11 +19,12 @@ function syncOptions(){
  draw();
 }
 function resetOutput(text,error=false){
+ current=null;$("result-actions").hidden=true;showComparison();
  const p=node("p",text);if(error)p.className="error";output.replaceChildren(p);
  $("references").hidden=true;$("sources").replaceChildren();$("warnings").textContent="";
 }
 function draw(){
- confirm.checked=false;fields.replaceChildren();inputs=[];scopeId=jurisdiction.value||null;
+ baseline=null;confirm.checked=false;fields.replaceChildren();inputs=[];scopeId=jurisdiction.value||null;
  $("example").disabled=!scopeId; $("calculate").disabled=!scopeId; confirm.disabled=!scopeId;
  if(!scopeId){$("period").textContent="";$("scope").textContent="This calculator is not available for the selected country.";return resetOutput("Choose a different calculator or country.");}
  const s=getScope(kind.value,scopeId);
@@ -42,16 +47,17 @@ function render(){
  if(!confirm.checked)return resetOutput("Confirm the assumptions to calculate.");
  try{
  const r=calculate({mode:kind.value,country:scopeId,values:inputs.map(i=>i.value),confirmed:true,date:date.value,priceMode:price.value});
- const money=v=>new Intl.NumberFormat(undefined,{style:"currency",currency:r.currency}).format(v);
- const value=node("p",money(r.advanced?r.amount:r.tax));value.className="amount";
+ const format=v=>money(v,r.currency);
+ const value=node("p",format(r.advanced?r.amount:r.tax));value.className="amount";
  const dl=node("dl");
  const add=(k,v)=>{const row=node("div");row.append(node("dt",k),node("dd",v));dl.append(row);};
- if(r.advanced){for(const row of r.detail)add(row.label,money(row.amount));}else{
- add(kind.value==="salary"?"Modeled annual gross":kind.value==="indirect"?"Taxable price":"Modeled income or profit",money(r.base));
- if(r.contributions!==null)add("Modeled employee contributions",money(r.contributions));
- add(r.remainderLabel,money(r.remainder));
+ if(r.advanced){for(const row of r.detail)add(row.label,format(row.amount));}else{
+ add(kind.value==="salary"?"Modeled annual gross":kind.value==="indirect"?"Taxable price":"Modeled income or profit",format(r.base));
+ if(r.contributions!==null)add("Modeled employee contributions",format(r.contributions));
+ add(r.remainderLabel,format(r.remainder));
  if(kind.value==="income")add("Effective income-tax rate",new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(r.percent)+"%");
  }
+ if(!r.advanced)for(const row of r.detail||[])add(row.label,Number.isFinite(row.rate)?row.rate+"%":format(row.amount));
  add("Tax period",r.period);
  output.replaceChildren(node("p",r.advanced?r.label:kind.value==="indirect"?"Estimated transaction tax":kind.value==="corporate"?"Estimated corporate tax":kind.value==="regional"?"Estimated regional income tax":"Estimated income tax"),value,dl);
  const sources=$("sources");sources.replaceChildren();
@@ -59,6 +65,7 @@ function render(){
  if(!sources.children.length)sources.append(node("li","No source link returned by the current engine."));
  $("warnings").textContent=r.warnings.filter(x=>typeof x==="string").join(" ");
  $("references").hidden=false;
+ const s=getScope(kind.value,scopeId);current={key:JSON.stringify([kind.value,scopeId,r.period,r.currency,kind.value==="indirect"&&!s.advanced?date.value:null,kind.value==="indirect"&&!s.advanced?price.value:null]),mode:kind.value,scopeId,period:r.period,currency:r.currency,amount:r.advanced?r.amount:r.tax,inputs:s.fields.map((label,i)=>({label,value:inputs[i].value})),assumptions:s.description,transactionDate:kind.value==="indirect"&&!s.advanced?date.value:null,priceMode:kind.value==="indirect"&&!s.advanced?price.value:null,result:r,productionAuthorized:false};$("result-actions").hidden=false;showComparison();
  }catch(e){resetOutput(e instanceof Error?e.message:"Calculation unavailable.",true);}
 }
 country.addEventListener("change",syncOptions);kind.addEventListener("change",syncOptions);jurisdiction.addEventListener("change",draw);date.addEventListener("change",render);price.addEventListener("change",render);confirm.addEventListener("change",render);

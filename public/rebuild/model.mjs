@@ -1,12 +1,12 @@
 import {scopes,estimate} from "../platform/global-tax.mjs";
 import {advancedScopes,advancedEstimate} from "../platform/advanced-tax.mjs";
 import {onboardingScopes} from "../platform/country-onboarding.mjs";
-const modes=Object.freeze(["income","salary","regional","corporate","indirect","gain","dividend","history"]);
+const modes=Object.freeze(["income","salary","regional","corporate","indirect","gain","dividend","history","self","compare"]);
 const extraCountries={NZ:"New Zealand",IE:"Ireland",FR:"France",IT:"Italy",ES:"Spain",NL:"Netherlands"};
 const extra=advancedScopes.flatMap(s=>{
  const id=s.id;
- const mode=id.startsWith("gain-")?"gain":id.startsWith("dividend-")?"dividend":id==="history-gb"?"history":id.startsWith("income-")?"income":id.startsWith("salary-")?"salary":id.startsWith("vat-")||id==="regional-us-ny-sales"?"indirect":id.startsWith("profit-")?"corporate":id==="regional-ca-qc"?"regional":null;
- if(!mode||(!onboardingScopes.some(x=>x.id===id)&&!["gain-gb","gain-us","gain-in","dividend-gb","dividend-sg","history-gb","profit-gb","profit-ae","profit-au","profit-au-bre","profit-in","profit-de","vat-gb-reduced","vat-gb-zero","vat-de-reduced"].includes(id)))return [];
+ const mode=id.startsWith("gain-")?"gain":id.startsWith("dividend-")?"dividend":id==="history-gb"?"history":id.startsWith("self-")?"self":id==="regime-in"?"compare":id.startsWith("income-")?"income":id.startsWith("salary-")?"salary":id.startsWith("vat-")||id==="regional-us-ny-sales"?"indirect":id.startsWith("profit-")?"corporate":id==="regional-ca-qc"?"regional":null;
+ if(!mode||(!onboardingScopes.some(x=>x.id===id)&&!["self-gb","self-us","regime-in","gain-gb","gain-us","gain-in","dividend-gb","dividend-sg","history-gb","profit-gb","profit-ae","profit-au","profit-au-bre","profit-in","profit-de","vat-gb-reduced","vat-gb-zero","vat-de-reduced"].includes(id)))return [];
  const country=s.country||id.split("-")[1].toUpperCase();
  return [{...s,mode,country,label:s.title,advanced:true}];
 });

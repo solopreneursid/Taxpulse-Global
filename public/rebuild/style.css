@@ -3,3 +3,5 @@
 @media(max-width:680px){.layout{grid-template-columns:1fr}.intro{padding-top:1.4rem}header{padding:.9rem 0}.panel{border-radius:.8rem}}
 
 button:disabled{opacity:.5;cursor:not-allowed}
+
+.guide{margin-top:1rem}.guide p{font-size:.92rem}#comparison{margin-top:1rem}#comparison h3{font-size:1rem}#comparison p{margin:.4rem 0}#result-actions{margin-top:1rem}

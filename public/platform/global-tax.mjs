@@ -38,10 +38,10 @@ export function estimate(mode,id,values,confirmed,date,priceMode,englandContext)
  if(!Object.hasOwn(scopes,mode))throw Error("Unsupported calculator.");
  const s=scopes[mode].find(x=>x.id===id);if(!s||!Array.isArray(values)||values.length!==s.fields.length)throw Error("Unsupported scope or inputs.");
  const [a,b,c]=values.map(num);
- let r,tax,base,net=null,contributions=null,sources=[],warnings=[];
+ let r,tax,base,net=null,contributions=null,sources=[],warnings=[],detail=[];
  if(mode==="income"){
  if(id==="GB"){const chosen=englandContext?.date??"2026-04-06";const x=annualIncomeTaxMinor(parseIncome(values[0]),chosen,englandContext?.registry);tax=Number(x.incomeTax)/100;base=a;sources=[resolveEnglandRule(chosen,englandContext?.registry).source];r={taxYearLabel:chosen.slice(0,4)+"–"+String(Number(chosen.slice(0,4))+1).slice(2),sourceUrls:sources};}
- else if(id==="IN"){r=compareIndiaRegimes({country:id,taxYear:"2026",grossSalary:a,residentIndividual:true,ageGroup:"under-60",ordinarySalaryOnly:true,oldEligibleDeductions:0,newEligibleDeductions:0}).newRegime;tax=r.incomeTax;base=a;}
+ else if(id==="IN"){const q=compareIndiaRegimes({country:id,taxYear:"2026",grossSalary:a,residentIndividual:true,ageGroup:"under-60",ordinarySalaryOnly:true,oldEligibleDeductions:0,newEligibleDeductions:0});r={...q.newRegime,sourceUrls:q.sourceUrls,warnings:q.warnings,taxYearLabel:q.taxYearLabel};tax=r.incomeTax;base=a;detail=[["Standard deduction",r.standardDeduction],["Taxable income",r.taxableIncome],...r.brackets.filter(b=>b.taxed>0).map(b=>["Tax at "+b.rate+"% on "+b.taxed.toLocaleString("en-IN"),b.tax]),["Tax before rebate",r.taxBeforeRebate],["Rebate",r.rebateApplied],["Rebate marginal relief",r.rebateMarginalRelief],["Surcharge after relief",r.surchargeApplied],["Health and education cess",r.cessAmount],["Final rounding adjustment",r.incomeTax-r.taxBeforeFinalRounding]].map(([label,amount])=>({label,amount}));}
  else if(id==="US"){r=countryCalculate({country:id,taxYear:"2026",module:"pit",parameters:{grossSalary:a,preTaxDeductions:0,filingStatus:"single"}});tax=r.result.incomeTax;base=a;}
  else{r=assessTaxableIncome({country:id,taxYear:"2026",...(id==="AE"?{salaryIncome:a,employeeWagesOnly:true}:id==="CA"?{taxableIncome:a,netIncome:b,fullYearResident:true}:id==="DE"?{taxableIncome:a,assessment:"individual"}:{taxableIncome:a,residentEligible:true})});tax=r.incomeTax;base=a;}
  }else if(mode==="salary"){
@@ -50,8 +50,10 @@ export function estimate(mode,id,values,confirmed,date,priceMode,englandContext)
  }else if(mode==="regional"){r=calculateRegionalTax({country:s.country,region:s.region,taxYear:"2026",income:a,scopeConfirmed:true});tax=r.regionalTax;base=r.inputIncome;
  }else if(mode==="corporate"){r=calculateCorporateTaxComponent({country:id,taxYear:"2026",taxableProfit:a,scopeConfirmed:true,...(id==="CA"?{eligibleSmallBusinessProfit:0,smallBusinessEligibilityConfirmed:false}:id==="SG"?{reliefScheme:"none",reliefEligibilityConfirmed:false}:{})});tax=r.corporateIncomeTaxComponent;base=r.taxableProfit;
  }else{r=calculateIndirectTax({country:s.country,jurisdiction:id,taxYear:"2026",transactionDate:date,amount:a,mode:priceMode,sellerRegistered:true,standardRatedSupply:true,scopeConfirmed:true});tax=r.taxAmount;base=r.taxableAmount;net=r.grossAmount;}
+ if(r&&mode==="indirect")detail=[{label:"Rate",rate:r.rate*100},{label:"Price excluding tax",amount:r.taxableAmount},{label:"Price including tax",amount:r.grossAmount}];
+ if(r&&mode==="corporate"&&Array.isArray(r.components))detail=r.components.map(c=>({label:c.name,amount:c.tax})).filter(c=>Number.isFinite(c.amount));
  if(r){sources=r.sourceUrls??(r.source?[r.source]:sources);warnings=r.warnings??[];}
  if(!sources.length){const row=countries.find(x=>x.code===id);if(row?.source)sources=[row.source];}
  if(![tax,base,...(net===null?[]:[net]),...(contributions===null?[]:[contributions])].every(v=>Number.isFinite(v)&&v>=0))throw Error("Invalid result.");
- return {tax,base,net,contributions,currency:s.currency,period:r?.taxYearLabel??s.period,percent:base===0?0:tax/base*100,sources,warnings,sampleOnly:true,taxRulesVerified:false};
+ return {tax,base,net,contributions,currency:s.currency,period:r?.taxYearLabel??s.period,percent:base===0?0:tax/base*100,sources,warnings,detail,sampleOnly:true,taxRulesVerified:false};
 }

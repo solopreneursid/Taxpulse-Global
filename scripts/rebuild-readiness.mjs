@@ -15,7 +15,7 @@ import {evaluateReleaseReview} from "../public/platform/statutory-review-gate.mj
 const hash=value=>createHash("sha256").update(value).digest("hex");
 const digest=value=>hash(JSON.stringify(value));
 const hex=/^[a-f0-9]{64}$/;
-const modes=["income","salary","regional","corporate","indirect","gain","dividend","history"];
+const modes=["income","salary","regional","corporate","indirect","gain","dividend","history","self","compare"];
 export async function buildFingerprint(dir){
  const entries=[];
  async function walk(relative=""){
