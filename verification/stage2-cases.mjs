@@ -1,5 +1,15 @@
 // Fixed independently calculated values; no imports of primary formulas or data.
 export const cases=[
+["partnership-in-2026",["1000000"],312000],
+["profit-in-2026-25",["1000000"],260000],
+["profit-in-2026-30",["1000000"],312000],
+["profit-in-2026-200",["1000000"],251680],
+["profit-in-2026-200",["10"],0],
+["gst-credit-in",["1800","600"],1200],
+["gst-credit-in",["100","200"],0],
+["regime-in-nonresident",["1500000","0","0"],159900],
+["regime-in-senior",["1500000","0","0"],157300],
+["regime-in-super-senior",["1500000","0","0"],146900],
 ["vat-in-gst-exclusive",["1000","18"],180],["vat-in-gst-inclusive",["1180","18"],180],["vat-in-gst-inclusive",["100","0"],0],["vat-in-gst-inclusive",["0.03","18"],0],
 ["partnership-in",["1000000"],312000],["partnership-in",["10000000"],3120000],["partnership-in",["10"],0],["gst-credit-au",["1000","400"],600],["gst-credit-au",["100","200"],0],["gst-credit-sg",["900","300"],600],
 ["vat-it-exclusive",["100"],22],["vat-it-inclusive",["122"],22],["vat-es-exclusive",["100"],21],["vat-es-inclusive",["121"],21],["vat-nl-exclusive",["100"],21],["vat-nl-inclusive",["121"],21],

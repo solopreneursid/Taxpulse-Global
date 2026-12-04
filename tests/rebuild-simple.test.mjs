@@ -9,7 +9,7 @@ test("fourteen countries, all exposed scopes execute their fictional examples",(
   assert.equal(r.currency,s.currency);assert.equal(r.productionAuthorized,false);assert.equal(r.taxRulesVerified,false);
   assert.ok(Number.isFinite(r.advanced?r.amount:r.tax));count++;
  }
- assert.ok(count>=92);
+ assert.ok(count>=100);
 });
 test("invalid inputs and unsupported scopes fail closed",()=>{
  assert.throws(()=>getScope("unknown","IN"));assert.throws(()=>getScope("income","XX"));
@@ -26,3 +26,5 @@ test("scoped historical partnership and GST credit reconciliation",()=>{for(cons
 test("new scope navigation",()=>{assert.ok(getOptions("credit","AU").some(s=>s.id==="gst-credit-au"));assert.ok(getOptions("credit","SG").some(s=>s.id==="gst-credit-sg"));assert.ok(getOptions("partnership","IN").some(s=>s.id==="partnership-in"));assert.deepEqual(getOptions("partnership","GB"),[]);});
 
 test("India GST arithmetic requires an explicitly supplied rate",()=>{for(const [id,values,expected] of [["vat-in-gst-exclusive",["1000","18"],180],["vat-in-gst-inclusive",["1180","18"],180],["vat-in-gst-inclusive",["100","0"],0],["vat-in-gst-inclusive",["0.03","18"],0]])assert.equal(calculate({mode:"indirect",country:id,values,confirmed:true}).amount,expected);assert.throws(()=>calculate({mode:"indirect",country:"vat-in-gst-exclusive",values:["100","101"],confirmed:true}));assert.ok(getOptions("indirect","IN").some(s=>s.id==="vat-in-gst-inclusive"));});
+
+test("2026 India entities and residence scopes are explicit and bounded",()=>{for(const [id,values,expected] of [["partnership-in-2026",["1000000"],312000],["profit-in-2026-25",["1000000"],260000],["profit-in-2026-30",["1000000"],312000],["profit-in-2026-200",["1000000"],251680],["profit-in-2026-200",["10"],0],["gst-credit-in",["1800","600"],1200],["gst-credit-in",["100","200"],0],["regime-in-nonresident",["1500000","0","0"],159900],["regime-in-senior",["1500000","0","0"],157300],["regime-in-super-senior",["1500000","0","0"],146900]]){const mode=id.startsWith("profit-")?"corporate":id.startsWith("partnership-")?"partnership":id.startsWith("gst-credit-")?"credit":"compare";const r=calculate({mode,country:id,values,confirmed:true});assert.equal(r.amount,expected,id);assert.equal(r.productionAuthorized,false);}assert.throws(()=>calculate({mode:"corporate",country:"profit-in-2026-25",values:["10000010"],confirmed:true}));});
