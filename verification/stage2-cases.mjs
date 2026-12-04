@@ -1,5 +1,12 @@
 // Fixed independently calculated values; no imports of primary formulas or data.
 export const cases=[
+["income-nz",["0"],0],["income-nz",["15600"],1638],["income-nz",["53500"],8270.5],["income-nz",["78100"],15650.5],["income-nz",["80000"],16277.5],["income-nz",["180000"],49277.5],
+["salary-nz",["80000"],62322.5],["salary-nz",["180000"],127981.28],
+["vat-nz-exclusive",["100"],15],["vat-nz-inclusive",["115"],15],["vat-nz-inclusive",["0"],0],
+["income-ie",["18000"],0],["income-ie",["44000"],4800],["income-ie",["48000"],6400],
+["vat-ie-exclusive",["100"],23],["vat-ie-inclusive",["123"],23],
+["vat-fr-exclusive",["100"],20],["vat-fr-inclusive",["120"],20],["profit-fr",["100000"],25000],
+
 ["profit-in",["1000000"],251680],["profit-in",["0"],0],["treaty-us-ca",["1000"],150],["treaty-ca-us",["1000"],150],
 
 ["profit-gb",["50000"],9500],["profit-gb",["100000"],22750],["profit-gb",["250000"],62500],["profit-ae",["375000"],0],["profit-ae",["500000"],11250],

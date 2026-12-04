@@ -4,6 +4,12 @@ import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 export const sources=Object.freeze([
+ ["NZ-PIT","NZ","https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals"],
+ ["NZ-ACC","NZ","https://www.ird.govt.nz/income-tax/income-tax-for-individuals/acc-clients-and-carers/acc-earners-levy-rates"],
+ ["NZ-GST","NZ","https://www.ird.govt.nz/gst/filing-and-paying-gst-and-refunds/calculating-gst"],
+ ["IE-VAT","IE","https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/current-VAT-rates.aspx"],
+ ["IE-PIT","IE","https://www.revenue.ie/en/jobs-and-pensions/calculating-your-income-tax/how-income-tax-is-calculated.aspx"],
+ ["FR-TAX","FR","https://www.impots.gouv.fr/international-professionnel/fiscalite-des-entreprises"],
  ["GB-CT","GB","https://www.gov.uk/corporation-tax-rates"],
  ["GB-CT-2026","GB","https://www.legislation.gov.uk/ukpga/2025/8/part/1/crossheading/corporation-tax-charge-and-rates"],
  ["GB-VAT","GB","https://www.gov.uk/vat-rates"],

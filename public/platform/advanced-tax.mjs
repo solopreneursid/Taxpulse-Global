@@ -1,3 +1,4 @@
+import {onboardingScopes,onboardingEstimate} from "./country-onboarding.mjs";
 import {extensionScopes,extensionEstimate} from "./advanced-tax-extension.mjs";
 import {parseIncome,calculateIncomeTax} from "./tax-calculator.mjs";
 import {annualIncomeTaxMinor} from "./england-income-core.mjs";
@@ -10,7 +11,7 @@ const spec=(id,title,currency,period,description,fields,sources)=>({id,title,cur
 const salaryScope="England, category A regular employee, 12 equal monthly payments, full year, no pension, student loan, benefits or other income. Annual assessment estimate, not PAYE payslip.";
 const gainScope="One qualifying ordinary listed-equity disposal; correct allowable acquisition cost and other taxable income supplied. No other gains, losses, carryovers, special income or reliefs.";
 const gainFields=(other,start,end)=>[m("Sale proceeds",250000),m("Allowable acquisition cost",50000),m("Other taxable ordinary income",other),d("Acquisition date","2023-06-01","2018-02-01",end),d("Disposal date","2026-06-01",start,end)];
-export const advancedScopes=[...extensionScopes,
+export const advancedScopes=[...onboardingScopes,...extensionScopes,
 spec("gross-up-gb","Net to gross salary · England","GBP",fy,salaryScope+" Target is average monthly net; result is the smallest whole-pound monthly gross within £0–£80,000. Penny-level inverse and exact monthly withholding are excluded.",[m("Target monthly net",3000)],[uk,ni]),
 spec("gross-up-us","Net to gross salary · US Texas","USD","Calendar 2026","Single full-year Texas resident under 65, nonblind, not dependent, ordinary wages only, standard deduction and federal regular income tax plus employee FICA. Whole-dollar annual gross, up to $250,000; excludes credits, AMT, other deductions and payroll timing.",[m("Target annual net",50390)],["https://www.irs.gov/irb/2025-45_IRB","https://www.irs.gov/taxtopics/tc751"]),
 spec("gross-up-au","Net to gross salary · Australia","AUD","2026-07-01 to 2027-06-30","Full-year resident, salary equals taxable income, full 2% Medicare levy, no surcharge, student debt, superannuation or other adjustments. Whole-dollar annual gross, restricted to AUD 100,000–1,000,000.",[m("Target annual net",91080)],["https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents","https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy"]),
@@ -41,6 +42,7 @@ export function advancedEstimate(id,values,confirmed){
  const s=advancedScopes.find(x=>x.id===id);if(!s||!Array.isArray(values)||values.length!==s.fields.length)throw Error("Unsupported calculator or inputs");
  if(englandRuleTrust!==null)throw Error("Advanced draft tools disabled when signed distribution is enrolled.");
  const v=values.map((x,i)=>s.fields[i].type==="money"?parseIncome(x):validDate(x,s.fields[i].min,s.fields[i].max));const [a,b,c]=v;
+ if(onboardingScopes.some(s=>s.id===id))return onboardingEstimate(id,v);
  if(extensionScopes.some(s=>s.id===id))return extensionEstimate(id,v);
  let result,detail=[],label="Estimated tax",warnings=[],sources=s.sources;
  if(id==="gross-up-gb"){let lo=0n,hi=80000n;const target=a*12n;if(salary(hi*100n).net<target)throw Error("Target exceeds supported range");while(lo<hi){const mid=(lo+hi)/2n;if(salary(mid*100n).net>=target)hi=mid;else lo=mid+1n;}const q=salary(lo*100n);if(q.net<target||lo>0n&&salary((lo-1n)*100n).net>=target)throw Error("Inverse result failed boundary check");result=lo*100n;label="Required monthly gross";detail=rows(["Annual gross",q.gross],["Annual income tax",q.tax],["Annual employee NI",q.employeeNI],["Annual net",q.net],["Average monthly net",(q.net+6n)/12n]);}
