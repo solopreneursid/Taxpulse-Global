@@ -2,7 +2,7 @@ name: TaxPulse rebuild statutory readiness
 on:
   push:
     branches: ['rebuild/taxpulse-simple']
-    paths: ['scripts/rebuild-readiness.mjs','.github/workflows/rebuild-statutory-readiness.yml']
+    paths: ['scripts/rebuild-readiness.mjs','scripts/global-source-observation.mjs','.github/workflows/rebuild-statutory-readiness.yml','public/rebuild/**','public/platform/**','public/tax-engine/**','verification/**']
   workflow_dispatch:
 permissions:
   contents: read

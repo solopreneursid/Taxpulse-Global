@@ -4,6 +4,31 @@ import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 export const sources=Object.freeze([
+ // Additional exact official reference URLs already cited by calculator scopes.
+ // Acquisition alone is not statutory verification; no automatic activation.
+ ["AU-LITO","AU","https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/tax-offsets/low-income-tax-offset"],
+ ["AU-MEDICARE","AU","https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy"],
+ ["AU-GST","AU","https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/how-gst-works"],
+ ["CA-CPP-2026-REF","CA","https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jan-122nd-edition-effective-january-1-2026/t4127-jan-payroll-deductions-formulas-computer-programs.html"],
+ ["CA-GST-REF","CA","https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html"],
+ ["CA-CORP-REF","CA","https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html"],
+ ["GB-ALLOWANCE-STATUTE","GB","https://www.legislation.gov.uk/ukpga/2007/3/section/35"],
+ ["GB-CT-MARGINAL","GB","https://www.gov.uk/guidance/corporation-tax-marginal-relief"],
+ ["GB-VAT-RECOVERY","GB","https://www.gov.uk/charge-reclaim-record-vat"],
+ ["GB-DIVIDEND-STATUTE","GB","https://www.legislation.gov.uk/ukpga/2026/11/section/4"],
+ ["US-CT-REF","US","https://www.irs.gov/instructions/i1120"],
+ ["US-FICA-REF","US","https://www.irs.gov/taxtopics/tc560"],
+ ["US-CGT-REF","US","https://www.irs.gov/taxtopics/tc409"],
+ ["US-ESTIMATED-TAX","US","https://www.irs.gov/publications/p505"],
+ ["US-PA-PIT","US","https://www.pa.gov/agencies/revenue/resources/tax-rates/personal-income-tax-rates"],
+ ["US-IL-PIT","US","https://tax.illinois.gov/forms/withholding/currentyear/il-700-t-withholding-guide-tables.html"],
+ ["US-TX-TAX","US","https://www.texas.gov/business-taxes/taxes"],
+ ["US-TX-SALES","US","https://comptroller.texas.gov/taxes/sales/faq/local.php"],
+ ["SG-CT-REF","SG","https://www.iras.gov.sg/quick-links/tax-rates/corporate-income-tax-rates"],
+ ["SG-GST-REF","SG","https://www.iras.gov.sg/taxes/goods-services-tax-%28gst%29/basics-of-gst/current-gst-rates"],
+ ["IN-TAX-ESTIMATOR","IN","https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-and-tax-estimator-um"],
+ ["IN-SPECIAL-TAX","IN","https://wm.incometaxindia.gov.in/w/determination-of-tax-in-certain-special-cases"],
+ ["IN-TAX-RATE-REF","IN","https://wm.incometaxindia.gov.in/w/tax-rates-and-computation"],
  ["IT-VAT","IT","https://agenziaentrate.gov.it/portale/web/english/general-vat-rules-and-rates"],
  ["ES-VAT","ES","https://sede.agenciatributaria.gob.es/Sede/iva/calculo-iva-repercutido-clientes/tipos-impositivos-iva.html"],
  ["NL-VAT","NL","https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/vat/vat_in_the_netherlands/calculating_vat/vat_tariffs"],
