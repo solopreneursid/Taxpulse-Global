@@ -17,6 +17,7 @@ jobs:
           node-version: '22'
       - run: npm test
       - run: node scripts/verify-calculator-budget.mjs
+      - run: node --check scripts/england-release-cli.mjs
       - run: node --check public/app.mjs && node --check src/worker.mjs && node --check scripts/preview.mjs && node --check src/monitor/worker.mjs
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install chromium
@@ -122,6 +123,16 @@ jobs:
       - name: Extract official tax candidates (quarantine on divergence)
         if: always()
         run: node scripts/extract-tax-candidates.mjs tax-candidates
+      - name: Prepare unsigned statutory review kit
+        if: success()
+        run: node scripts/england-review-kit.mjs tax-candidates england-review-kit
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: unsigned-england-review-kit-${{ github.sha }}-${{ github.run_attempt }}
+          path: england-review-kit/
+          retention-days: 90
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
