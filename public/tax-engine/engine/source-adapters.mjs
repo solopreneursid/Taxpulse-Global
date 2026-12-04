@@ -154,10 +154,16 @@ export function extractScottishIncomeBands(html){
  const top=amount(tops[0][1]);
  const clean=s=>s.replace(/[\u200B\uFEFF]/g,'').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim();
  const expected=['Personal Allowance','Starter rate','Basic rate','Intermediate rate','Higher rate','Advanced rate','Top rate'];
- const matches=tables(html).map(t=>t.map(r=>r.map(clean))).filter(t=>t.length===8&&t[0].length===3&&t[0][1].toLowerCase()==='taxable income'&&t[0][2].toLowerCase()==='scottish tax rate'&&t.slice(1).every((r,i)=>r.length===3&&r[0]===expected[i]));
- const ts=[...new Map(matches.map(t=>[JSON.stringify(t.slice(1)),t])).values()];
- if(ts.length!==1||ts[0].length!==8)throw Error('Ambiguous Scottish table');
- const rows=ts[0].slice(1),names=['Personal Allowance','Starter rate','Basic rate','Intermediate rate','Higher rate','Advanced rate','Top rate'];
+ const matches=tables(html).map(t=>t.map(r=>r.map(clean))).flatMap(t=>{
+ const header=t[0]||[],validHeader=header.length===2||header.length===3;
+ if(!validHeader||header.at(-2).toLowerCase()!=="taxable income"||header.at(-1).toLowerCase()!=="scottish tax rate")return [];
+ const rows=t.slice(1);
+ if(rows.length!==expected.length||!rows.every((r,i)=>r.length===3&&r[0]===expected[i]))return [];
+ return [rows];
+ });
+ const ts=[...new Map(matches.map(t=>[JSON.stringify(t),t])).values()];
+ if(ts.length!==1)throw Error("Ambiguous Scottish table");
+ const rows=ts[0],names=expected;
  if(rows.some((r,i)=>r.length!==3||r[0]!==names[i]))throw Error('Unsupported Scottish band structure');
  const first=rows[0][1].match(/^Up to £([\d,]+)$/i);
  if(!first||amount(first[1])!==allowance||rows[0][2]!=='0%'||allowance<=0)throw Error('Invalid Scottish allowance');
@@ -244,7 +250,22 @@ export function extractHmrcHistoricalOrdinaryIncome(html){
  const candidates=years.map((year,i)=>{const j=cols.indexOf(year)+2,allowance=num(pa[i+1]),taperStart=num(limit[i+1]);const b=basic[j].match(/^Up to (£[\d,]+)$/),h=higher[j].match(/^(£[\d,]+) to (£[\d,]+)$/),z=top[j].match(/^Over (£[\d,]+)$/i);if(!b||!h||!z)throw Error("Unsupported HMRC historical bracket format");const lower=num(b[1]),upper=num(h[2]);if(num(h[1])!==lower+1||num(z[1])!==upper+1||upper!==taperStart+2*allowance||lower<=0||upper<=lower||taperStart!==100000)throw Error("Historical HMRC brackets or taper disagree");return {jurisdiction:"GB-RUK",component:"regional-income-tax",taxYear:String(year),effectiveFrom:year+"-04-06",effectiveUntil:(year+1)+"-04-06",parameters:{bounds:[lower,upper],rates,allowance:{base:allowance,taperStart,taperDivisor:2}},status:"candidate",legalStatus:"review_required",automaticActivation:false};});
  return {jurisdiction:"GB",component:"historical-ordinary-income",candidates,status:"candidate",legalStatus:"review_required",automaticActivation:false};
 }
+// CRA T4127 tables carry explicit years and separate base, enhanced, CPP2 and EI components.
+export function extractCraFormulaPayroll(html,year=2026){
+ if(typeof html!=="string"||html.length>2*1024*1024||!Number.isInteger(year)||year<2024||year>2099)throw Error("Invalid CRA formula source");
+ const blocks=[...html.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/gi)];
+ const get=(title,label,width)=>{const hits=blocks.filter(b=>{const caption=b[0].match(/<caption\b[^>]*>([\s\S]*?)<\/caption>/i);return caption&&normalize(caption[1]).replace(/^Table \d+\.\d+\s*/,"")===title;});if(hits.length!==1)throw Error("Missing or ambiguous CRA formula table "+title);const rows=tables(hits[0][0])[0].filter(r=>r[0]===label);if(rows.length!==1||rows[0].length!==width)throw Error("Unexpected CRA formula row "+title);return rows[0].slice(1);};
+ const cpp="CPP (Canada except QC)",name="Canada Pension Plan / Quebec Pension Plan "+year;
+ const total=get(name+" contribution rates and amounts",cpp,7),base=get("Base "+name+" rates and amounts",cpp,4),extra=get("First additional "+name+" rates and amounts",cpp,4),second=get("Second additional "+name+" rates and amounts",cpp,6),ei=get("Employment Insurance "+year+" rates and amounts","Canada except QC",6);
+ const cents=v=>{if(!/^(?:\d{1,3}(?:,\d{3})*|\d+)\.\d{2}$/.test(v))throw Error("Invalid CRA amount");const n=Number(v.replaceAll(",",""));if(!Number.isFinite(n)||n<0||n>1e9)throw Error("CRA amount out of bounds");return Math.round(n*100);};
+ const rate=v=>{if(!/^0\.\d{4}$/.test(v))throw Error("Invalid CRA rate");return Number(v.slice(2));};
+ const [cap,exemption,span]=total.slice(0,3).map(cents),p=rate(total[3]),baseRate=rate(base[1]),extraRate=rate(extra[1]),secondCap=cents(second[1]),secondRate=rate(second[3]),eiCap=cents(ei[0]),eiRate=rate(ei[1]);
+ const matches=(width,bp,value)=>Math.round(width*bp/10000)===cents(value);
+ if(cap-exemption!==span||exemption>=cap||[cap,exemption,secondCap,eiCap].some(x=>x%100)||cents(base[0])!==cap||cents(extra[0])!==cap||cents(second[0])!==cap||secondCap<=cap||cents(second[2])!==secondCap-cap||baseRate+extraRate!==p||!matches(span,p,total[4])||!matches(span,baseRate,base[2])||!matches(span,extraRate,extra[2])||!matches(secondCap-cap,secondRate,second[4])||!matches(eiCap,eiRate,ei[3]))throw Error("CRA formula contribution maxima disagree");
+ return {jurisdiction:"CA",component:"cpp-ei",taxYear:String(year),effectiveFrom:year+"-01-01",effectiveUntil:(year+1)+"-01-01",parameters:{cppExemption:exemption/100,cppCeiling:cap/100,cpp2Ceiling:secondCap/100,cppRateBasisPoints:p,cpp2RateBasisPoints:secondRate,cppEnhancedRateBasisPoints:extraRate,eiCeiling:eiCap/100,eiRateBasisPoints:eiRate},scope:"Annual employee contributions outside Quebec; excludes pay-period rounding and exemptions",status:"candidate",legalStatus:"review_required",automaticActivation:false};
+}
 export function extractCandidate(source,bytes){
+ if(source.id==="CA-6"&&source.url==="https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html")return extractCraFormulaPayroll(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
  if(source.id==="GB-HISTORY"&&source.url==="https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past")return extractHmrcHistoricalOrdinaryIncome(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
  if(source.id==="AU-PIT"&&source.url==="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents")return extractAtoResidentBands(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
  if(source.id==='CA-6'&&['https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032oc-jan/t4032oc-january-general-information.html','https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html','https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032pe-july/t4032pe-july-general-information.html'].includes(source.url))return extractCraPayroll(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
