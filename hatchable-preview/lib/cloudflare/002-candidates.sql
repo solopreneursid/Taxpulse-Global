@@ -1,0 +1,1 @@
+CREATE TABLE tax_candidates(id INTEGER PRIMARY KEY AUTOINCREMENT,observed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,rule_id TEXT NOT NULL,outcome TEXT NOT NULL CHECK(outcome IN ('corroborated','blocked')),evidence TEXT NOT NULL);

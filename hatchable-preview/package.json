@@ -1,0 +1,8 @@
+{
+  "name": "taxpulse-portable-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node verify.mjs"
+  }
+}

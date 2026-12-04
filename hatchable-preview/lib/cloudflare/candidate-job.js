@@ -1,0 +1,2 @@
+import {candidate} from '../candidate.js';
+export async function candidateJob(db){let result,outcome;try{result=await candidate((url,options)=>fetch(url,{...options,signal:AbortSignal.timeout(15000)}));outcome='corroborated';}catch(e){result={status:'blocked',error:String(e.message).slice(0,200)};outcome='blocked';}await db.prepare('INSERT INTO tax_candidates(rule_id,outcome,evidence) VALUES (?,?,?)').bind('uk-vat-2026',outcome,JSON.stringify(result)).run();return result;}
