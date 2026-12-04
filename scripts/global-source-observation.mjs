@@ -21,10 +21,21 @@ export const sources=Object.freeze([
  ["AE-PIT","AE","https://u.ae/en/information-and-services/finance-and-investment/taxation"]
 ].map(([id,country,url])=>Object.freeze({id,country,url})));
 const MAX=2*1024*1024,hash=b=>createHash("sha256").update(b).digest("hex");
+// Retry transport failures and transient service errors only; never evade access denials.
+export async function fetchWithRetry(url,fetcher=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms))){
+ let last;
+ for(let attempt=0;attempt<2;attempt++){
+  if(attempt)await sleep(750);
+  let response;try{response=await fetcher(url,{redirect:"error",signal:AbortSignal.timeout(12000),headers:{Accept:"text/html,application/xhtml+xml","User-Agent":"TaxPulseRegulatoryObservation/1.0"}});}catch(e){last=e;continue;}
+  if([408,425,429,500,502,503,504].includes(response.status)){last=Error("Transient source response: "+response.status);await response.body?.cancel();if(response.headers.has("retry-after"))break;continue;}
+  if(!response.ok||!response.body||! /^(?:text\/html|application\/xhtml\+xml)(?:\s*;|$)/i.test(response.headers.get("content-type")||"")){await response.body?.cancel();throw Error("Unexpected source response: "+response.status);}
+  return response;
+ }
+ throw last||Error("Source unavailable");
+}
 export async function observeSource(source,fetcher=fetch){
  if(!sources.some(s=>s.id===source?.id&&s.url===source.url&&s.country===source.country))throw Error("Unapproved source");
- const response=await fetcher(source.url,{redirect:"error",signal:AbortSignal.timeout(15000),headers:{Accept:"text/html,application/xhtml+xml","User-Agent":"TaxPulseRegulatoryObservation/1.0"}});
- if(!response.ok||!response.body||!/^text\/html|^application\/xhtml\+xml/i.test(response.headers.get("content-type")||""))throw Error("Unexpected source response: "+response.status);
+ const response=await fetchWithRetry(source.url,fetcher);
  const reader=response.body.getReader(),chunks=[];let size=0;
  try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>MAX){await reader.cancel();throw Error("Source size exceeded");}chunks.push(value);}}finally{reader.releaseLock();}
  if(!size)throw Error("Empty source");const bytes=Buffer.concat(chunks),digest=hash(bytes);

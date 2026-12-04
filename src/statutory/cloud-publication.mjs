@@ -35,3 +35,14 @@ export async function recoverAnchored({store,anchor,trust,envelope,now=new Date(
  if(!await store.replace({sequence:db.sequence,digest:db.digest},{...a,envelope}))throw Error("Concurrent recovery");
  const restored=await readPublished({store,anchor,trust,now});return {status:"recovered-exact-snapshot",sequence:restored.payload.sequence,productionAuthorized:false};
 }
+
+/** Scheduled operation may recover only the already anchored, exact signed envelope.
+ * A conflicting head or old inbox item never advances or resets the anchor. */
+export async function publishOrRecover(args){
+ const {store,anchor,envelope}=args;
+ const [db,a]=await Promise.all([store.read(),anchor.getState()]);
+ validateHead({sequence:db.sequence,digest:db.digest});validateHead(a);
+ if(db.sequence<a.sequence)return recoverAnchored(args);
+ if(db.sequence!==a.sequence||db.digest!==a.digest)throw Error("Publication state mismatch; manual investigation required");
+ return publishSigned(args);
+}
