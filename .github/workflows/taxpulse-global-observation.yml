@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '2ac1e54340beda8bec07ddd2f4ee82c295dcc3b9'
+          ref: '7045842aca3a9966c216fc3bf2380fe76f1dfa67'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -35,6 +35,9 @@ jobs:
       - name: Check source completeness, freshness and evidence hashes
         if: always()
         run: node scripts/regulatory-health.mjs global-observations
+      - name: Reproduce structured review candidates and detect conflicts
+        if: always()
+        run: node scripts/global-review-queue.mjs global-observations
       - uses: actions/upload-artifact@v4
         if: always()
         with:
