@@ -10,6 +10,23 @@ try{
   await page.goto(base,{waitUntil:"networkidle",timeout:30000});
   await page.locator("#country option").first().waitFor({state:"attached"});
   await page.selectOption("#country","IN");
+  if(await page.locator("#calculate").count()){
+   await page.fill("#field-0","1200000");
+   assert.equal(await page.locator("#example").isDisabled(),true);
+   await page.locator("#calculate").click();
+   assert.match(await page.locator("#output").innerText(),/Confirm the assumptions/);
+   await page.check("#confirm");
+   await page.locator("#calculate").click();
+   assert.equal(await page.inputValue("#field-0"),"1200000");
+   assert.equal(await page.locator("#output .amount").innerText(),"₹0.00");
+   await page.fill("#field-0","1300000");
+   await page.locator("#calculate").click();
+   assert.equal(await page.inputValue("#field-0"),"1300000");
+   assert.equal(await page.locator("#example").isDisabled(),true);
+   await page.locator("#clear").click();
+   assert.equal(await page.inputValue("#field-0"),"");
+   assert.equal(await page.locator("#example").isEnabled(),true);
+  }else if(!live){throw Error("Missing explicit Calculate tax button");}
   await page.locator("#example").click();await page.locator("#output .amount").waitFor();
   assert.match(await page.locator("#output").innerText(),/Estimated income tax/);
   await page.selectOption("#country","GB");await page.selectOption("#kind","indirect");await page.locator("#example").click();await page.locator("#output .amount").waitFor();

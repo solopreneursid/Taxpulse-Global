@@ -20,7 +20,7 @@ function resetOutput(text,error=false){
 }
 function draw(){
  confirm.checked=false;fields.replaceChildren();inputs=[];scopeId=jurisdiction.value||null;
- $("example").disabled=!scopeId;confirm.disabled=!scopeId;
+ $("example").disabled=!scopeId; $("calculate").disabled=!scopeId; confirm.disabled=!scopeId;
  if(!scopeId){$("period").textContent="";$("scope").textContent="This calculator is not available for the selected country.";return resetOutput("Choose a different calculator or country.");}
  const s=getScope(kind.value,scopeId);
  $("transaction").hidden=kind.value!=="indirect"||s.advanced===true;
@@ -28,9 +28,13 @@ function draw(){
  $("scope").textContent=s.description;
  for(const [i,label] of s.fields.entries()){
   const l=node("label",label+(label.endsWith("(%)")?"":" ("+s.currency+")"));l.htmlFor="field-"+i;
-  const input=node("input");input.id=l.htmlFor;const spec=s.fieldSpecs?.[i];input.type=spec?.type==="date"?"date":"text";if(input.type==="date"){input.min=spec.min;input.max=spec.max;l.textContent=label;}else{input.inputMode="decimal";input.maxLength=18;}input.autocomplete="off";input.addEventListener("input",render);fields.append(l,input);inputs.push(input);
+  const input=node("input");input.id=l.htmlFor;const spec=s.fieldSpecs?.[i];input.type=spec?.type==="date"?"date":"text";if(input.type==="date"){input.min=spec.min;input.max=spec.max;l.textContent=label;}else{input.inputMode="decimal";input.maxLength=18;}input.autocomplete="off";input.addEventListener("input",()=>{syncExampleButton();render();});fields.append(l,input);inputs.push(input);
  }
+ syncExampleButton();
  resetOutput("Enter an amount to get started.");
+}
+function syncExampleButton(){
+ $("example").disabled=!scopeId||inputs.some(input=>input.value.trim()!=="");
 }
 function render(){
  if(!scopeId)return resetOutput("Choose a supported calculator or country.");
@@ -58,7 +62,7 @@ function render(){
  }catch(e){resetOutput(e instanceof Error?e.message:"Calculation unavailable.",true);}
 }
 country.addEventListener("change",syncOptions);kind.addEventListener("change",syncOptions);jurisdiction.addEventListener("change",draw);date.addEventListener("change",render);price.addEventListener("change",render);confirm.addEventListener("change",render);
-$("example").addEventListener("click",()=>{if(!scopeId)return;const s=getScope(kind.value,scopeId);inputs.forEach((input,i)=>input.value=s.example[i]);confirm.checked=true;render();});
+$("example").addEventListener("click",()=>{if(!scopeId||inputs.some(input=>input.value.trim()!==""))return;const s=getScope(kind.value,scopeId);inputs.forEach((input,i)=>input.value=s.example[i]);confirm.checked=true;syncExampleButton();render();});
 $("clear").addEventListener("click",()=>{draw();inputs[0]?.focus();});
 $("calculator").addEventListener("submit",e=>{e.preventDefault();render();});
 syncOptions();

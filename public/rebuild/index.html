@@ -25,9 +25,10 @@
 <p class="period" id="period"></p>
 <div id="transaction" hidden><label for="transaction-date">Transaction date</label><input id="transaction-date" type="date" min="2026-01-01" max="2026-12-31" value="2026-06-01"><label for="price-mode">Price includes tax?</label><select id="price-mode"><option value="exclusive">No — add tax</option><option value="inclusive">Yes — extract tax</option></select></div>
 <div id="fields"></div>
-<details><summary>Assumptions and eligibility</summary><p id="scope"></p></details>
-<label class="check"><input type="checkbox" id="confirm"> Use these assumptions for a fictional example</label>
-<div class="actions"><button type="button" id="example">Try an example</button><button type="button" id="clear" class="secondary">Clear</button></div>
+<details open><summary>Assumptions and eligibility</summary><p id="scope"></p></details>
+<label class="check"><input type="checkbox" id="confirm"> My example matches these assumptions</label>
+<div class="actions"><button type="submit" id="calculate">Calculate tax</button><button type="button" id="example" class="secondary" aria-describedby="sample-help">Load sample values</button><button type="button" id="clear" class="secondary">Clear</button></div>
+<p id="sample-help" class="period">Sample values are available only when all amount fields are empty. Your entered values are never replaced.</p>
 </form>
 </section>
 <section class="panel result" aria-labelledby="result-title">
