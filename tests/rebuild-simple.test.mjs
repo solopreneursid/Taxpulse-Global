@@ -4,7 +4,7 @@ import {getCountries,getOptions,getScope,calculate} from "../public/rebuild/mode
 test("fourteen countries, all exposed scopes execute their fictional examples",()=>{
  const countries=getCountries();assert.equal(countries.length,14);
  let count=0;
- for(const {id} of countries)for(const mode of ["income","salary","regional","corporate","indirect","gain","dividend","history","self","compare"])for(const option of getOptions(mode,id)){
+ for(const {id} of countries)for(const mode of ["income","salary","regional","corporate","indirect","gain","dividend","history","self","compare","partnership","credit"])for(const option of getOptions(mode,id)){
   const s=getScope(mode,option.id);const r=calculate({country:option.id,mode,values:s.example,confirmed:true,date:"2026-06-01",priceMode:"exclusive"});
   assert.equal(r.currency,s.currency);assert.equal(r.productionAuthorized,false);assert.equal(r.taxRulesVerified,false);
   assert.ok(Number.isFinite(r.advanced?r.amount:r.tax));count++;
@@ -20,3 +20,5 @@ test("invalid inputs and unsupported scopes fail closed",()=>{
 });
 
 test("existing scoped self-employment and regime comparison are exposed",()=>{for(const [mode,id,expected] of [["self","self-us",14129.55],["self","self-gb",13888.6],["compare","regime-in",159900]]){const s=getScope(mode,id);assert.equal(calculate({mode,country:id,values:s.example,confirmed:true}).amount,expected);}const r=calculate({mode:"income",country:"IN",values:["1200000"],confirmed:true});assert.equal(r.tax,0);assert.ok(r.detail.some(x=>x.label==="Rebate"&&x.amount>0));assert.ok(r.sources.length>0);});
+
+test("scoped historical partnership and GST credit reconciliation",()=>{for(const [mode,id,values,expected] of [["partnership","partnership-in",["1000000"],312000],["partnership","partnership-in",["10000000"],3120000],["partnership","partnership-in",["10"],0],["credit","gst-credit-au",["1000","400"],600],["credit","gst-credit-sg",["900","300"],600],["credit","gst-credit-au",["100","200"],0]])assert.equal(calculate({mode,country:id,values,confirmed:true}).amount,expected);for(const amount of ["10000010","1","-1"])assert.throws(()=>calculate({mode:"partnership",country:"partnership-in",values:[amount],confirmed:true}));});

@@ -4,6 +4,10 @@ import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 export const sources=Object.freeze([
+["PARTNERSHIP-IN-0","IN","https://www.incometax.gov.in/iec/foportal/help/partnership-firm-llp"],
+["PARTNERSHIP-IN-1","IN","https://www.incometaxindia.gov.in/en/firm"],
+["GST-CREDIT-AU-0","AU","https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/claiming-gst-credits/when-you-can-claim-a-gst-credit"],
+["GST-CREDIT-SG-0","SG","https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/claiming-gst-(input-tax)/conditions-for-claiming-input-tax"],
  // Additional exact official reference URLs already cited by calculator scopes.
  // Acquisition alone is not statutory verification; no automatic activation.
  ["AU-LITO","AU","https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/tax-offsets/low-income-tax-offset"],

@@ -1,5 +1,6 @@
 // Fixed independently calculated values; no imports of primary formulas or data.
 export const cases=[
+["partnership-in",["1000000"],312000],["partnership-in",["10000000"],3120000],["partnership-in",["10"],0],["gst-credit-au",["1000","400"],600],["gst-credit-au",["100","200"],0],["gst-credit-sg",["900","300"],600],
 ["vat-it-exclusive",["100"],22],["vat-it-inclusive",["122"],22],["vat-es-exclusive",["100"],21],["vat-es-inclusive",["121"],21],["vat-nl-exclusive",["100"],21],["vat-nl-inclusive",["121"],21],
 ["profit-it",["100000"],24000],["profit-es",["100000"],25000],["regional-ca-qc",["54345"],7608.3],["regional-ca-qc",["100000"],16282.75],["regional-ca-qc",["132245"],23587.55],["regional-us-ny-sales",["100"],4],
 

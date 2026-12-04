@@ -32,7 +32,7 @@ for(const path of files){
 }
 const original=await import(pathToFileURL(join(source,"rebuild/model.mjs")));
 const mirror=await import(pathToFileURL(join(target,"rebuild/model.mjs")));
-const modes=["income","salary","regional","corporate","indirect","gain","dividend","history","self","compare"];
+const modes=["income","salary","regional","corporate","indirect","gain","dividend","history","self","compare","partnership","credit"];
 assert.deepEqual(mirror.getCountries(),original.getCountries());
 let checked=0;
 for(const {id} of original.getCountries())for(const mode of modes){

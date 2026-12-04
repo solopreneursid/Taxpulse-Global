@@ -15,7 +15,7 @@ import {evaluateReleaseReview} from "../public/platform/statutory-review-gate.mj
 const hash=value=>createHash("sha256").update(value).digest("hex");
 const digest=value=>hash(JSON.stringify(value));
 const hex=/^[a-f0-9]{64}$/;
-const modes=["income","salary","regional","corporate","indirect","gain","dividend","history","self","compare"];
+const modes=["income","salary","regional","corporate","indirect","gain","dividend","history","self","compare","partnership","credit"];
 export async function buildFingerprint(dir){
  const entries=[];
  async function walk(relative=""){
@@ -78,7 +78,7 @@ export async function readiness({report,readEvidence,buildDigest,now=new Date()}
   const failures=advancedAudit.rows.filter(r=>(ids.has(r.id)||(s.advanced&&r.tools.includes(id)))&&r.status!=="reference-parameters-matched").map(r=>({id:r.id,status:r.status}));
   const related=coreAudit.rows.filter(r=>scopeUsesCoreComponent({mode,id,country},r));
   const coreFailures=related.filter(r=>r.status!=="reference-parameters-matched").map(r=>({component:r.component,jurisdiction:r.jurisdiction,status:r.status}));
-  const blockers=[...(!tested?["reference-tests-incomplete"]:[]),...(!urls.length||observed.some(o=>o.status!=="captured")?["source-evidence-incomplete"]:[]),...(failures.length||coreFailures.length?["statutory-component-check-failed"]:[])];
+  const blockers=[...(["partnership","credit"].includes(mode)?["independent-structured-statutory-review-required"]:[]),...(!tested?["reference-tests-incomplete"]:[]),...(!urls.length||observed.some(o=>o.status!=="captured")?["source-evidence-incomplete"]:[]),...(failures.length||coreFailures.length?["statutory-component-check-failed"]:[])];
   scopeRows.push({scopeKey,country,period:s.period,checkedAt:report.checkedAt,buildDigest,evidenceDigest:digest(observed),testsDigest:digest([...checks,...external]),testCount:checks.length+external.length,arithmeticStatus:tested?"reference-matched":"incomplete",sourceEvidence:observed,componentFailures:[...failures,...coreFailures],blockers,status:blockers.length?"blocked":"ready-for-independent-review",productionAuthorized:false,activation:false});
  }
  return {schema:1,checkedAt:report.checkedAt,buildDigest,sourceHealthIssues:health.issues,scopes:scopeRows,productionAuthorized:false};
