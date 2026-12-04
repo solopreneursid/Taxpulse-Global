@@ -17,9 +17,31 @@ function row(t,label){return unique(t.filter(r=>r[0]===label),"row "+label);}
 function percent(s){const m=s.match(/^(\d{1,3}(?:\.\d{1,2})?)%$/);if(!m)throw Error("Invalid percentage");return bp(m[1]);}
 const yr="6 April 2026 to 5 April 2027";
 const dated="explicit-period",current="current-snapshot-only",onwards="explicit-onwards";
+function propertyBands(t){
+ const bounds=[],rates=[];let prev=0,total=0;
+ for(const [i,r] of t.slice(1).entries()){
+  if(r.length!==3)throw Error("Invalid IRAS property row");
+  const amounts=[...r[0].matchAll(/(First|Next|Above) \$?([\d,]+)/g)].map(m=>[m[1],amount(m[2])]);
+  const rateParts=[...r[1].matchAll(/(\d+(?:\.\d+)?)%/g)].map(m=>bp(m[1]));
+  const payable=[...r[2].matchAll(/\$([\d,]+)/g)].map(m=>amount(m[1]));
+  if(amounts.length!==2||amounts[0][0]!=="First"||rateParts.length!==(i===0?2:1)||amounts[1][0]!== (i===t.length-2?"Above":"Next"))throw Error("Unexpected IRAS property schedule");
+  if(i===0){prev=amounts[0][1];bounds.push(prev);rates.push(rateParts[0]);total=prev*rates[0]/10000;}else if(amounts[0][1]!==prev)throw Error("IRAS property threshold gap");
+  if(payable[0]!==total)throw Error("IRAS cumulative tax disagrees");
+  const rNext=rateParts.at(-1);rates.push(rNext);
+  if(amounts[1][0]==="Above"){if(amounts[1][1]!==prev||payable.length!==1)throw Error("Invalid IRAS top band");}
+  else {const tax=amounts[1][1]*rNext/10000;if(payable.length!==2||payable[1]!==tax)throw Error("IRAS incremental tax disagrees");total+=tax;prev+=amounts[1][1];bounds.push(prev);}
+ }
+ return {bounds,rates};
+}
 export const checks=[
+{id:"SG-PROPERTY",basis:onwards,tools:["property-sg-owner","property-sg-let"],expected:{owner:{bounds:[12000,40000,50000,75000,85000,100000,140000],rates:[0,400,600,1000,1400,2000,2600,3200]},nonOwner:{bounds:[30000,45000,60000],rates:[1200,2000,2800,3600]}},extract(html){const owner=table(html,h=>h[0]==="Annual Value ($)"&&h[1]==="Tax rate effective from 1 Jan 2025"&&h[2]==="Property Tax Payable"),non=table(html,h=>h[0]==="Annual Value ($)"&&h[1]==="Effective 1 Jan 2024"&&h[2]==="Property Tax Payable");return {owner:propertyBands(owner),nonOwner:propertyBands(non)};}},
+{id:"SG-DIVIDEND",basis:current,tools:["dividend-sg"],expected:{oneTierResidentCompanyExempt:true},extract(html,t){if(!/Generally, the following dividends are not taxable:/i.test(t)||!/Dividends paid to shareholders by a Singapore resident company under the one-tier corporate tax system \(as the tax paid by a company is final\), except co-operatives\./i.test(t))throw Error("Missing IRAS one-tier exemption context");return {oneTierResidentCompanyExempt:true};}},
+{id:"AU-SUPER",basis:dated,tools:["employer-au"],expected:{standardRate:1200},extract(html){const q=unique(tables(html).filter(t=>t.some(r=>r[0]?.replace(/[–—]/g,"-")==="1 July 2026 - 30 June 2027")),"ATO super schedule"),r=unique(q.filter(r=>r[0]?.replace(/[–—]/g,"-")==="1 July 2026 - 30 June 2027"),"ATO super period");return {standardRate:bp(r[1])};}},
+{id:"AU-CT-2025",basis:dated,tools:["profit-au","profit-au-bre"],expected:{standard:3000,baseRateEntity:2500},extract(html,t){if(!/2025[–-]26 tax rates/.test(t))throw Error("ATO company period mismatch");const q=unique(tables(html).filter(t=>t.some(r=>r[0]==="Base rate entities")&&t.some(r=>r[0]==="Otherwise")),"ATO ordinary company table");return {standard:bp(row(q,"Otherwise")[1]),baseRateEntity:bp(row(q,"Base rate entities")[1])};}},
+{id:"AE-CT",basis:current,tools:["profit-ae"],expected:{threshold:375000,rate:900},extract(html,t){const low=match(t,/0 per cent for taxable income up to AED ([\d,]+)/g,"UAE zero band"),high=match(t,/(\d+(?:\.\d+)?) per cent for taxable income above AED ([\d,]+)/g,"UAE main band");if(amount(low[0])!==amount(high[1]))throw Error("UAE threshold disagreement");return {threshold:amount(low[0]),rate:bp(high[0])};}},
+
 {id:"IT-VAT",basis:current,tools:["vat-it-exclusive","vat-it-inclusive"],expected:{rate:2200},extract(html,t){return {rate:bp(match(t,/The standard VAT rate in Italy is (\d+(?:\.\d+)?)%/g,"Italian VAT")[0])};}},
-{id:"ES-VAT",basis:current,tools:["vat-es-exclusive","vat-es-inclusive"],expected:{rate:2100},extract(html,t){return {rate:bp(match(t,/El tipo general de IVA \(Impuesto sobre el Valor Añadido\) es el (\d+(?:,\d+)?)%/g,"Spanish VAT")[0])};}},
+{id:"ES-VAT",basis:current,tools:["vat-es-exclusive","vat-es-inclusive"],expected:{rate:2100},extract(html,t){return {rate:bp(match(t,/El tipo general de\s+IVA\s*\(Impuesto sobre el Valor Añadido\)\s+es el\s+(\d+(?:,\d+)?)\s*%/g,"Spanish VAT")[0])};}},
 {id:"NL-VAT",basis:current,tools:["vat-nl-exclusive","vat-nl-inclusive"],expected:{rate:2100},extract(html,t){return {rate:bp(match(t,/Then you must charge (\d+(?:\.\d+)?)% VAT/g,"Dutch VAT")[0])};}},
 {id:"IT-CT",basis:current,tools:["profit-it"],expected:{rate:2400},extract(html,t){return {rate:bp(match(t,/The tax rate of corporate income tax \(IRES\) is (\d+(?:\.\d+)?)%/g,"Italian IRES")[0])};}},
 {id:"ES-CT",basis:dated,tools:["profit-es"],expected:{rate:2500},extract(html,t){if(!t.includes("2024, 2025 y 2026"))throw Error("Spanish corporate periods missing");const q=table(html,h=>h.some(x=>x==="2026")&&h.some(x=>x==="2025")&&h.some(x=>x==="2024")),col=q[0].indexOf("2026"),r=row(q,"Tipo general");return {rate:percent(r[col].replace(/\s/g,""))};}},
