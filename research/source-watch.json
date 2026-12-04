@@ -6,7 +6,8 @@
     "https://www.gov.uk/api/content/self-employed-national-insurance-rates",
     "https://www.gov.uk/api/content/guidance/adjusted-net-income",
     "https://www.gov.uk/api/content/government/consultations/timely-payments-in-income-tax-self-assessment/outcome/timely-payments-in-income-tax-self-assessment-itsa-summary-of-responses",
-    "https://www.gov.uk/api/content/government/statistics/making-tax-digital-for-income-tax-business-population-statistics/making-tax-digital-for-income-tax-business-population-statistics-commentary"
+    "https://www.gov.uk/api/content/government/statistics/making-tax-digital-for-income-tax-business-population-statistics/making-tax-digital-for-income-tax-business-population-statistics-commentary",
+    "https://www.gov.uk/api/content/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past"
   ],
   "baseline": {
     "https://www.gov.uk/api/content/guidance/rates-and-thresholds-for-employers-2026-to-2027": "c1fd0f9c0819ba994550b715d3ad6ebdcbdcfdf13d3bbd8c45d54211186b4ce1",
@@ -16,7 +17,7 @@
     "https://www.gov.uk/api/content/government/consultations/timely-payments-in-income-tax-self-assessment/outcome/timely-payments-in-income-tax-self-assessment-itsa-summary-of-responses": "4ec36ad97e5e182a8b56764a1b9f2cf67b6edb210be8bbc71018b5d188d6836b",
     "https://www.gov.uk/api/content/government/statistics/making-tax-digital-for-income-tax-business-population-statistics/making-tax-digital-for-income-tax-business-population-statistics-commentary": "73f59d87ef6e3d399b1d26f3c36c21641262f2f77e5a985a3779f0be92b68720"
   },
-  "policy": "Official public GOV.UK content API only. No automatic rule changes. Missing baseline is observation only.",
+  "policy": "Official public GOV.UK content API only. Changes and missing baselines are queued for review. No automatic statutory activation.",
   "baselineProvenance": {
     "workflowRun": 46901800021,
     "artifact": 15614668954,

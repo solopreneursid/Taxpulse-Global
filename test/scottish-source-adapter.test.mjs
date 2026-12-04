@@ -1,0 +1,7 @@
+import test from "node:test";import assert from "node:assert/strict";import {extractScottishIncomeBands} from "../public/tax-engine/engine/source-adapters.mjs";
+const intro="<p>The table shows the 2026 to 2027 Scottish Income Tax rates you pay in each band if you have a standard Personal Allowance of £12,570. You do not get a Personal Allowance if you earn over £125,140.</p>";
+const rows=[["Personal Allowance","Up to £12,570","0%"],["Starter rate","£12,571 to £16,537","19%"],["Basic rate","£16,538 to £29,526","20%"],["Intermediate rate","£29,527 to £43,662","21%"],["Higher rate","£43,663 to £75,000","42%"],["Advanced rate","£75,001 to £125,140","45%"],["Top rate","over £125,140","48%"]];
+const table=(heading)=>"<table><tr><th>"+heading+"</th><th>Taxable income</th><th>Scottish tax rate</th></tr>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</table>";
+test("Scottish responsive copies normalize without accepting conflicting rates",()=>{const c=extractScottishIncomeBands(intro+table("")+table("Band"));assert.deepEqual(c.parameters.bounds,[3967,16956,31092,62430,125140]);assert.deepEqual(c.parameters.rates,[1900,2000,2100,4200,4500,4800]);assert.equal(c.automaticActivation,false);assert.throws(()=>extractScottishIncomeBands(intro+table("")+table("Band").replace("19%","18%")),/Ambiguous/);});
+
+test("Scottish table with omitted empty header cell",()=>{assert.deepEqual(extractScottishIncomeBands(intro+table("").replace("<th></th>","")).parameters.bounds,[3967,16956,31092,62430,125140]);});

@@ -1,0 +1,276 @@
+{
+  "schema": 1,
+  "revision": "b2b3db242df1adf21c7fb4761dc19d637bfaff40",
+  "rows": [
+    {
+      "path": "/advanced-tax.html",
+      "bytes": 2311,
+      "mime": "text/html; charset=utf-8",
+      "sha256": "fd4752b1c8e38090761e746312af0dc2d363572c157deedb586b3c32cffd9ce0"
+    },
+    {
+      "path": "/global-tax.html",
+      "bytes": 2394,
+      "mime": "text/html; charset=utf-8",
+      "sha256": "0a04a40d33eae8bd21e128ec291ac034ed63f2188ff7b3a46d1125e0222c2fdd"
+    },
+    {
+      "path": "/platform/advanced-tax-extension.mjs",
+      "bytes": 17880,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "ba6476b8fe863b5877a973747cb684a2652293bae0ed7aef04649f95cd79e094"
+    },
+    {
+      "path": "/platform/advanced-tax-ui.mjs",
+      "bytes": 3550,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "16859ee70df3a9929b8b90a0a942ab6a5db0c702471fb629f38c1623e530ae6c"
+    },
+    {
+      "path": "/platform/advanced-tax.mjs",
+      "bytes": 15882,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "5fce9fc62516633723b894c184fdfb10148ae5dfa0c04fad91126b5442c49d23"
+    },
+    {
+      "path": "/platform/country-onboarding.mjs",
+      "bytes": 10144,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "f8620b0225c71abb7b7e1c453b292ec63a91bb18a85f782c2d5883ec929c0b2e"
+    },
+    {
+      "path": "/platform/england-income-core.mjs",
+      "bytes": 1391,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "7c4c63fdf762a4305c927127c99b2c917b116297e20e54e497ede9cd75429e17"
+    },
+    {
+      "path": "/platform/england-income-rules.mjs",
+      "bytes": 3142,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "bd7db49621eb5fe1fb290d56d8f7d130b6eb4fb07a8fa0caa3dc7ed78896cc40"
+    },
+    {
+      "path": "/platform/england-regular-nic.mjs",
+      "bytes": 2433,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "259af841aff928b486f598a2b1974606e0e0786db70b8c430a72ee6e0d57758d"
+    },
+    {
+      "path": "/platform/england-release-contract.mjs",
+      "bytes": 2502,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "53f23a632775c8239759b5a6fa7aad85ec9cffe707c9fe0d387c55c571e843bb"
+    },
+    {
+      "path": "/platform/england-rule-runtime.mjs",
+      "bytes": 3217,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "ceccb24ffc49386977d700caddbf2d88e1b4e700f9bf1fc68cef975e83c36396"
+    },
+    {
+      "path": "/platform/england-rule-trust.mjs",
+      "bytes": 219,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "30f93d5f91a2a110005d370d643ccadd483c5368e56c9865526a1063d36e42ed"
+    },
+    {
+      "path": "/platform/global-tax-ui.mjs",
+      "bytes": 10951,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "90351b3639ce6e9d9e84c4b4cccfea8d06ffffd565563f0165f894e7f51e6e12"
+    },
+    {
+      "path": "/platform/global-tax.mjs",
+      "bytes": 14416,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "d028c41e67566da4a1f5d47ec1fb45b7eaf3db676cbf29a2a8214d59368bbe2f"
+    },
+    {
+      "path": "/platform/jurisdictions.mjs",
+      "bytes": 812,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "daad85de625c38d0883831b8ca1103f2faed04d084d94ae718f600d16cab0673"
+    },
+    {
+      "path": "/platform/statutory-review-gate.mjs",
+      "bytes": 2474,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "ade4476b234671da9c75b52aa3d7b901ca79a9142878ac086d28f937b867782c"
+    },
+    {
+      "path": "/platform/tax-calculator-ui.mjs",
+      "bytes": 2584,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "7f6b3bc08fcedfed7745a0b289e133d84c4eb4c612455487217779cd2ae3fa46"
+    },
+    {
+      "path": "/platform/tax-calculator.mjs",
+      "bytes": 2424,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "7363b2e0a2fef1ccad190b33cf4cd528e87cf515f3dd9d4d7118253f33f2aba6"
+    },
+    {
+      "path": "/privacy.html",
+      "bytes": 4686,
+      "mime": "text/html; charset=utf-8",
+      "sha256": "a805648b3d2900118fc46fef4817dca5956dfddcd777c66da671ab4a8c6dbaff"
+    },
+    {
+      "path": "/tax-calculator.css",
+      "bytes": 9987,
+      "mime": "text/css; charset=utf-8",
+      "sha256": "1e51ecae2b3c8a91fb1a2807e41d2af6eea3aa27ef581db1abd82794b4d224b4"
+    },
+    {
+      "path": "/tax-calculator.html",
+      "bytes": 3814,
+      "mime": "text/html; charset=utf-8",
+      "sha256": "4b5931e8acfaba7e6f9baf6464994de23d0dc3b72c4d1930cb9c406ae09952ea"
+    },
+    {
+      "path": "/tax-engine/engine/business-tax.mjs",
+      "bytes": 14740,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "53fc1ab9902a344407135c3acd564f61063c1e30b6830d2e6b780c2bd99a8cf2"
+    },
+    {
+      "path": "/tax-engine/engine/country.mjs",
+      "bytes": 8335,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "f7824a1acb9d75401c8647ee6fc48003e953da23051c57bf344fb8ebf3f5bdea"
+    },
+    {
+      "path": "/tax-engine/engine/india-salary-registry.mjs",
+      "bytes": 3610,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "4dff1b4436e5b3eaf6c7ff2e1f2972c26b2dd13eebbaf47d378f7c8198abbcb7"
+    },
+    {
+      "path": "/tax-engine/engine/national-registry.mjs",
+      "bytes": 6621,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "2c9d846985c90d06121f6218e3a47c43b845609bbe609fff025989092b107f54"
+    },
+    {
+      "path": "/tax-engine/engine/payroll-registry.mjs",
+      "bytes": 4002,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "839f4a58726a195c5c4a2bbdf76c5128eef0f5f320a7679574ff9d4240419771"
+    },
+    {
+      "path": "/tax-engine/engine/primitives.mjs",
+      "bytes": 6035,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "de3209c213d05f51c11dac2ed28572ba8466601e242dd27bea210d811faa9c4a"
+    },
+    {
+      "path": "/tax-engine/engine/regional-registry.mjs",
+      "bytes": 3538,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "7831d4d17a8243ef93ef7e5c76ee4dbdfbc668e1b61813ec4e6cca9439286f7e"
+    },
+    {
+      "path": "/tax-engine/engine/statutory-context.mjs",
+      "bytes": 11429,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "204f8e55111e2ba00601a7ec9c6a523e354cb255eba3cabfe7118314cebb2a98"
+    },
+    {
+      "path": "/tax-engine/engine/taxable-income.mjs",
+      "bytes": 56494,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "d4977e5c1dd6c14ad83697a4652cb48472b71735bd7c9eb8d9952783f78f73e2"
+    },
+    {
+      "path": "/tax-engine/engine/us-filing-statuses.mjs",
+      "bytes": 1037,
+      "mime": "text/javascript; charset=utf-8",
+      "sha256": "ade922f6f3cdb36d8408dfe9fec9311bdbb4d3ffe81d4a3cef5d9cb34f796a75"
+    },
+    {
+      "path": "/tax-engine/rules/2026/AE.json",
+      "bytes": 4741,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "5a84d1bc9ea369d725ad57a53b208ec089ee17a8f9d9de1fe316b92718437f70"
+    },
+    {
+      "path": "/tax-engine/rules/2026/AU.json",
+      "bytes": 5112,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "62498f50dac6b5ab0122bd837d0b2c82ed0f8e8152b72a577c4e25d7b57ff025"
+    },
+    {
+      "path": "/tax-engine/rules/2026/CA.json",
+      "bytes": 5561,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "3d4549e9dbb5e0f5e1a04580ce93a8e3b04d5dbfcef2ea80da12200baff220bd"
+    },
+    {
+      "path": "/tax-engine/rules/2026/DE.json",
+      "bytes": 5996,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "32d6a1c55c14bdb247b1dfe2b49f0437639e28df3d81f0e428197266977f42ad"
+    },
+    {
+      "path": "/tax-engine/rules/2026/GB.json",
+      "bytes": 8991,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "148d6cbb332cfe50e18a107788f42722df8957757142780c82786d45fc5ba3be"
+    },
+    {
+      "path": "/tax-engine/rules/2026/IN.json",
+      "bytes": 9693,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "845323d495ec3ab8b5cb35ada41203866266a5b7188603f32d9da984550270be"
+    },
+    {
+      "path": "/tax-engine/rules/2026/SG.json",
+      "bytes": 5670,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "822cd3e067a7c130bfabb7253a4346327a395d52e3bb695b279ee40cd93a8051"
+    },
+    {
+      "path": "/tax-engine/rules/2026/US.json",
+      "bytes": 11141,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "f839d7d4cad900bb21c9673d85d882e298849a2f562171bc54e83f2b03d584ac"
+    },
+    {
+      "path": "/tax-engine/rules/business-tax-2026.json",
+      "bytes": 10205,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "15059dd8be60160f4b14d65fcf3a8f6e3858ec56ab4b51bceec98f3e7044d49a"
+    },
+    {
+      "path": "/tax-engine/rules/india-salary-versions.json",
+      "bytes": 2559,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "bcc7aa7a21c8629a014c76cfbe03198df656b218943b2ac4f626321624e5f805"
+    },
+    {
+      "path": "/tax-engine/rules/national-investment-2026.json",
+      "bytes": 7536,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "9609998e0fbe184a2e915b94cd237ef7a22eb7a78272ca508993608c4ae50c06"
+    },
+    {
+      "path": "/tax-engine/rules/payroll-versions.json",
+      "bytes": 4583,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "da837c7927eb85eb84a1a1289c1e422b1572136760fac91cdb2930ff7d28e4e2"
+    },
+    {
+      "path": "/tax-engine/rules/regional-versions.json",
+      "bytes": 11565,
+      "mime": "application/json; charset=utf-8",
+      "sha256": "92845a71d93a10617830d96b97dc7c043d4be6bb13deb36443d66e10d50e5bf7"
+    },
+    {
+      "path": "/terms.html",
+      "bytes": 2555,
+      "mime": "text/html; charset=utf-8",
+      "sha256": "ce5e2ad3f4aa5ab45d9ed4cc8499cf0c55b48d214da015fb1ffac3b60df0487a"
+    }
+  ]
+}

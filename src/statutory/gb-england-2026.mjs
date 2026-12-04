@@ -1,4 +1,5 @@
 // Review candidate only. Never import this module into a public calculator.
+import {annualIncomeTaxMinor} from "../../public/platform/england-income-core.mjs";
 import {isoDate} from "../../public/platform/jurisdictions.mjs";
 export const rule=Object.freeze({id:"gb-england-nonsavings-2026-27",version:5,market:"GB",region:"England",start:"2026-04-06",end:"2027-04-06",status:"draft",currency:"GBP",evidence:Object.freeze(["GB-TAX-2026","GB-NI-2026","GB-NI-EXAMPLE","GB-ANI","GB-CLASS4","GB-NI-ROUND","GB-BR-EXAMPLE","GB-CODES","GB-EXPENSES","GB-JOB-EXPENSE","GB-MIXED-NI","GB-NI-AMENDMENT","GB-NI-CASE1","GB-NI-CASE2","GB-NI-REG100","GB-PAYE-CUMULATIVE","GB-PAYE-SPEC"])});
 const pound=n=>BigInt(n)*100n;
@@ -18,9 +19,8 @@ function explain(bs){return bs.map(({taxableMinor,ratePercent,numerator})=>({tax
 export function incomeTaxCandidate(input){
  exact(input,["date","region","salary","tradeProfit","confirmScope"]);date(input.date);if(input.region!=="England"||input.confirmScope!==true)throw Error("Only England resident adults entitled to standard allowance; no other reliefs, income types or special circumstances.");
  const salary=amount(input.salary),profit=amount(input.tradeProfit),gross=salary+profit;
- const allowance=max(0n,pound(12570)-max(0n,gross-pound(100000))/2n),taxable=max(0n,gross-allowance);
- const bs=bands(taxable,[pound(37700),pound(125140)],[20,40,45]);
- return {rule:rule.id,version:rule.version,status:"draft-unreviewed",gross:asMoney(gross),allowance:asMoney(allowance),taxable:asMoney(taxable),incomeTax:asMoney(total(bs)),bands:explain(bs),limitations:["Annual estimate, not PAYE withholding or filing computation.","Only salary and positive taxable trading profit. No deductions beyond standard Personal Allowance and taper; no savings, dividends, pension relief, student loans, benefit charges or losses.","Whole-pound inputs, estimated tax rounded to pence; HMRC filing rounding not validated."]};
+ const {allowance,taxable,incomeTax,bands:incomeBands}=annualIncomeTaxMinor(gross,input.date);
+ return {rule:rule.id,version:rule.version,status:"draft-unreviewed",gross:asMoney(gross),allowance:asMoney(allowance),taxable:asMoney(taxable),incomeTax:asMoney(incomeTax),bands:incomeBands,limitations:["Annual estimate, not PAYE withholding or filing computation.","Only salary and positive taxable trading profit. No deductions beyond standard Personal Allowance and taper; no savings, dividends, pension relief, student loans, benefit charges or losses.","Whole-pound inputs, estimated tax rounded to pence; HMRC filing rounding not validated."]};
 }
 export function employeeNICandidate(input){
  exact(input,["date","period","category","pay","confirmScope"]);date(input.date);if(input.category!=="A"||input.confirmScope!==true||!["weekly","monthly"].includes(input.period))throw Error("Only ordinary category A employee with one regular employment, no director or deferment.");
