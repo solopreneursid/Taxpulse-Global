@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'a73288f561d7eb501c0b7054c317871d0d1793e1'
+          ref: 'dd20054abbc10d5071c2912365e5c95e4d2e170f'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -60,6 +60,9 @@ jobs:
       - name: Capture official India PDF evidence (no semantic approval)
         if: always()
         run: node scripts/statutory-pdf-evidence.mjs pdf-evidence
+      - name: Verify fresh India PDF captures against reviewed bytes
+        if: always()
+        run: node scripts/india-evidence-renewal.mjs pdf-evidence
       - name: Retrieve prior maintenance snapshot
         id: previous
         if: always()
