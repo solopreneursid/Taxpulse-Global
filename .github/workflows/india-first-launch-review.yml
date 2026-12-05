@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   review:
     runs-on: ubuntu-24.04
@@ -23,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Reproduce exact previous review artifact
+      - name: Reproduce previous review runtime
         working-directory: pinned-review-source
         env:
           GITHUB_SHA: b6e7c15bc81dd71bc6e567976a4e0275efb68951
@@ -31,18 +32,29 @@ jobs:
           node --test test/india-first.test.mjs
           node scripts/build-rebuild.mjs
           node scripts/build-india-first.mjs
-          echo '3b6487303a911ad06ea86eca5c98f816234e858ee2eb28e4ed9af3c77c40203c  dist-india-first/review-manifest.json' | sha256sum -c -
+          test "$(git rev-parse HEAD)" = 'b6e7c15bc81dd71bc6e567976a4e0275efb68951'
+      - name: Fetch original tested archive (no provenance rewriting)
+        uses: actions/download-artifact@v4
+        with:
+          name: taxpulse-india-first-review-candidate
+          run-id: 47455328697
+          github-token: ${{ github.token }}
+          path: original-review-build
+      - name: Verify archived provenance and rebuilt file equality
+        run: |
+          echo '3b6487303a911ad06ea86eca5c98f816234e858ee2eb28e4ed9af3c77c40203c  original-review-build/review-manifest.json' | sha256sum -c -
+          node --input-type=module -e 'import {readTree,verifyCandidate} from "./scripts/india-first-launch.mjs"; const original=await readTree("original-review-build"),m=verifyCandidate(original),rebuilt=await readTree("pinned-review-source/dist-india-first"); if(rebuilt.size!==original.size)throw Error("File count mismatch"); for(const [path] of m.files)if(!rebuilt.get(path)?.equals(original.get(path)))throw Error("Runtime mismatch: "+path); console.log("All archived runtime files reproduce exactly; original signed-review provenance preserved.")'
       - name: Generate unsigned launch request
         run: |
           mkdir -p launch-review
-          node scripts/india-first-launch.mjs prepare pinned-review-source/dist-india-first https://taxpulse.yorphives.com 2026-12-06T12:14:31.895Z > launch-review/unsigned-request.json
+          node scripts/india-first-launch.mjs prepare original-review-build https://taxpulse.yorphives.com 2026-12-06T12:14:31.895Z > launch-review/unsigned-request.json
           node --test test/india-first-launch.test.mjs
       - name: Verify unsigned release is blocked without writing public files
         run: |
           set -eu
           printf '[]\n' > "$RUNNER_TEMP/empty-attestations.json"
           printf '[]\n' > "$RUNNER_TEMP/empty-trust.json"
-          if TAXPULSE_RELEASE_SEQUENCE=1 node scripts/india-first-launch.mjs authorize pinned-review-source/dist-india-first https://taxpulse.yorphives.com 2026-12-06T12:14:31.895Z "$RUNNER_TEMP/empty-attestations.json" "$RUNNER_TEMP/empty-trust.json" "$RUNNER_TEMP/india-publication"; then
+          if TAXPULSE_RELEASE_SEQUENCE=1 node scripts/india-first-launch.mjs authorize original-review-build https://taxpulse.yorphives.com 2026-12-06T12:14:31.895Z "$RUNNER_TEMP/empty-attestations.json" "$RUNNER_TEMP/empty-trust.json" "$RUNNER_TEMP/india-publication"; then
             echo 'ERROR: unauthorized publication directory accepted'
             exit 1
           fi
