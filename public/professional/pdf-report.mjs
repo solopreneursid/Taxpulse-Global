@@ -1,0 +1,15 @@
+// Small, dependency-free, paginated PDF writer for the ASCII report subset.
+// Unicode outside the built-in PDF font repertoire uses the existing print-to-PDF path.
+const enc=new TextEncoder();
+function plain(s){const t=String(s??"").replaceAll("₹","INR ").replace(/[–—]/g,"-").replace(/·/g," | ").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ").trim();if(/[^\x20-\x7e]/.test(t))throw Error("This report requires Unicode fonts. Use Print report / Save as PDF.");return t;}
+const literal=s=>"("+s.replace(/[\\()]/g,"\\$&")+")";
+function wrap(s,width=83){const words=plain(s).split(" "),lines=[];let line="";for(let w of words){while(w.length>width){if(line){lines.push(line);line="";}lines.push(w.slice(0,width));w=w.slice(width);}if(line&&line.length+1+w.length>width){lines.push(line);line=w;}else line+= (line?" ":"")+w;}if(line||!lines.length)lines.push(line);return lines;}
+export function makePdf(r){
+ if(r?.productionAuthorized!==false||!Array.isArray(r.fields)||!Array.isArray(r.inputs)||!Number.isFinite(r.amount))throw Error("Valid research report required.");
+ const lines=["RESEARCH ESTIMATE - NOT A CERTIFIED ASSESSMENT",r.profile+" / "+r.scenario,"Scope: "+r.scopeLabel,"Period: "+r.period,"Engine: "+r.engine,"Created: "+r.createdAt,"Modeled result: "+r.currency+" "+r.amount.toFixed(2),"","INPUTS",...r.fields.map((v,i)=>v+": "+r.inputs[i]),"","ASSUMPTIONS",r.assumptions,"","BREAKDOWN",...(r.result.detail||[]).map(x=>x.label+": "+(Number.isFinite(x.rate)?x.rate+"%":Number.isFinite(x.amount)?r.currency+" "+x.amount.toFixed(2):"See official source")),"","WARNINGS",...(r.result.warnings||[]),"","OFFICIAL REFERENCES",...(r.result.sources||[])].flatMap(x=>wrap(x));
+ if(lines.length>1000)throw Error("Report too large.");const pages=[];for(let i=0;i<lines.length;i+=45)pages.push(lines.slice(i,i+45));
+ const objects=["<< /Type /Catalog /Pages 2 0 R >>","", "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>"];
+ const ids=[];for(let i=0;i<pages.length;i++){const pageId=objects.length+1,streamId=pageId+1;ids.push(pageId+" 0 R");const content="BT /F1 14 Tf 48 790 Td "+literal("TaxPulse Professional")+" Tj /F1 9 Tf 0 -22 Td "+literal("Fictional research report | "+(i+1)+" / "+pages.length)+" Tj 0 -24 Td 15 TL "+pages[i].map((line,j)=>(j?"T* ":"")+literal(line)+" Tj").join("\n")+" ET";objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents "+streamId+" 0 R >>","<< /Length "+enc.encode(content).length+" >>\nstream\n"+content+"\nendstream");}
+ objects[1]="<< /Type /Pages /Count "+pages.length+" /Kids ["+ids.join(" ")+"] >>";
+ let out="%PDF-1.4\n";const offsets=[0];for(let i=0;i<objects.length;i++){offsets.push(enc.encode(out).length);out+=(i+1)+" 0 obj\n"+objects[i]+"\nendobj\n";}const xref=enc.encode(out).length;out+="xref\n0 "+offsets.length+"\n0000000000 65535 f \n"+offsets.slice(1).map(x=>String(x).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n";return enc.encode(out);
+}

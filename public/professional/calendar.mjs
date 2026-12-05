@@ -1,18 +1,18 @@
-// Explicitly selected ordinary UK Self Assessment obligation only.
-// Official guidance and dated HMRC announcement corroborate the date.
-// No inference of liability from income calculations.
+// Dated source-based obligations, explicitly selected by the user. No liability inference.
 export const SOURCE="https://www.gov.uk/self-assessment-tax-returns/deadlines";
 export const CORROBORATION="https://www.gov.uk/government/news/self-assessment-deadline-incoming-100-days-to-go";
 export const REVIEWED="2026-12-05";
 export const deadline={id:"gb-sa-2025-26",country:"GB",date:"2027-01-31",title:"UK Self Assessment online return and ordinary payment deadline",period:"2025–26",assumptions:"Ordinary individual online return; standard deadline applies, not late registration, special filing date, paper return, or payment through a tax code. Check HMRC notice and applicable exceptions.",source:SOURCE,corroboration:CORROBORATION,productionAuthorized:false};
+export const obligations=Object.freeze([deadline,{id:"gb-sa-payment-2026-27",country:"GB",date:"2027-07-31",title:"UK second payment on account for 2026–27",period:"2026–27",assumptions:"Only if HMRC requires a second payment on account. Confirm amount, exceptions and any adjustment. If paying by a method not processed on weekends or bank holidays, ensure payment reaches HMRC on the preceding working day.",source:"https://www.gov.uk/pay-your-self-assessment-tax-bill",corroboration:"https://www.gov.uk/understand-self-assessment-bill/payments-on-account",productionAuthorized:false},{id:"us-estimated-q4-2026",country:"US",date:"2027-01-15",title:"US federal individual fourth estimated tax payment for 2026",period:"2026",assumptions:"Calendar-year individual with ordinary estimated-tax obligation. Excludes special farmer/fisher rules, early filing/payment exception, disaster extensions, nonstandard periods and state obligations. Confirm applicable IRS instructions.",source:"https://www.irs.gov/faqs/estimated-tax",corroboration:"https://www.irs.gov/publications/p505",productionAuthorized:false}]);
 const day=s=>{if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s)||!Number.isFinite(Date.parse(s))||new Date(s).toISOString().slice(0,10)!==s)throw Error("Invalid date.");return Date.parse(s);};
-export function calendarFor(profile,confirmed,today=new Date().toISOString().slice(0,10)){
- if(!profile||confirmed!==true)throw Error("Select a profile and confirm the specific UK filing obligation.");
- const days=(day(deadline.date)-day(today))/86400000,age=(day(today)-day(REVIEWED))/86400000;
+export function calendarFor(profile,confirmed,today=new Date().toISOString().slice(0,10),id=deadline.id){
+ const d=obligations.find(x=>x.id===id);if(!profile||confirmed!==true||!d)throw Error("Select a profile and confirm the specific filing or payment obligation.");
+ const days=(day(d.date)-day(today))/86400000,age=(day(today)-day(REVIEWED))/86400000;
  if(age<0)throw Error("Clock predates evidence review.");
- return {...deadline,profile:profile.name,daysRemaining:days,status:days<0?"past-date-check-with-HMRC":days<=30?"due-within-30-days":"upcoming",sourceFreshness:age>30?"recheck-official-source":"dated-reference",reviewed:REVIEWED};
+ return {...d,profile:profile.name,daysRemaining:days,status:days<0?"past-date-check-with-authority":days<=30?"due-within-30-days":"upcoming",sourceFreshness:age>30?"recheck-official-source":"dated-reference",reviewed:REVIEWED};
 }
 export function ics(item){
- if(item?.id!==deadline.id||item.date!==deadline.date||item.sourceFreshness!=="dated-reference"||item.productionAuthorized!==false)throw Error("Recheck official source before exporting.");
- return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//YorpHives//TaxPulse research preview//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:gb-sa-2025-26@taxpulse.yorphives.com","DTSTAMP:20261205T000000Z","DTSTART;VALUE=DATE:20270131","DTEND;VALUE=DATE:20270201","SUMMARY:Check UK Self Assessment deadline","DESCRIPTION:Research reminder only. Confirm applicability with HMRC.","URL:"+SOURCE,"BEGIN:VALARM","TRIGGER:-P7D","ACTION:DISPLAY","DESCRIPTION:Check UK Self Assessment deadline","END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r\n");
+ const d=obligations.find(x=>x.id===item?.id);if(!d||item.date!==d.date||item.sourceFreshness!=="dated-reference"||item.productionAuthorized!==false)throw Error("Recheck official source before exporting.");
+ const date=d.date.replaceAll("-",""),next=new Date(day(d.date)+86400000).toISOString().slice(0,10).replaceAll("-","");
+ return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//YorpHives//TaxPulse research preview//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+d.id+"@taxpulse.yorphives.com","DTSTAMP:20261205T000000Z","DTSTART;VALUE=DATE:"+date,"DTEND;VALUE=DATE:"+next,"SUMMARY:Check applicable tax deadline","DESCRIPTION:Research reminder only. Confirm applicability with authority.","URL:"+d.source,"BEGIN:VALARM","TRIGGER:-P7D","ACTION:DISPLAY","DESCRIPTION:Check applicable tax deadline","END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r\n");
 }
