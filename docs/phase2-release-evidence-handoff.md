@@ -10,3 +10,5 @@ The audited 100-scope build matched all arithmetic references (421 core, 107 adv
 
 ## Release
 Existing two-role Ed25519 review gate needs actual independent reviewer and publisher attestations for exact code/evidence/test digests. Neither generated test keys nor an engineering review substitutes for real approval. No indexing or production activation until the applicable reviewed artifact is authorized. Billing unchanged; no new resource provisioned.
+
+The PDF collector captures only allowlisted official documents, caps each at 8 MiB, verifies the PDF envelope and records SHA-256. Capture is not semantic verification or a professional review. Official EU/India supplemental HTML sources are additional observations, not automatic replacements for statutory sources. The summary generator validates readiness statuses and always labels output review-only. Workflow wiring is a separate gated change after CI passes.

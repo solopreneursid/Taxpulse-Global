@@ -4,6 +4,10 @@ import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 export const sources=Object.freeze([
+ ["IT-EU-VAT-CORROBORATION","IT","https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm"],
+ ["IT-EURES-VAT-CORROBORATION","IT","https://eures.europa.eu/living-and-working/living-and-working-conditions-europe/living-and-working-conditions-italy_en"],
+ ["IN-SALARY-AY2026-REF","IN","https://www.incometaxindia.gov.in/en/income-from-salary"],
+ ["IN-GST-CREDIT-RULES","IN","https://cbic-gst.gov.in/input-tax-credit-rules.html"],
 ["PARTNERSHIP-IN-0","IN","https://www.incometax.gov.in/iec/foportal/help/partnership-firm-llp"],
 ["PARTNERSHIP-IN-1","IN","https://www.incometaxindia.gov.in/en/firm"],
 ["GST-CREDIT-AU-0","AU","https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/claiming-gst-credits/when-you-can-claim-a-gst-credit"],
