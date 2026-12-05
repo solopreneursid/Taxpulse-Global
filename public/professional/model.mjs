@@ -40,3 +40,12 @@ export function removeScenario(w,id){return {...w,scenarios:w.scenarios.filter(s
 export function removeProfile(w,id){return {...w,profiles:w.profiles.filter(p=>p.id!==id),scenarios:w.scenarios.filter(s=>s.profileId!==id)};}
 const cell=v=>{let s=String(v??"");if(/^[\s]*[=+\-@]/.test(s)&&typeof v!=="number")s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
 export function csv(w){validate(w);const rows=[["Classification","Engine","Profile","Scenario","Mode","Scope","Period","Currency","Modeled result","Inputs","Created UTC"]];for(const s of w.scenarios){const r=report(w,s.id);rows.push([r.classification,ENGINE,r.profile,r.scenario,s.mode,s.scopeId,r.period,r.currency,r.amount,JSON.stringify(s.values),s.createdAt]);}return rows.map(r=>r.map(cell).join(",")).join("\r\n")+"\r\n";}
+
+export function editProfile(w,profileId,name,type){validate(w);check(w.profiles.some(p=>p.id===profileId),"Profile not found.");check(typeof name==="string"&&alias.test(name.trim())&&["individual","business","client"].includes(type),"Invalid fictional alias or type.");return validate({...w,profiles:w.profiles.map(p=>p.id===profileId?{...p,name:name.trim(),type}:p)});}
+export function corporateCompare(w,ids){
+ validate(w);check(Array.isArray(ids)&&ids.length>=2&&ids.length<=3&&new Set(ids).size===ids.length,"Select two or three current India company scenarios.");
+ const allowed=["profit-in-2026-25","profit-in-2026-30","profit-in-2026-200"];
+ const rows=ids.map(id=>{const s=w.scenarios.find(x=>x.id===id);check(s&&s.mode==="corporate"&&s.country==="IN"&&allowed.includes(s.scopeId),"Only the three bounded India TY 2026–27 domestic company scopes are supported.");return {s,r:report(w,id)};});
+ const first=rows[0];check(rows.every(x=>x.s.profileId===first.s.profileId&&Number(x.s.values[0])===Number(first.s.values[0])&&x.r.currency===first.r.currency&&x.r.period===first.r.period)&&new Set(rows.map(x=>x.s.scopeId)).size===rows.length,"Use one business profile, identical assessed taxable income and distinct company scopes.");
+ return {classification:"Conditional research comparison only. Each regime has separate eligibility and taxable-income rules; identical assumed taxable income does not establish a valid election or savings.",rows:rows.map(({r,s})=>({scope:s.scopeId,label:r.scopeLabel,amount:r.amount,currency:r.currency,assumptions:r.assumptions,delta:Math.round((r.amount-first.r.amount)*100)/100})),productionAuthorized:false};
+}
