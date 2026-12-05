@@ -1,0 +1,56 @@
+name: India first launch review (no deployment)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/india-first-launch-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b6e7c15bc81dd71bc6e567976a4e0275efb68951
+          path: pinned-review-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reproduce exact previous review artifact
+        working-directory: pinned-review-source
+        env:
+          GITHUB_SHA: b6e7c15bc81dd71bc6e567976a4e0275efb68951
+        run: |
+          node --test test/india-first.test.mjs
+          node scripts/build-rebuild.mjs
+          node scripts/build-india-first.mjs
+          echo '3b6487303a911ad06ea86eca5c98f816234e858ee2eb28e4ed9af3c77c40203c  dist-india-first/review-manifest.json' | sha256sum -c -
+      - name: Generate unsigned launch request
+        run: |
+          mkdir -p launch-review
+          node scripts/india-first-launch.mjs prepare pinned-review-source/dist-india-first https://taxpulse.yorphives.com 2026-12-06T12:14:31.895Z > launch-review/unsigned-request.json
+          node --test test/india-first-launch.test.mjs
+      - name: Verify unsigned release is blocked without writing public files
+        run: |
+          set -eu
+          printf '[]\n' > "$RUNNER_TEMP/empty-attestations.json"
+          printf '[]\n' > "$RUNNER_TEMP/empty-trust.json"
+          if TAXPULSE_RELEASE_SEQUENCE=1 node scripts/india-first-launch.mjs authorize pinned-review-source/dist-india-first https://taxpulse.yorphives.com 2026-12-06T12:14:31.895Z "$RUNNER_TEMP/empty-attestations.json" "$RUNNER_TEMP/empty-trust.json" "$RUNNER_TEMP/india-publication"; then
+            echo 'ERROR: unauthorized publication directory accepted'
+            exit 1
+          fi
+          test ! -e "$RUNNER_TEMP/india-publication"
+          echo "Verified: no public artifact can be produced without the independent trust and approval inputs."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: india-first-unsigned-launch-request
+          path: launch-review/
+          retention-days: 14
+          if-no-files-found: error
