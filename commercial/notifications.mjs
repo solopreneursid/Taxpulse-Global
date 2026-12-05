@@ -1,5 +1,5 @@
 import {readSnapshot} from "../public/professional/alerts.mjs";
-const allowed=new Set(["AU","CA","DE","ES","GB","IN","IT","JP","NZ","SG","US","FR","IE","NL"]);
+const allowed=new Set(["AU","CA","DE","ES","GB","IN","IT","AE","NZ","SG","US","FR","IE","NL"]);
 export function watchCountries(list){if(!Array.isArray(list)||list.length>14||list.some(c=>!allowed.has(c))||new Set(list).size!==list.length)throw Error("Invalid country watches");return list.slice().sort();}
 export async function publishReviewFeed(db,raw,now=new Date()){
  // Operator-controlled import only; checksum is integrity, not source authenticity.

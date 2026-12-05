@@ -66,6 +66,10 @@ jobs:
         env:
           WRANGLER_SEND_METRICS: 'false'
         run: npx --yes --package wrangler@4.170.0 wrangler deploy --dry-run --config wrangler.taxpulse-static.example.jsonc --outdir "$RUNNER_TEMP/taxpulse-static-dry-run"
+      - name: Bundle disabled commercial Worker without deployment
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes --package wrangler@4.170.0 wrangler deploy --dry-run --config wrangler.taxpulse-commercial.disabled.json --outdir "$RUNNER_TEMP/taxpulse-commercial-dry-run"
       - name: Verify portable Hatchable export parity
         run: node scripts/build-hatchable-preview.mjs
       - uses: actions/upload-artifact@v4
