@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'f2de8e476ef444149a6fb90d975f43995b877b70'
+          ref: '0e03d1a228569a9ff1a83c2feb079c41589d4f82'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -56,6 +56,19 @@ jobs:
       - name: Evaluate rebuilt calculator readiness independently
         if: always()
         run: node scripts/rebuild-readiness.mjs global-observations dist-rebuild
+      - name: Capture official India PDF evidence (no semantic approval)
+        if: always()
+        run: node scripts/statutory-pdf-evidence.mjs pdf-evidence
+      - name: Publish review-only audit summary
+        if: always()
+        run: node scripts/regulatory-audit-summary.mjs global-observations pdf-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: india-pdf-evidence-${{ github.run_id }}
+          path: pdf-evidence/
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
