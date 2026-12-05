@@ -55,7 +55,9 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Build first-release India review candidate
-        run: node scripts/build-india-first.mjs
+        run: |
+          node scripts/build-india-first.mjs
+          node scripts/verify-india-review.mjs dist-india-first "$GITHUB_SHA"
       - uses: actions/upload-artifact@v4
         with:
           name: taxpulse-india-first-review-candidate
