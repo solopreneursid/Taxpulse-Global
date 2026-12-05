@@ -1,0 +1,30 @@
+name: TaxPulse Razorpay sandbox acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: taxpulse-razorpay-sandbox-acceptance
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify fixture regression before accessing provider
+        run: node --test test/razorpay-sandbox-acceptance.test.mjs
+      - name: Read-only test payment reconciliation
+        env:
+          RAZORPAY_TEST_KEY_ID: ${{ secrets.RAZORPAY_TEST_KEY_ID }}
+          RAZORPAY_TEST_KEY_SECRET: ${{ secrets.RAZORPAY_TEST_KEY_SECRET }}
+          TAXPULSE_TEST_ORDER_ID: ${{ secrets.TAXPULSE_TEST_ORDER_ID }}
+          TAXPULSE_TEST_PAYMENT_ID: ${{ secrets.TAXPULSE_TEST_PAYMENT_ID }}
+          TAXPULSE_TEST_AMOUNT_PAISE: ${{ secrets.TAXPULSE_TEST_AMOUNT_PAISE }}
+        run: node scripts/verify-razorpay-sandbox.mjs
