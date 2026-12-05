@@ -8,6 +8,7 @@ on:
     paths: ['.github/workflows/taxpulse-global-observation.yml']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: taxpulse-global-observation
   cancel-in-progress: false
@@ -19,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '0e03d1a228569a9ff1a83c2feb079c41589d4f82'
+          ref: 'a73288f561d7eb501c0b7054c317871d0d1793e1'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -59,6 +60,44 @@ jobs:
       - name: Capture official India PDF evidence (no semantic approval)
         if: always()
         run: node scripts/statutory-pdf-evidence.mjs pdf-evidence
+      - name: Retrieve prior maintenance snapshot
+        id: previous
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p prior-maintenance
+          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow taxpulse-global-observation.yml --status completed --limit 10 --json databaseId --jq '.[].databaseId')
+          for run in $runs; do
+            test "$run" != "$GITHUB_RUN_ID" || continue
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --jq '[.artifacts[] | select(.name == "maintenance-snapshot-'"$run"'" and .expired == false)] | length')
+            if [ "$count" = 1 ]; then
+              gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "maintenance-snapshot-$run" --dir prior-maintenance
+              test -s prior-maintenance/snapshot.json
+              echo "prior=prior-maintenance/snapshot.json" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No retained prior snapshot; establishing a new baseline."
+      - name: Compare regulatory versions and preserve candidate history
+        if: always() && steps.previous.outcome == 'success'
+        env:
+          PRIOR_SNAPSHOT: ${{ steps.previous.outputs.prior }}
+        run: |
+          set -eu
+          if [ -n "$PRIOR_SNAPSHOT" ]; then
+            node scripts/regulatory-maintenance.mjs global-observations maintenance "$PRIOR_SNAPSHOT"
+          else
+            node scripts/regulatory-maintenance.mjs global-observations maintenance
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: maintenance-snapshot-${{ github.run_id }}
+          path: maintenance/
+          retention-days: 30
+          if-no-files-found: error
       - name: Publish review-only audit summary
         if: always()
         run: node scripts/regulatory-audit-summary.mjs global-observations pdf-evidence
