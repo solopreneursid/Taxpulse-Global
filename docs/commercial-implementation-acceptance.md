@@ -15,3 +15,6 @@
 4. Complete Razorpay test checkout and real server-side verification in provider sandbox, settle pricing/terms and refund policy, then enable live monetization only after business approval. No live keys in repo or chat.
 5. Connect same-origin UI to explicitly approved backend, automate trusted feed import, implement opt-in delivery, verify actual tenant synchronization, monitor quota/cost boundaries. No public real-client processing until security and statutory acceptance.
 6. Perform atomic production publication with exact artifact verification, tested rollback and postdeployment reconciliation. Neither an offline state ledger nor successful CI is proof of production publication.
+
+## Research credential recovery
+The operator-only `rotateResearchCredential` function rotates a verified research account's bearer token in one database batch, invalidates previous tokens and caps the new token at the existing entitlement expiry. It cannot re-enable revoked accounts or issue professional access. Identity verification must happen outside this function before the operator calls it; never log or email the bearer credential in plaintext. No public self-service recovery, provider email delivery or live customer account is enabled. Local SQLite tests do not replace actual D1 acceptance.
