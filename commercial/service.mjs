@@ -1,3 +1,4 @@
+import {alertFeed} from "./notifications.mjs";
 // Portable Web API handler. No route is enabled without explicit research enrollment.
 // This backend does not create payments, grant paid plans, or authorize commercial tax use.
 const enc=new TextEncoder(),hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,"0")).join("");
@@ -13,6 +14,7 @@ export function d1Store(db){
  const q=(sql,...args)=>db.prepare(sql).bind(...args);
  return {
   async identity(digest,now){return q("SELECT a.id AS account_id,a.tenant_id,e.plan,e.valid_until FROM access_tokens t JOIN accounts a ON a.id=t.account_id JOIN tenants n ON n.id=a.tenant_id LEFT JOIN entitlements e ON e.tenant_id=n.id AND e.revoked=0 AND e.valid_until>? WHERE t.digest=? AND t.revoked=0 AND t.expires_at>? AND a.enabled=1 AND n.enabled=1",now,digest,now).first();},
+  async alerts(tenant,now){return alertFeed(db,tenant,now);},
   async get(tenant){return q("SELECT revision,envelope,updated_at FROM encrypted_workspaces WHERE tenant_id=?",tenant).first();},
   async put(tenant,expected,envelope,now){const r=expected===0?await q("INSERT INTO encrypted_workspaces(tenant_id,revision,envelope,updated_at) VALUES(?,1,?,?) ON CONFLICT(tenant_id) DO NOTHING",tenant,envelope,now).run():await q("UPDATE encrypted_workspaces SET revision=revision+1,envelope=?,updated_at=? WHERE tenant_id=? AND revision=?",envelope,now,tenant,expected).run();return r.meta.changes===1;},
   async event(id,digest,kind,payment,now){await q("INSERT INTO payment_events(event_id,body_digest,kind,provider_payment_id,received_at) VALUES(?,?,?,?,?) ON CONFLICT(event_id) DO NOTHING",id,digest,kind,payment,now).run();const r=await q("SELECT body_digest FROM payment_events WHERE event_id=?",id).first();return r?.body_digest===digest;},
@@ -23,6 +25,7 @@ export function createHandler({store,mode="disabled",paymentIntake=false,webhook
  return async req=>{try{if(mode!=="research")throw err(503,"Service not enabled");const url=new URL(req.url),now=clock();if(url.search)throw err(400,"Query parameters not supported");if(url.pathname==="/v1/webhooks/razorpay"&&req.method==="POST"){if(!paymentIntake)throw err(503,"Payment intake disabled");return await webhook(req,store,webhookSecret,now);}
  const auth=req.headers.get("authorization")||"",token=auth.startsWith("Bearer ")?auth.slice(7):"";if(!tokenPattern.test(token))throw err(401,"Authentication required");const a=await store.identity(await sha(token),now);if(!a)throw err(401,"Authentication required");if(url.pathname==="/v1/account"&&req.method==="GET")return response(200,{accountId:a.account_id,tenantId:a.tenant_id,plan:a.plan??null,validUntil:a.valid_until??null,commercialAuthorized:false});
  if(!["research","professional"].includes(a.plan)||a.valid_until<=now)throw err(403,"Entitlement required");
+ if(url.pathname==="/v1/alerts"&&req.method==="GET")return response(200,await store.alerts(a.tenant_id,now));
  if(url.pathname==="/v1/workspace"&&req.method==="GET"){const r=await store.get(a.tenant_id);return response(200,r?{revision:r.revision,envelope:JSON.parse(r.envelope)}:{revision:0,envelope:null});}
  if(url.pathname==="/v1/workspace"&&req.method==="PUT"){const x=decode(await bytes(req,750000));if(!Number.isSafeInteger(x.expectedRevision)||x.expectedRevision<0||x.expectedRevision>=Number.MAX_SAFE_INTEGER)throw err(400,"Invalid revision");const envelope=validateEnvelope(x.envelope);if(!await store.put(a.tenant_id,x.expectedRevision,envelope,now))throw err(409,"Workspace changed; reload before retrying");return response(200,{revision:x.expectedRevision+1});}
  if(url.pathname==="/v1/research/india-salary"&&req.method==="POST"){if(typeof calculate!=="function")throw err(503,"Calculation unavailable");const x=decode(await bytes(req,2048));if(!x||Object.keys(x).sort().join(",")!=="confirmed,salary")throw err(400,"Unsupported request fields");let r;try{r=calculate(x);}catch{throw err(400,"Invalid or unsupported salary scenario");}if(r.productionAuthorized!==false)throw err(503,"Unexpected rule authorization");return response(200,{classification:"Fictional research estimate",...r,commercialAuthorized:false});}

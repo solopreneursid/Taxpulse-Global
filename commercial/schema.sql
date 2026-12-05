@@ -6,3 +6,7 @@ CREATE TABLE IF NOT EXISTS entitlements(tenant_id TEXT PRIMARY KEY REFERENCES te
 CREATE TABLE IF NOT EXISTS encrypted_workspaces(tenant_id TEXT PRIMARY KEY REFERENCES tenants(id), revision INTEGER NOT NULL CHECK(revision>=1), envelope TEXT NOT NULL CHECK(length(envelope)<=750000), updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS payment_events(event_id TEXT PRIMARY KEY, body_digest TEXT NOT NULL, kind TEXT NOT NULL, provider_payment_id TEXT, received_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS release_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1), sequence INTEGER NOT NULL CHECK(sequence>=0), digest TEXT NOT NULL CHECK(length(digest)=64), state_json TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS tenant_watches(tenant_id TEXT NOT NULL REFERENCES tenants(id), country TEXT NOT NULL CHECK(length(country)=2), PRIMARY KEY(tenant_id,country));
+CREATE TABLE IF NOT EXISTS audit_feed(singleton INTEGER PRIMARY KEY CHECK(singleton=1), digest TEXT NOT NULL CHECK(length(digest)=64), checked_at INTEGER NOT NULL, payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS test_orders(order_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES tenants(id), amount INTEGER NOT NULL CHECK(amount>0), currency TEXT NOT NULL CHECK(currency='INR'), created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS test_reconciliations(order_id TEXT PRIMARY KEY REFERENCES test_orders(order_id), payment_id TEXT UNIQUE NOT NULL, verified_at INTEGER NOT NULL, valid_until INTEGER NOT NULL);
