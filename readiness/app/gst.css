@@ -8,3 +8,9 @@
 .gst [hidden]{display:none!important}
 @media(max-width:750px){.gst-scope,.gst-map{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:460px){.gst-scope,.gst-map{grid-template-columns:minmax(0,1fr);}.gst .gst-actions{justify-content:stretch;}.gst .gst-actions>*{flex:1 1 auto;}}
+.gst-preset-columns,.gst-change{min-width:0;overflow-wrap:anywhere}
+.gst-preset-columns{grid-column:1/-1}
+.gst-preset-columns summary,.gst-change summary{cursor:pointer;color:var(--accent,#145b49)}
+.gst-preset-columns dl,.gst-change dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem .6rem;font-size:.875rem;margin:.65rem 0}
+.gst-preset-columns dd,.gst-change dd{margin:0}
+.gst-change dl{grid-template-columns:minmax(0,1fr)}
