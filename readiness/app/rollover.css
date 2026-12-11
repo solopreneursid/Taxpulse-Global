@@ -6,7 +6,7 @@
 .rollover .rollover-choice,.rollover .rollover-owner{display:flex;align-items:center;gap:.55rem}
 .rollover-choice span{display:grid;gap:.1rem}
 .rollover-choice small{color:var(--muted);font-size:.81rem}
-.rollover input[type=date]:disabled{background:#f3f4f8;opacity:.7}
+.rollover input[type=date]:disabled{background:#f7faf9;opacity:.7}
 .rollover-error{color:var(--red);background:var(--red-bg);padding:.65rem;border-radius:.55rem;margin:.65rem 0}
 .rollover-selection{margin:.6rem 0}
 .rollover-empty{padding:.9rem;background:var(--canvas);border-radius:.65rem}

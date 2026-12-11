@@ -1,16 +1,16 @@
 .payout-tool .payout-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
-.payout-tool .payout-files label{border:1px solid var(--line);border-radius:11px;padding:.8rem;min-width:0;background:#fbfbfe}
+.payout-tool .payout-files label{border:1px solid var(--line);border-radius:11px;padding:.8rem;min-width:0;background:#fcfefd}
 .payout-tool .payout-files .note{display:block;font-size:.79rem;font-weight:400;margin:.14rem 0 .45rem}
 .payout-tool .payout-files input{font-size:.8rem}
 .payout-tool .payout-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.8rem}
 .payout-tool .payout-format{margin-top:.9rem;padding-top:.75rem;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem}
-.payout-tool summary{color:var(--indigoDark);font-weight:750;cursor:pointer}
+.payout-tool summary{color:var(--accent-strong);font-weight:750;cursor:pointer}
 .payout-tool .payout-format p{margin-top:.65rem}
-.payout-tool code{overflow-wrap:anywhere;color:var(--indigoDark);font-size:.8rem}
+.payout-tool code{overflow-wrap:anywhere;color:var(--accent-strong);font-size:.8rem}
 .payout-tool .payout-input-status:not(:empty){margin-top:.55rem}
 .payout-tool [data-payout-error]{margin:.65rem 0 0}
 .payout-tool .payout-empty .note{margin-top:.25rem}
-.payout-tool .payout-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#f8f7fe;border-block:1px solid var(--line)}
+.payout-tool .payout-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fcfefd;border-block:1px solid var(--line)}
 .payout-tool .payout-overview>div{padding:.7rem .95rem;min-width:0;display:grid;gap:.12rem}
 .payout-tool .payout-overview>div+div{border-left:1px solid var(--line)}
 .payout-tool .payout-overview span{font-size:.78rem;color:var(--muted)}
@@ -21,19 +21,19 @@
 .payout-tool th,.payout-tool td{padding:.62rem .6rem}
 .payout-tool th:first-child,.payout-tool td:first-child{padding-left:.85rem}
 .payout-tool td:not(:first-child){white-space:nowrap}
-.payout-tool .payout-selected{background:#f7f4ff;box-shadow:inset 3px 0 #977cf8}
+.payout-tool .payout-selected{background:#fcfdfd;box-shadow:inset 3px 0 #176956}
 .payout-tool .payout-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:.8rem;gap:.55rem}
 .payout-tool .payout-pages,.payout-tool .payout-page-actions{margin:.7rem .85rem}
-.payout-tool .payout-inspector{border-left:1px solid var(--line);background:#fcfcff;padding:1rem;min-height:100%}
+.payout-tool .payout-inspector{border-left:1px solid var(--line);background:#fcfefd;padding:1rem;min-height:100%}
 .payout-tool .payout-inspector-head{display:flex;align-items:flex-end;justify-content:space-between;gap:.5rem;margin-bottom:.45rem;flex-wrap:wrap}
 .payout-tool .payout-inspector-head h3{font-size:1.13rem;overflow-wrap:anywhere;word-break:break-word}
 .payout-tool .payout-inspector-head small{color:var(--muted);font-size:.72rem}
 .payout-tool .payout-inspector-head .eyebrow{margin-bottom:.24rem}
 .payout-tool .payout-bridge{border:1px solid var(--line);border-radius:8px;background:white;margin:.7rem 0}
 .payout-tool .payout-bridge>div{display:flex;justify-content:space-between;gap:.65rem;padding:.31rem .62rem;font-size:.8rem}
-.payout-tool .payout-bridge>div+div{border-top:1px solid #edf0f6}
+.payout-tool .payout-bridge>div+div{border-top:1px solid #f2f7f4}
 .payout-tool .payout-bridge dd{font-variant-numeric:tabular-nums;font-weight:700;margin:0;text-align:right}
-.payout-tool .payout-emphasis{background:#f0ecff;font-weight:740;color:var(--indigoDark)}
+.payout-tool .payout-emphasis{background:#f6fbf8;font-weight:740;color:var(--accent-strong)}
 .payout-tool .payout-source{padding:.5rem 0;border-block:1px solid var(--line);margin:.5rem 0 .7rem}
 .payout-tool .payout-source-columns{display:grid;grid-template-columns:1fr;gap:.5rem;margin-top:.55rem;max-height:15rem;overflow:auto}
 .payout-tool .payout-source-columns h4{margin:0;font-size:.82rem}
