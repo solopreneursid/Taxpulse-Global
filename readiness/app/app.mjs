@@ -61,7 +61,29 @@ function onHash(){
   document.title='TaxPulse Global | '+label;
   render();
 }
-window.addEventListener('hashchange',onHash);
+const railToggle=$('#rail-toggle'), railNavigation=$('#rail-navigation'), rail=$('.side');
+function setRailOpen(open, options={}){
+  rail.classList.toggle('rail-open',open);
+  railToggle.setAttribute('aria-expanded',String(open));
+  if(options.focusToggle)railToggle.focus();
+}
+railToggle.addEventListener('click',()=>setRailOpen(railToggle.getAttribute('aria-expanded')!=='true'));
+rail.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&railToggle.getAttribute('aria-expanded')==='true'){
+    e.preventDefault();
+    setRailOpen(false,{focusToggle:true});
+  }
+});
+railNavigation.addEventListener('click',e=>{
+  if(railToggle.getAttribute('aria-expanded')==='true'&&e.target.closest('a[href]')){
+    setRailOpen(false);
+    $('#main').focus({preventScroll:true});
+  }
+});
+window.addEventListener('hashchange',()=>{
+  setRailOpen(false);
+  onHash();
+});
 $('.skip').addEventListener('click',event=>{
   event.preventDefault();
   $('#main').focus();
@@ -92,18 +114,19 @@ function metric(label,n,caption,icon,filter,tone=''){
 }
 function overview(){
   const s=summary(state);
-  const rows=selectObligations(state).filter(o=>o.status!=='closed').slice(0,5);
+  const active=selectObligations(state).filter(o=>o.status!=='closed');
+  const rows=active.slice(0,5);
   const action=btn('Add obligation','new-obligation','primary','plus');
-  const notice=state.mode==='demo'?'<div class="notice">'+ic('alert')+'<div><strong>Fictional examples.</strong> These companies and dates are for practice, not legal deadlines.</div>'+btn('Start blank','blank','secondary')+'</div>':'';
-  const step='<nav class="flow-strip" aria-label="Suggested work sequence">'+flow('organizations','build','Organize','Choose who you’re preparing for.')+flow('compare','compare','Compare records','Find gaps between two record lists.')+flow('handoff','folder','Prepare handoff','Share a structured review packet.')+'</nav>';
-  const workshop='<section class="review-tools-panel" aria-labelledby="overview-workshop"><div><span class="eyebrow">REVIEW TOOLS</span><h2 id="overview-workshop">Pick up where the spreadsheet leaves off</h2></div>'+link('Explore use cases','use-cases','secondary','lab')+'<nav class="flow-strip" aria-label="Review tool shortcuts">'+flow('replay','replay','Review Replay','Find what changed after review.')+flow('payouts','payout','Payout Explainer','Break down a deposit difference.')+flow('compare','compare','Compare records','Reconcile two lists row by row.')+'</nav></section>';
-  content.innerHTML=page('PRE-CLOSE OPERATIONS','Tax readiness dashboard','See what’s approaching, which evidence is missing, and what’s ready for a reviewer.',action)+notice+
-    '<div class="stat-grid">'+metric('Due in 30 days',s.due,'Open work, including today','date','due')+
-    metric('Overdue',s.overdue,'Active past due date','alert','overdue','alert')+
-    metric('Ready',s.ready,'Checked evidence, awaiting handoff','check','ready','ready')+
-    metric('Missing evidence',s.missing,'Required checklist items','missing','missing','missing')+'</div>'+
-    workshop+step+card('Work queue','Active obligations, soonest due first.',table(rows,'No active obligations', 'Add an organization and obligation to start your review.'),link('All obligations','obligations','ghost'))+
-    '<div class="note">Put only non-sensitive labels and references here. This preview is not a secure records vault.</div>';
+  const notice=state.mode==='demo'?'<div class="notice demo-notice">'+ic('alert')+'<p><strong>Sample data.</strong> These organizations and dates are fictional.</p>'+btn('Start blank','blank','secondary')+'</div>':'';
+  const workshop='<section class="review-tools-panel" aria-labelledby="overview-workshop"><div><span class="eyebrow">REVIEW TOOLS</span><h2 id="overview-workshop">Work with your records</h2></div>'+link('Explore use cases','use-cases','secondary','lab')+'<nav class="flow-strip" aria-label="Review tool shortcuts">'+flow('replay','replay','Review Replay','Find what changed after review.')+flow('payouts','payout','Payout Explainer','Break down a deposit difference.')+flow('compare','compare','Compare records','Reconcile two lists row by row.')+flow('responses','alert','Response Inbox','Review rejected or unclear responses.')+'</nav></section>';
+  const queue='Showing '+rows.length+' of '+active.length+' active obligation'+(active.length===1?'':'s')+', soonest due first.';
+  content.innerHTML='<div class="dashboard">'+page('WORKSPACE OVERVIEW','Tax readiness','See what’s due, what’s missing and what’s ready for review.',action)+notice+
+    '<div class="stat-grid" aria-label="Work summary">'+metric('Due in 30 days',s.due,'Open obligations','date','due')+
+    metric('Overdue',s.overdue,'Past their due date','alert','overdue','alert')+
+    metric('Ready',s.ready,'Ready for handoff','check','ready','ready')+
+    metric('Missing evidence',s.missing,'Required items missing','missing','missing','missing')+'</div>'+
+    '<div class="dashboard-queue">'+card('Work queue',queue,table(rows,'No active obligations','Add an organization and obligation to start your review.'),link('All obligations','obligations','secondary'))+'</div>'+
+    workshop+'</div>';
 }
 function cellDate(o,days){
   let cls='',label='Closed';
@@ -111,13 +134,13 @@ function cellDate(o,days){
     cls=days<0?'due-over':days===0?'due-today':'';
     label=dueDescription(o.due);
   }
-  return '<td class="due-date"><span class="'+cls+'">'+esc(day(o.due))+'</span><span class="cell-sub">'+esc(label)+'</span></td>';
+  return '<td role="cell" class="due-date" data-label="Due date"><span class="'+cls+'">'+esc(day(o.due))+'</span><span class="cell-sub">'+esc(label)+'</span></td>';
 }
 function table(rows,emptyTitle,emptyBody){
   if(!rows.length)return blank('list',emptyTitle,emptyBody);
-  return '<div class="table-scroll" role="region" aria-label="Obligations table" tabindex="0"><table><thead><tr><th scope="col">Obligation</th><th scope="col">Organization</th><th scope="col">Due date</th><th scope="col">Evidence</th><th scope="col">Status</th><th scope="col">Owner</th></tr></thead><tbody>'+
-    rows.map(o=>{const e=state.entities.find(e=>e.id===o.entityId),r=readiness(o),p=r.required?Math.round(r.done*100/r.required):0;return '<tr><td><button type="button" class="row-title" data-action="edit-obligation" '+idAttr(o.id)+'>'+esc(o.title)+'</button><span class="cell-sub">'+esc(o.type)+' · '+esc(o.period)+'</span></td><td>'+esc(e.name)+'<span class="cell-sub">'+esc(e.jurisdiction)+'</span></td>'+
-      cellDate(o,daysUntil(o.due))+'<td><span class="meta-count">'+r.done+' / '+r.required+'</span><span class="cell-sub">'+(r.required?'Required checked':'No requirement')+'</span><div class="meter '+(r.ready?'full':'')+'" aria-hidden="true"><span style="width:'+p+'%"></span></div></td><td>'+status(o.status)+'</td><td>'+esc(o.owner||'Unassigned')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  return '<div class="table-scroll" role="region" aria-label="Obligations table" tabindex="0"><table class="obligations-table" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Obligation</th><th role="columnheader" scope="col">Organization</th><th role="columnheader" scope="col">Due date</th><th role="columnheader" scope="col">Evidence</th><th role="columnheader" scope="col">Status</th><th role="columnheader" scope="col">Owner</th></tr></thead><tbody role="rowgroup">'+
+    rows.map(o=>{const e=state.entities.find(e=>e.id===o.entityId),r=readiness(o),p=r.required?Math.round(r.done*100/r.required):0;return '<tr role="row"><td role="cell" data-label="Obligation"><button type="button" class="row-title" data-action="edit-obligation" '+idAttr(o.id)+'>'+esc(o.title)+'</button><span class="cell-sub">'+esc(o.type)+' · '+esc(o.period)+'</span></td><td role="cell" data-label="Organization">'+esc(e.name)+'<span class="cell-sub">'+esc(e.jurisdiction)+'</span></td>'+
+      cellDate(o,daysUntil(o.due))+'<td role="cell" data-label="Evidence"><span class="meta-count">'+r.done+' / '+r.required+'</span><span class="cell-sub">'+(r.required?'Required checked':'No requirement')+'</span><div class="meter '+(r.ready?'full':'')+'" aria-hidden="true"><span style="width:'+p+'%"></span></div></td><td role="cell" data-label="Status">'+status(o.status)+'</td><td role="cell" data-label="Owner">'+esc(o.owner||'Unassigned')+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 function opts(items,sel,placeholder){
   return (placeholder!==undefined?'<option value="">'+esc(placeholder)+'</option>':'')+items.map(item=>{
