@@ -19,7 +19,7 @@ export const PAYOUT_EXAMPLE = Object.freeze({
   bank:BANK_HEADER.join(',')+'\nPAY-101,INR,8700\nPAY-102,INR,2350\nPAY-104,EUR,85.98\nPAY-205,INR,810\n',
 });
 
-function readCsv(source,headers,optional) {
+export function readCsv(source,headers,optional) {
   if(typeof source!=='string'||source.length>MAX_BYTES||new TextEncoder().encode(source).byteLength>MAX_BYTES) {
     throw Error('Use a UTF-8 CSV under 2 MB.');
   }

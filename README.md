@@ -24,6 +24,7 @@ The historical development command, `npm run dev`, remains unchanged for compati
 - **Review Replay:** compare two revisions for the same organization and period. Flag changes, record a disposition, and export the result with source positions and optional file hashes. A file hash proves which bytes were compared, not official provenance.
 - **Payout Explainer:** compare supplied settlement and bank records using exact amounts, reference and currency. No tax determination, exchange-rate lookup, proof of deposit, or live provider connection.
 - **Close Rollover:** copy obligation structure and evidence requirements into a new period. Enter new dates yourself. Prior decisions, evidence references, completion checks and deadline sources stay in the old period.
+- **Invoice Response Inbox:** triage a normalized invoice response CSV. Preserve supplied reasons and source lines, flag unknown statuses and repeated references, and export a review queue. No official code interpretation or resubmission.
 - **Use-case Lab:** worked examples and the sources behind each workflow.
 - **Handoff and backups:** print review packets, export CSV, and export or validate a JSON workspace backup.
 
