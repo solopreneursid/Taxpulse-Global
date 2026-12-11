@@ -1,3 +1,4 @@
+import {D365,D365_LABEL,D365_FIELDS} from './gst-preset.mjs';
 import {GST_BYTES,COLUMN_TITLES,MONEY,REQUIRED,OPTIONAL,STATUSES} from './gst-review.mjs';
 import {gstExample} from './gst-example.mjs';
 
@@ -22,34 +23,34 @@ export function renderGST(root){
   '<label>Recipient GSTIN<input data-recipient type="text" maxlength="15" autocomplete="off" spellcheck="false" placeholder="15-character GSTIN"></label><label>Reporting period<input data-period type="text" maxlength="7" autocomplete="off" placeholder="YYYY-MM"></label></div>'+
   '<div class="bulk-split"><div class="bulk-file"><label>First GSTR-2B statement (JSON)<input type="file" data-a accept=".json,application/json"></label><p class="note" data-a-name>No file selected.</p></div>'+
   '<div class="bulk-file"><label><span data-b-label>Purchase register (CSV or TSV)</span><input type="file" data-b accept=".csv,.tsv,text/csv,text/tab-separated-values"></label><p class="note" data-b-name>No file selected.</p></div></div>'+
-  '<div data-book-options><div class="gst-scope"><label>Delimiter<select data-separator>'+options([['comma','Comma'],['tab','Tab'],['semicolon','Semicolon']],'comma')+'</select></label>'+
+  '<div data-book-options><div class="gst-scope"><label>Purchase register format<select data-preset>'+options([['','Manual column mapping'],[D365,D365_LABEL]])+'</select></label></div><div class="gst-scope"><label>Delimiter<select data-separator>'+options([['comma','Comma'],['tab','Tab'],['semicolon','Semicolon']],'comma')+'</select></label>'+
   '<label>Encoding<select data-encoding>'+options([['utf-8','UTF-8'],['windows-1252','Windows-1252']],'utf-8')+'</select></label>'+
   '<label>Amount format<select data-format>'+options([['india','12,34,567.89'],['dot','1,234,567.89'],['comma','1.234.567,89']],'india')+'</select></label></div>'+
-  '<p class="note" role="status" data-mapping-note>Choose a CSV or TSV to map its columns. Use one row per document. Enter zero explicitly for unused tax columns.</p><div class="gst-map" data-map></div></div>'+
+  '<p class="note" data-preset-note hidden>Choose the India Purchase Register table as CSV. If supplied as Excel, save the register sheet as UTF‑8 CSV without changing invoice IDs. This preset compares B2B invoices only; it does not check invoice gross because this layout does not supply it.</p><p class="note" role="status" data-mapping-note>Choose a CSV or TSV to map its columns. Use one row per document. Enter zero explicitly for unused tax columns.</p><div class="gst-map" data-map></div></div>'+
   '<details class="bulk-help"><summary>Supported documents and how matches work</summary><p>Supports B2B invoices, credit and debit notes, plus their amendments in the revision comparison. Amendments stay in manual review when comparing with books. Use invoice or note numbers exactly as exported, including leading zeroes. Source totals are as supplied, not eligible credit. Unsupported or rejected records are flagged; an identical result only covers the fields being compared.</p><p>Dates: DD-MM-YYYY or YYYY-MM-DD. Register type: INV, CRN or DBN. If you do not map a recipient or period column, you certify the register scope yourself.</p></details></fieldset>'+
   '<div class="page-actions gst-actions"><button class="btn primary" type="button" data-run>Compare files</button><button class="btn secondary" type="button" data-example>Try a synthetic example</button><button class="btn secondary" type="button" data-clear>Clear files and results</button></div>'+
   '<p class="note" role="status" data-status></p><p class="notice danger" role="alert" hidden data-error></p></div></section>'+
   '<section class="panel" hidden data-results><div class="panel-head"><div><h2>2. Review the findings</h2><p class="note" data-coverage></p></div></div><div class="panel-in">'+
-  '<p class="notice danger" hidden data-partial>Partial results. Resolve import or coverage issues before relying on matches or missing records.</p><div class="bulk-counts" data-counts></div>'+
+  '<p class="notice" hidden data-limited>Dynamics 365 provides taxable value and tax components, but no invoice gross. Results cover the supplied fields only.</p><p class="notice danger" hidden data-partial>Partial results. Resolve import or coverage issues before relying on matches or missing records.</p><div class="bulk-counts" data-counts></div>'+
   '<details class="gst-totals"><summary>Source counts, totals and file fingerprints</summary><div class="table-scroll" role="region" tabindex="0" aria-label="Source totals"><table><thead><tr><th scope="col">Accepted source values (INR)</th><th scope="col">First file</th><th scope="col">Second file</th></tr></thead><tbody data-totals></tbody></table></div><div data-sources></div></details>'+
   '<div class="gst-table-control"><label>Show<select data-filter>'+options(states)+'</select></label></div>'+
   '<div class="table-scroll" tabindex="0" role="region" aria-label="GST review results"><table><thead data-result-head></thead><tbody data-rows></tbody></table></div>'+
   '<div class="bulk-pagination"><p class="note" role="status" data-page></p><div class="page-actions"><button class="btn secondary" type="button" data-prev>Previous</button><button class="btn secondary" type="button" data-next>Next</button></div></div>'+
   '<div class="page-actions"><button class="btn primary" type="button" data-export>Download review CSV</button></div><p class="note">The export includes each checked record, all duplicate source positions, and any rejected rows or excluded sections. Keep it on an authorized device.</p></div></section></div>';
  const q=x=>root.querySelector(x);
- const setup=q('[data-setup]'),aIn=q('[data-a]'),bIn=q('[data-b]'),mode=q('[data-mode]'),rIn=q('[data-recipient]'),pIn=q('[data-period]');
+ const setup=q('[data-setup]'),aIn=q('[data-a]'),bIn=q('[data-b]'),mode=q('[data-mode]'),rIn=q('[data-recipient]'),pIn=q('[data-period]'),preset=q('[data-preset]');
  const book=q('[data-book-options]'),result=q('[data-results]'),error=q('[data-error]'),status=q('[data-status]'),clear=q('[data-clear]');
  const run=q('[data-run]'),sample=q('[data-example]'),filter=q('[data-filter]'),dl=q('[data-export]');
- let a=null,b=null,headers=null,worker=null,busy=false,runId=0,inspection=0,viewId=0,exportId=0,sequence=0,offset=0,closed=false,exporting=false;
+ let a=null,b=null,headers=null,worker=null,busy=false,runId=0,inspection=0,viewId=0,exportId=0,sequence=0,offset=0,closed=false,exporting=false,pendingExample=false;
  const urls=new Set();
  const setError=x=>{error.textContent=x;error.hidden=!x;};
  function control(){
    setup.disabled=busy;
-   const mapped=REQUIRED.every(k=>q('[data-column="'+k+'"]')?.value);
+   const mapped=preset.value===D365||REQUIRED.every(k=>q('[data-column="'+k+'"]')?.value);
    run.disabled=busy||!a||!b||(mode.value==='books'&&(!headers||!mapped));
    sample.disabled=busy;dl.disabled=exporting;clear.textContent=busy?'Cancel and clear':'Clear files and results';
  }
- function invalidate(){runId=0;viewId=0;exportId=0;exporting=false;result.hidden=true;q('[data-rows]').replaceChildren();q('[data-sources]').replaceChildren();q('[data-totals]').replaceChildren();setError('');status.textContent='';}
+ function invalidate(){pendingExample=false;runId=0;viewId=0;exportId=0;exporting=false;result.hidden=true;q('[data-rows]').replaceChildren();q('[data-sources]').replaceChildren();q('[data-totals]').replaceChildren();setError('');status.textContent='';}
  function reset(){
    worker?.terminate();worker=null;a=b=headers=null;busy=false;inspection=0;
    for(const href of urls)URL.revokeObjectURL(href);
@@ -59,11 +60,19 @@ export function renderGST(root){
    q('[data-mapping-note]').textContent='Choose a CSV or TSV to map its columns. Use one row per document. Enter zero explicitly for unused tax columns.';
    invalidate();control();
  }
- function optionsBooks(){return {separator:q('[data-separator]').value,encoding:q('[data-encoding]').value,format:q('[data-format]').value};}
- function mapping(h){
+ function optionsBooks(){return {separator:q('[data-separator]').value,encoding:q('[data-encoding]').value,format:q('[data-format]').value,preset:preset.value};}
+ function mapping(data){
+   if(data.preset!==preset.value)return;
+   const h=data.headers;
    headers=h;
-   q('[data-map]').innerHTML=[...REQUIRED,...OPTIONAL].map(k=>'<label>'+esc(COLUMN_TITLES[k])+'<select data-column="'+k+'">'+options([['',OPTIONAL.includes(k)?'Not in register':'Choose a column'],...h.map(x=>[x,x])],suggested(h,k))+'</select></label>').join('');
-   q('[data-mapping-note]').textContent='Confirm the column mapping. Optional scope columns, when mapped, are checked for each row.';
+   if(data.preset===D365){
+     const fields=Object.entries(D365_FIELDS).map(([k,v])=>'<dt>'+esc(v)+'</dt><dd>'+esc(h[data.map[k]])+'</dd>').join('');
+     q('[data-map]').innerHTML='<details class="gst-preset-columns"><summary>View the recognized Dynamics 365 columns</summary><dl>'+fields+'</dl></details>';
+     q('[data-mapping-note]').textContent='Dynamics 365 header found on line '+data.line+'. Scope printed in the file will be checked against the GSTIN and period you enter.';
+   }else{
+     q('[data-map]').innerHTML=[...REQUIRED,...OPTIONAL].map(k=>'<label>'+esc(COLUMN_TITLES[k])+'<select data-column="'+k+'">'+options([['',OPTIONAL.includes(k)?'Not in register':'Choose a column'],...h.map(x=>[x,x])],suggested(h,k))+'</select></label>').join('');
+     q('[data-mapping-note]').textContent='Confirm the column mapping. Optional scope columns, when mapped, are checked for each row.';
+   }
    control();
  }
  function connect(){
@@ -73,7 +82,10 @@ export function renderGST(root){
    worker.onerror=()=>{worker?.terminate();worker=null;busy=false;invalidate();setError('Local processing stopped. Try a smaller file or a current desktop browser.');control();};
    worker.onmessage=({data:m})=>{
      if(closed)return;
-     if(m.type==='headers'&&m.id===inspection)mapping(m.headers);
+     if(m.type==='headers'&&m.id===inspection){
+       mapping(m.data);
+       if(pendingExample){pendingExample=false;compare();}
+     }
      else if(m.type==='progress'&&m.id===runId)status.textContent=m.message;
      else if(m.type==='summary'&&m.id===runId){
        busy=false;status.textContent='Review finished.';filter.value='exceptions';
@@ -130,17 +142,18 @@ export function renderGST(root){
  }
  function showSummary(s){
    q('[data-coverage]').textContent=s.recipient+' · '+s.period.slice(0,2)+'/'+s.period.slice(2)+' · '+(s.partial?'Partial coverage':'Supported scope only');
-   q('[data-partial]').hidden=!s.partial;
-   q('[data-counts]').innerHTML=[...Object.entries(s.counts),['issues',s.files.reduce((n,f)=>n+f.rejected+f.excluded,0)]].map(([k,n])=>'<div class="bulk-count"><strong>'+num(n)+'</strong><span>'+esc(STATUSES[k]||'Import issues')+'</span></div>').join('');
-   q('[data-totals]').innerHTML=[['Records read',...s.files.map(f=>num(f.records))],['Accepted',...s.files.map(f=>num(f.accepted))],['Rejected',...s.files.map(f=>num(f.rejected))],['Excluded sections / markers',...s.files.map(f=>num(f.excluded))],...MONEY.map(k=>[COLUMN_TITLES[k],...s.files.map(f=>f.totals[k])])].map(([h,a,b])=>'<tr><th scope="row">'+esc(h)+'</th><td>'+esc(a)+'</td><td>'+esc(b)+'</td></tr>').join('');
+   q('[data-partial]').hidden=!s.partial;q('[data-limited]').hidden=s.grossCompared;
+   q('[data-counts]').innerHTML=[...Object.entries(s.counts).filter(([k])=>k!=='limited'||!s.grossCompared),['issues',s.files.reduce((n,f)=>n+f.rejected+f.excluded+f.excludedRows,0)]].map(([k,n])=>'<div class="bulk-count"><strong>'+num(n)+'</strong><span>'+esc(STATUSES[k]||'Import issues')+'</span></div>').join('');
+   q('[data-totals]').innerHTML=[['Records read',...s.files.map(f=>num(f.records))],['Accepted',...s.files.map(f=>num(f.accepted))],['Rejected',...s.files.map(f=>num(f.rejected))],['Excluded records',...s.files.map(f=>num(f.excludedRows))],['Excluded sections / markers',...s.files.map(f=>num(f.excluded))],...MONEY.map(k=>[COLUMN_TITLES[k],...s.files.map(f=>f.totals[k]??'Not supplied')])].map(([h,a,b])=>'<tr><th scope="row">'+esc(h)+'</th><td>'+esc(a)+'</td><td>'+esc(b)+'</td></tr>').join('');
    q('[data-sources]').innerHTML=s.files.map((f,i)=>'<p class="note"><strong>File '+(i+1)+': '+esc(f.source.name)+'</strong><br>SHA-256 <code>'+esc(f.sha256)+'</code>'+(f.scope?'<br>Register scope: GSTIN '+esc(f.scope.recipient)+'; reporting period '+esc(f.scope.period)+'.':'')+'</p>').join('');
  }
  function showPage(p){
    offset=p.offset;
-   const side=x=>x?'<strong>'+esc(x.count===1?'INR '+x.gross+' · '+x.date:x.count+' records')+'</strong><span class="cell-sub">'+esc(x.source)+'</span>'+(x.original?'<span class="cell-sub">Original: '+esc(x.original)+'</span>':'')+(x.amounts?'<details class="gst-amounts"><summary>Amount breakdown</summary>'+MONEY.filter(k=>k!=='gross').map(k=>'<span class="cell-sub">'+esc(COLUMN_TITLES[k])+': '+esc(x.amounts[k])+'</span>').join('')+'</details>':''):'<span class="note">No record</span>';
+   const side=x=>x?'<strong>'+esc(x.count===1?(x.gross===null?'Gross not supplied':'INR '+x.gross)+' · '+x.date:x.count+' records')+'</strong><span class="cell-sub">'+esc(x.source)+'</span>'+(x.original?'<span class="cell-sub">Original: '+esc(x.original)+'</span>':'')+(x.amounts?'<details class="gst-amounts"><summary>Amount breakdown</summary>'+MONEY.filter(k=>k!=='gross').map(k=>'<span class="cell-sub">'+esc(COLUMN_TITLES[k])+': '+esc(x.amounts[k])+'</span>').join('')+'</details>':''):'<span class="note">No record</span>';
    const issue=Object.hasOwn(p,'issues');
+   const changes=x=>x.details.length?'<details class="gst-change"><summary>Before and after</summary><dl>'+x.details.map(([name,a,b])=>'<dt>'+esc(name)+'</dt><dd>First: '+esc(a||'Not supplied')+'<br>Second: '+esc(b||'Not supplied')+'</dd>').join('')+'</dl></details>':'';
    q('[data-result-head]').innerHTML='<tr>'+(issue?['Issue','Source','Explanation']:['Document','Result','First file','Second file']).map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr>';
-   q('[data-rows]').innerHTML=(issue?p.issues.map(x=>'<tr><td>'+esc(x.kind)+'</td><td>File '+esc(x.file)+'<span class="cell-sub">'+esc(x.source)+'</span></td><td>'+esc(x.reason)+'</td></tr>'):p.rows.map(x=>'<tr><td><strong>'+esc(x.number)+'</strong><span class="cell-sub">'+esc(x.type)+' · '+esc(x.supplier)+'</span></td><td>'+esc(STATUSES[x.status])+'<span class="cell-sub">'+esc(x.changes.join(', '))+'</span></td><td>'+side(x.a)+'</td><td>'+side(x.b)+'</td></tr>')).join('')||'<tr><td colspan="'+(issue?3:4)+'">No records in this view.</td></tr>';
+   q('[data-rows]').innerHTML=(issue?p.issues.map(x=>'<tr><td>'+esc(x.kind)+'</td><td>File '+esc(x.file)+'<span class="cell-sub">'+esc(x.source)+'</span></td><td>'+esc(x.reason)+'</td></tr>'):p.rows.map(x=>'<tr><td><strong>'+esc(x.number)+'</strong><span class="cell-sub">'+esc(x.type)+' · '+esc(x.supplier)+'</span></td><td>'+esc(STATUSES[x.status])+'<span class="cell-sub">'+esc(x.changes.join(', '))+'</span>'+changes(x)+'</td><td>'+side(x.a)+'</td><td>'+side(x.b)+'</td></tr>')).join('')||'<tr><td colspan="'+(issue?3:4)+'">No records in this view.</td></tr>';
    q('[data-page]').textContent=p.total?'Showing '+num(offset+1)+'–'+num(Math.min(offset+30,p.total))+' of '+num(p.total):'0 results';
    q('[data-prev]').disabled=!offset;q('[data-next]').disabled=offset+30>=p.total;
  }
@@ -148,16 +161,18 @@ export function renderGST(root){
  aIn.addEventListener('change',()=>setFile('a',aIn));bIn.addEventListener('change',()=>setFile('b',bIn));
  mode.addEventListener('change',switchMode);
  for(const node of [rIn,pIn])node.addEventListener('input',()=>{invalidate();control();});
+ preset.addEventListener('change',()=>{q('[data-preset-note]').hidden=preset.value!==D365;invalidate();inspect();control();});
  q('[data-map]').addEventListener('change',()=>{invalidate();control();});
  for(const x of ['separator','encoding','format'])q('[data-'+x+']').addEventListener('change',()=>{invalidate();if(x!=='format')inspect();control();});
  run.addEventListener('click',compare);clear.addEventListener('click',()=>{reset();status.textContent='Files and results cleared.';});
  sample.addEventListener('click',()=>{
    reset();
-   const ex=gstExample(mode.value);a=ex.a;b=ex.b;rIn.value=ex.recipient;pIn.value=ex.period;
+   const ex=gstExample(mode.value,preset.value);a=ex.a;b=ex.b;rIn.value=ex.recipient;pIn.value=ex.period;
    q('[data-a-name]').textContent=a.name;q('[data-b-name]').textContent=b.name;
    if(mode.value==='books'){
      q('[data-separator]').value='comma';q('[data-encoding]').value='utf-8';q('[data-format]').value='india';
-     mapping(ex.headers);
+     if(preset.value===D365){inspect();pendingExample=true;return;}
+     mapping({headers:ex.headers,preset:''});
    }
    compare();
  });

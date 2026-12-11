@@ -27,3 +27,17 @@ This is a pre-filing document comparison. It does not access the GST portal, sub
 | Production cutover | Approved scope and privacy notice, health checks, support ownership, rollback rehearsal and founder approval | Not authorized for public launch |
 
 For the pilot, use a common redaction mapping on both files and preserve types, dates, sign, precision, identifiers with leading zeroes and duplicate structure. Keep originals under the firm's control. Record scope, accepted/rejected counts, supplied totals, independently expected outcomes, reviewed exceptions and baseline/TaxPulse elapsed times. Do not send client files through email or ordinary support tickets.
+
+## Week 1 handoff: named accounting export
+
+For the **Dynamics 365 Purchase Register (B2B CSV)** preset, open the India Purchase Register report described in [Microsoft's export instructions](https://learn.microsoft.com/en-us/dynamics365/finance/localizations/india/apac-ind-gst-new-gstr-offline-tool-anx1-purchase-register#purchase-register-report-data). Save its purchase-register sheet as UTF‑8 CSV if your export is Excel. Keep invoice numbers as text so leading zeroes survive export. Select the preset in GST Review; other CSV formats still use the manual mapper.
+
+The preset reads the documented headings and can locate the header below the report's recipient GSTIN, financial year and tax-period cells shown in [Microsoft's published report example](https://learn.microsoft.com/en-us/dynamics365/finance/localizations/media/new-offline-tool-009.png). It checks supplied scope, validates the total-tax column against the four tax components, and retains physical CSV lines. Only regular B2B invoices on both sides are compared with this preset. Unsupported rows are shown with their source positions. The layout does not provide gross invoice value, so TaxPulse reports **Compared fields agree; gross not checked**, never a full match. Use manual column mapping when you have a register that includes gross values and supported credit/debit notes.
+
+### Week 1 acceptance checks
+
+- Import GSTR-2B JSON and one purchase-register CSV for the same entity and period.
+- Detect differences and missing sides, preserve duplicate records, and make bad or unsupported rows visible.
+- Compare earlier and revised GST JSONs; expand **Before and after** on changed rows for exact field values.
+- Export a reviewer CSV with positions, exact source hashes, coverage and comparison rule version.
+- Verify the named preset against a synthetic fixture based on the publicly documented export headings and preamble. A current authorized, redacted export pair is still required for independent compatibility and accounting validation before live use.

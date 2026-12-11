@@ -16,7 +16,7 @@ const options=(mode='books')=>({mode,recipient,period:'2026-10',books:{headers:e
 test('review validates example scopes and proves every accepted position is accounted for',async()=>{
  const {a,b}=gstExample('books');
  const run=await runGST(a,b,options());
- assert.deepEqual(run.summary.counts,{changed:1,left:1,right:1,duplicate:1,manual:0,matched:2});
+ assert.deepEqual(run.summary.counts,{changed:1,left:1,right:1,duplicate:1,manual:0,matched:2,limited:0});
  assert.deepEqual(run.summary.files.map(f=>[f.records,f.accepted,f.rejected,f.excluded]),[[6,6,0,0],[5,5,0,0]]);
  assert.deepEqual(run.summary.files.map(f=>f.totals.gross),['944.00','648.00']);
  const account=Object.values(run.entries).flat().reduce((n,r)=>[n[0]+r.a.length,n[1]+r.b.length],[0,0]);
@@ -25,12 +25,14 @@ test('review validates example scopes and proves every accepted position is acco
  assert.equal(run.summary.files[0].sha256.length,64);
  assert.notEqual(run.summary.files[0].sha256,run.summary.files[1].sha256);
  assert.equal(run.entries.matched.some(x=>x.a[0].number==='0007'),true);
- assert.deepEqual(pageGST(run,{filter:'changed'}).rows[0].changes,['Document value']);
+ const changed=pageGST(run,{filter:'changed'}).rows[0];
+ assert.deepEqual(changed.changes,['Document value']);
+ assert.deepEqual(changed.details,[['Document value','236.00','235.00']]);
 });
 test('report confirms revision matched by section and reports changed, new, and missing records',async()=>{
  const {a,b}=gstExample('revision');
  const r=await runGST(a,b,options('revision'));
- assert.deepEqual(r.summary.counts,{changed:1,left:1,right:1,duplicate:1,manual:0,matched:2});
+ assert.deepEqual(r.summary.counts,{changed:1,left:1,right:1,duplicate:1,manual:0,matched:2,limited:0});
  assert.equal(r.entries.right[0].b[0].number,'NEW');
  assert.equal(r.entries.left[0].a[0].number,'0080');
 });
@@ -51,7 +53,7 @@ test('document date, credit/debit type, exact ID case and tax components cannot 
  const a=portal(section([invoice(),invoice({inum:'MixedCase'}),invoice({inum:'with-date'}),invoice({inum:'tax-shift',igst:0,cgst:9,sgst:9})]));
  const b=file([record({1:'CRN'}),record({2:'mixedcase'}),record({2:'with-date',3:'2026-10-02'}),record({2:'tax-shift'})]);
  const r=await runGST(a,b,options());
- assert.deepEqual(r.summary.counts,{changed:2,left:2,right:2,duplicate:0,manual:0,matched:0});
+ assert.deepEqual(r.summary.counts,{changed:2,left:2,right:2,duplicate:0,manual:0,matched:0,limited:0});
  assert.deepEqual(r.entries.changed.find(x=>x.a[0].number==='tax-shift').changes,['IGST','CGST','SGST / UTGST']);
 });
 test('amendments must remain separate in books review and revision retains original identity',async()=>{

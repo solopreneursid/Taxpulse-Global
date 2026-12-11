@@ -1,13 +1,14 @@
 import {csvRecords,exactAmount,safeCell} from './bulk-csv.mjs';
+import {D365,D365_LABEL,dynamicsRows} from './gst-preset.mjs';
 
 export const GST_BYTES=24*1024*1024;
 export const GST_ROWS=50_000;
-export const GST_RULE='gst-review-v1';
+export const GST_RULE='gst-review-v2';
 export const MONEY=['gross','taxable','igst','cgst','sgst','cess'];
 export const COLUMN_TITLES={supplier:'Supplier GSTIN',type:'Document type',number:'Document number',date:'Document date',gross:'Document value',taxable:'Taxable value',igst:'IGST',cgst:'CGST',sgst:'SGST / UTGST',cess:'Cess',recipient:'Recipient GSTIN (optional)',period:'Reporting period (optional)'};
 export const REQUIRED=['supplier','type','number','date',...MONEY];
 export const OPTIONAL=['recipient','period'];
-export const STATUSES={changed:'Different fields',left:'Only in first file',right:'Only in second file',duplicate:'Ambiguous duplicate',manual:'Manual amendment review',matched:'Identical compared fields'};
+export const STATUSES={changed:'Different fields',left:'Only in first file',right:'Only in second file',duplicate:'Ambiguous duplicate',manual:'Manual amendment review',matched:'Identical compared fields',limited:'Compared fields agree; gross not checked'};
 const GSTIN=/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/;
 const PERIOD=/^(?:0[1-9]|1[0-2])20\d{2}$/;
 const TEXT_CONTROL=/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/;
@@ -92,13 +93,14 @@ function bookType(s){
 }
 const isEmpty=x=>x===null||(Array.isArray(x)&&x.length===0)||(obj(x)&&Object.keys(x).length===0);
 const zero=()=>Object.fromEntries(MONEY.map(k=>[k,0n]));
-const sum=(total,value)=>{for(const k of MONEY)total[k]+=value[k];};
+const sum=(total,value)=>{for(const k of MONEY)if(value[k]!==null)total[k]+=value[k];};
 function portalAmount(v,field){
  const s=v instanceof DecimalToken?v.text:v;
  if(typeof s!=='string'||!/^-?\d{1,16}(?:\.\d{1,6})?$/.test(s))throw Error('Invalid '+field+' amount (use plain decimals, up to six fractional digits).');
  return exactAmount(s);
 }
 const pretty=x=>{
+ if(x===null)return null;
  const n=x<0n?-x:x;const tail=(n%1_000_000n).toString().padStart(6,'0').replace(/0+$/,'');
  return (x<0n?'-':'')+(n/1_000_000n)+'.'+tail.padEnd(2,'0');
 };
@@ -137,11 +139,11 @@ const reportFile=file=>({name:String(file.name||'Local file').slice(0,240),bytes
 function checkFile(file,kind){
  if(!file||typeof file.stream!=='function'||!Number.isSafeInteger(file.size)||file.size<=0||file.size>GST_BYTES)throw Error('Choose a non-empty '+kind+' file no larger than 24 MiB.');
 }
-const emptyInput=()=>({rows:[],rejected:[],excluded:[],totals:zero(),seen:0});
+const emptyInput=()=>({rows:[],rejected:[],excluded:[],excludedRows:[],totals:zero(),seen:0});
 function add(out,row){out.rows.push(row);sum(out.totals,row.amounts);}
 function seen(out){if(++out.seen>GST_ROWS)throw Error('This workflow supports up to 50,000 documents or CSV rows per file.');}
 
-export async function readPortal(file){
+export async function readPortal(file,{regularOnly=false}={}){
  checkFile(file,'GSTR-2B JSON');
  let input;
  try{input=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
@@ -184,6 +186,10 @@ export async function readPortal(file){
        const row=group[child][j],source=src+'/'+g+'/'+child+'/'+j;
        try{
          if(!obj(row))throw Error('Invalid document object.');
+         if(regularOnly&&(section!=='b2b'||row.typ!=='R')){
+           out.excludedRows.push({source,reason:'Outside the Dynamics preset: only portal B2B invoices with a regular (R) type are compared.'});
+           continue;
+         }
          const type=child==='inv'?'INV':bookType(row.typ);
          if(child==='nt'&&type==='INV')throw Error('A credit/debit note has an invalid type.');
          const key=child==='inv'?'inum':'ntnum';
@@ -245,8 +251,45 @@ function index(rows,key){
  for(const row of rows){const k=key(row);if(map.has(k))map.get(k).push(row);else map.set(k,[row]);}
  return map;
 }
+async function readDynamics(file,opts,expected){
+ checkFile(file,'Dynamics 365 purchase register CSV');
+ const out=emptyInput();
+ out.source=reportFile(file);
+ out.preset=D365_LABEL;
+ out.totals.gross=null;
+ let header=null,columns;
+ for await(const row of dynamicsRows(file,opts)){
+   if(row.type==='header'){
+     header=row.headers;columns=row.map;
+     if(!Array.isArray(opts.headers)||JSON.stringify(header)!==JSON.stringify(opts.headers))throw Error('Read and confirm the Dynamics 365 purchase-register header first.');
+     if(row.metadata.recipient&&gstin(row.metadata.recipient,'Dynamics recipient GSTIN')!==expected.recipient||
+        row.period&&period(row.period)!==expected.period)throw Error('The Dynamics export header has a different GSTIN or reporting period. No comparison was made.');
+     out.scope={recipient:has(columns,'recipient')?'checked per row':row.metadata.recipient?'checked in export header':'declared by reviewer',period:has(columns,'period')?'checked per row':row.period?'checked in export header':'declared by reviewer'};
+     continue;
+   }
+   seen(out);
+   const source='CSV line '+row.line,get=k=>row.values[columns[k]];
+   if((has(columns,'recipient')&&get('recipient')!==undefined&&gstin(get('recipient'),'Dynamics recipient GSTIN')!==expected.recipient)||
+      (has(columns,'period')&&get('period')!==undefined&&period(get('period'))!==expected.period))throw Error(source+' has a different entity or reporting period. No comparison was made.');
+   try{
+     // Excel sometimes drops trailing empty formatting cells; only non-empty overflow or a required field missing is invalid.
+     if(row.values.slice(header.length).some(x=>x.trim())||Object.values(columns).some(n=>n>=row.values.length))throw Error('Column count does not contain the mapped register fields.');
+     const kind=sourceText(get('inward'),'Type of inward supplies',40).toUpperCase();
+     const type=bookType(get('type'));
+     if(kind!=='B2B'||type!=='INV'){
+       out.excludedRows.push({source,reason:'Outside the Dynamics preset: only B2B invoices are compared. Use the manual mapper for supported credit/debit notes.'});
+       continue;
+     }
+     const amount=k=>exactAmount(get(k),opts.format||'india');
+     const amounts=Object.fromEntries(MONEY.map(k=>[k,k==='gross'?null:amount(k)]));
+     if(amount('total')!==amounts.igst+amounts.cgst+amounts.sgst+amounts.cess)throw Error('Total tax does not equal the four exported tax components.');
+     add(out,{type,supplier:gstin(get('supplier'),'Supplier GSTIN'),number:sourceText(get('number'),'Document number'),date:docDate(get('date')),amounts,source});
+   }catch(e){out.rejected.push({source,reason:e.message});}
+ }
+ return out;
+}
 function difference(a,b,revision){
- const keys=[...(a.date===b.date?[]:['Date']),...MONEY.filter(k=>a.amounts[k]!==b.amounts[k]).map(k=>COLUMN_TITLES[k])];
+ const keys=[...(a.date===b.date?[]:['Date']),...MONEY.filter(k=>a.amounts[k]!==null&&b.amounts[k]!==null&&a.amounts[k]!==b.amounts[k]).map(k=>COLUMN_TITLES[k])];
  if(revision){
    if(a.oldNumber!==b.oldNumber||a.oldDate!==b.oldDate)keys.push('Original document');
    for(const k of Object.keys(a.fields))if(a.fields[k]!==b.fields[k])keys.push('Source '+k);
@@ -254,7 +297,7 @@ function difference(a,b,revision){
  return keys;
 }
 function coverage(input){
- return {records:input.seen,accepted:input.rows.length,rejected:input.rejected.length,excluded:input.excluded.length,totals:Object.fromEntries(MONEY.map(k=>[k,pretty(input.totals[k])])),source:input.source,scope:input.scope};
+ return {records:input.seen,accepted:input.rows.length,rejected:input.rejected.length,excluded:input.excluded.length,excludedRows:input.excludedRows.length,preset:input.preset,totals:Object.fromEntries(MONEY.map(k=>[k,pretty(input.totals[k])])),source:input.source,scope:input.scope};
 }
 async function fingerprint(file){
  const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
@@ -263,11 +306,11 @@ async function fingerprint(file){
 export async function runGST(a,b,opts,onStatus=()=>{}){
  const scope={recipient:gstin(opts.recipient,'Recipient GSTIN'),period:period(opts.period)};
  if(!['books','revision'].includes(opts.mode))throw Error('Choose a review type.');
- const rev=opts.mode==='revision';
+ const rev=opts.mode==='revision',dynamics=!rev&&opts.books?.preset===D365;
  onStatus('Reading first GSTR-2B file…');
- const left=await readPortal(a);assertScope(left,scope);
+ const left=await readPortal(a,{regularOnly:dynamics});assertScope(left,scope);
  onStatus(rev?'Reading revised GSTR-2B file…':'Reading purchase register…');
- const right=rev?await readPortal(b):await readBooks(b,opts.books,scope);
+ const right=rev?await readPortal(b):dynamics?await readDynamics(b,opts.books,scope):await readBooks(b,opts.books,scope);
  if(rev)assertScope(right,scope);
  onStatus('Checking document identities and amounts…');
  const entries=Object.fromEntries(Object.keys(STATUSES).map(s=>[s,[]]));
@@ -277,14 +320,14 @@ export async function runGST(a,b,opts,onStatus=()=>{}){
  for(const k of new Set([...ai.keys(),...bi.keys()])){
    const a=ai.get(k)||[],b=bi.get(k)||[];
    const changes=a.length===1&&b.length===1?difference(a[0],b[0],rev):[];
-   const status=a.length>1||b.length>1?'duplicate':!a.length?'right':!b.length?'left':changes.length?'changed':'matched';
+   const status=a.length>1||b.length>1?'duplicate':!a.length?'right':!b.length?'left':changes.length?'changed':dynamics?'limited':'matched';
    entries[status].push({a,b,changes});
  }
  const files=[coverage(left),coverage(right)];
  const counts=Object.fromEntries(Object.keys(STATUSES).map(s=>[s,entries[s].length]));
- const partial=files.some(f=>f.rejected||f.excluded)||!(left.rows.length&&right.rows.length);
+ const partial=files.some(f=>f.rejected||f.excluded||f.excludedRows)||!(left.rows.length&&right.rows.length);
  files[0].sha256=await fingerprint(a);files[1].sha256=await fingerprint(b);
- return {entries,issues:[left,right].flatMap((f,i)=>[...f.rejected.map(x=>({...x,kind:'Rejected record',file:i+1})),...f.excluded.map(x=>({...x,kind:'Excluded scope',file:i+1}))]),summary:{...scope,mode:opts.mode,files,counts,rule:GST_RULE,partial}};
+ return {entries,issues:[left,right].flatMap((f,i)=>[...f.rejected.map(x=>({...x,kind:'Rejected record',file:i+1})),...f.excludedRows.map(x=>({...x,kind:'Excluded record',file:i+1})),...f.excluded.map(x=>({...x,kind:'Excluded scope',file:i+1}))]),summary:{...scope,mode:opts.mode,files,counts,rule:GST_RULE,partial,grossCompared:!dynamics}};
 }
 function describeSide(rows){
  if(!rows.length)return null;
@@ -294,8 +337,16 @@ function describeSide(rows){
    original:x.oldNumber?x.oldNumber+' · '+x.oldDate:'',
    amounts:rows.length===1?Object.fromEntries(MONEY.map(k=>[k,pretty(x.amounts[k])])):null};
 }
+function beforeAfter(entry){
+ if(entry.a.length!==1||entry.b.length!==1)return [];
+ const [a]=entry.a,[b]=entry.b;
+ const rows=[['Date',a.date,b.date],...MONEY.map(k=>[COLUMN_TITLES[k],pretty(a.amounts[k]),pretty(b.amounts[k])]),
+   ['Original document',[a.oldNumber,a.oldDate].filter(Boolean).join(' · '),[b.oldNumber,b.oldDate].filter(Boolean).join(' · ')],
+   ...portalFields.map(k=>['Source '+k,a.fields?.[k],b.fields?.[k]])];
+ return rows.filter(([label])=>entry.changes.includes(label));
+}
 export function pageGST(run,{filter='exceptions',offset=0}={}){
- const get=filter==='issues'?[]:Object.keys(STATUSES).filter(k=>filter==='all'||k===filter||(filter==='exceptions'&&k!=='matched'));
+ const get=filter==='issues'?[]:Object.keys(STATUSES).filter(k=>filter==='all'||k===filter||(filter==='exceptions'&&k!=='matched'&&k!=='limited'));
  const limit=30,start=Math.max(0,Math.floor(Number(offset)||0));
  if(filter==='issues')return {offset:start,total:run.issues.length,issues:run.issues.slice(start,start+limit)};
  let count=0;const rows=[];
@@ -303,7 +354,7 @@ export function pageGST(run,{filter='exceptions',offset=0}={}){
    const end=count+run.entries[k].length;
    for(let i=Math.max(0,start-count);i<Math.min(run.entries[k].length,start+limit-count);i++){
      const x=run.entries[k][i],key=x.a[0]||x.b[0];
-     rows.push({number:key.number,type:key.type,supplier:key.supplier,status:k,changes:x.changes,a:describeSide(x.a),b:describeSide(x.b)});
+     rows.push({number:key.number,type:key.type,supplier:key.supplier,status:k,changes:x.changes,details:beforeAfter(x),a:describeSide(x.a),b:describeSide(x.b)});
    }
    count=end;
  }
@@ -313,9 +364,9 @@ export function exportGST(run){
  const s=run.summary,rows=[];
  let chunk='';
  const add=(v,isAmount=()=>false)=>{chunk+=v.map((x,i)=>isAmount(i)&&/^-?\d+\.\d{2,6}$/.test(x)?'"'+x+'"':safeCell(x)).join(',')+'\r\n';if(chunk.length>262_144){rows.push(chunk);chunk='';}};
- add(['Review rule',s.rule,'Mode',s.mode,'Recipient GSTIN',s.recipient,'Reporting period',s.period,'Coverage',s.partial?'Partial: review issues':'Supported scope only']);
+ add(['Review rule',s.rule,'Mode',s.mode,'Invoice gross',s.grossCompared?'Compared':'Not supplied by the register','Recipient GSTIN',s.recipient,'Reporting period',s.period,'Coverage',s.partial?'Partial: review issues':'Supported scope only']);
  s.files.forEach((f,i)=>{
-   add(['File '+(i+1),f.source.name,'SHA-256',f.sha256,'Records seen',f.records,'Accepted',f.accepted,'Rejected',f.rejected,'Excluded sections/markers',f.excluded]);
+   add(['File '+(i+1),f.source.name,'SHA-256',f.sha256,'Records seen',f.records,'Accepted',f.accepted,'Rejected',f.rejected,'Excluded records',f.excludedRows,'Excluded sections/markers',f.excluded,'Preset',f.preset]);
    add(['File '+(i+1)+' accepted values (as supplied, not tax due or credit)',...MONEY.flatMap(k=>[COLUMN_TITLES[k],f.totals[k]])],i=>i%2===0&&i>=2);
    if(f.scope)add(['Register scope','Recipient GSTIN '+f.scope.recipient,'Reporting period '+f.scope.period]);
  });
