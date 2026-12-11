@@ -4,9 +4,10 @@ import {renderPayouts} from './payouts.mjs';
 import {renderUseCases} from './use-cases.mjs';
 import {renderRollover} from './rollover.mjs';
 import {renderResponses} from './responses.mjs';
+import {renderBulk,closeBulk} from './bulk-ui.mjs';
 const $=(sel,base=document)=>base.querySelector(sel);
 const content=$('#content'), modal=$('#modal'), modeBadge=$('#mode-badge'), warn=$('#storage-warning');
-const names={overview:'Overview',obligations:'Obligations',organizations:'Organizations',compare:'Compare records',replay:'Review Replay',payouts:'Payout Explainer',responses:'Response Inbox','use-cases':'Use-case Lab',rollover:'Close Rollover',handoff:'Handoff',data:'Workspace data'};
+const names={overview:'Overview',obligations:'Obligations',organizations:'Organizations',compare:'Compare records',bulk:'Bulk CSV',replay:'Review Replay',payouts:'Payout Explainer',responses:'Response Inbox','use-cases':'Use-case Lab',rollover:'Close Rollover',handoff:'Handoff',data:'Workspace data'};
 const esc=x=>String(x??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 const ic=(id)=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"></use></svg>';
 const btn=(text,action,cls='secondary',icon='',attr='')=>'<button type="button" class="btn '+cls+'" data-action="'+action+'" '+attr+'>'+ (icon?ic(icon):'')+esc(text)+'</button>';
@@ -39,8 +40,8 @@ function persist(newState){
   updateMode();
 }
 function updateMode(){
-  modeBadge.textContent=state.mode==='demo'?'Fictional workspace':'Browser workspace';
-  modeBadge.classList.toggle('saved',state.mode!=='demo');
+  modeBadge.textContent=view==='bulk'?'Local file processing':state.mode==='demo'?'Fictional workspace':'Browser workspace';
+  modeBadge.classList.toggle('saved',view==='bulk'||state.mode!=='demo');
   warn.hidden=!storageIssue;
   warn.textContent=storageIssue;
   $('#today').textContent=day(localDate());
@@ -51,6 +52,7 @@ function say(msg){
 }
 function onHash(){
   const next=location.hash.slice(1);
+  if(view==='bulk'&&next!=='bulk')closeBulk();
   view=Object.hasOwn(names,next)?next:'overview';
   for(const a of document.querySelectorAll('[data-nav]')){
     if(a.dataset.nav===view)a.setAttribute('aria-current','page');
@@ -98,6 +100,7 @@ function render(){
   else if(view==='obligations')obligations();
   else if(view==='organizations')organizations();
   else if(view==='compare')comparePage();
+  else if(view==='bulk')renderBulk(content);
   else if(view==='replay')renderReplay(content);
   else if(view==='payouts')renderPayouts(content);
   else if(view==='responses')renderResponses(content);
@@ -118,7 +121,7 @@ function overview(){
   const rows=active.slice(0,5);
   const action=btn('Add obligation','new-obligation','primary','plus');
   const notice=state.mode==='demo'?'<div class="notice demo-notice">'+ic('alert')+'<p><strong>Sample data.</strong> These organizations and dates are fictional.</p>'+btn('Start blank','blank','secondary')+'</div>':'';
-  const workshop='<section class="review-tools-panel" aria-labelledby="overview-workshop"><div><span class="eyebrow">REVIEW TOOLS</span><h2 id="overview-workshop">Work with your records</h2></div>'+link('Explore use cases','use-cases','secondary','lab')+'<nav class="flow-strip" aria-label="Review tool shortcuts">'+flow('replay','replay','Review Replay','Find what changed after review.')+flow('payouts','payout','Payout Explainer','Break down a deposit difference.')+flow('compare','compare','Compare records','Reconcile two lists row by row.')+flow('responses','alert','Response Inbox','Review rejected or unclear responses.')+'</nav></section>';
+  const workshop='<section class="review-tools-panel" aria-labelledby="overview-workshop"><div><span class="eyebrow">REVIEW TOOLS</span><h2 id="overview-workshop">Work with your records</h2></div>'+link('Explore use cases','use-cases','secondary','lab')+'<nav class="flow-strip" aria-label="Review tool shortcuts">'+flow('replay','replay','Review Replay','Find what changed after review.')+flow('payouts','payout','Payout Explainer','Break down a deposit difference.')+flow('bulk','data','Bulk CSV','Map and reconcile large exports.')+flow('responses','alert','Response Inbox','Review rejected or unclear responses.')+'</nav></section>';
   const queue='Showing '+rows.length+' of '+active.length+' active obligation'+(active.length===1?'':'s')+', soonest due first.';
   content.innerHTML='<div class="dashboard">'+page('WORKSPACE OVERVIEW','Tax readiness','See what’s due, what’s missing and what’s ready for review.',action)+notice+
     '<div class="stat-grid" aria-label="Work summary">'+metric('Due in 30 days',s.due,'Open obligations','date','due')+
@@ -172,7 +175,7 @@ function organizations(){
 }
 function comparePage(){
   const examples='<details class="panel-in"><summary>CSV format and examples</summary><p class="note">Headers in order: <span class="code">reference,amount,currency</span>. Use a plain decimal and three-letter currency label. References are exact and case-sensitive after trimming; duplicates are flagged, not auto-matched. Record numbers count data records after the header (not physical lines). Each file: up to 10,000 rows, under 2 MB.</p><div class="action-group">'+btn('Download example A','sample-a','secondary','download')+btn('Download example B','sample-b','secondary','download')+'</div></details>';
-  content.innerHTML=page('DATA QUALITY','Compare records','Find differences between two lists without sending either one to a server. This is a record check, not a tax or eligibility decision.')+
+  content.innerHTML=page('DATA QUALITY','Compare records','Find differences between two lists without sending either one to a server. This is a record check, not a tax or eligibility decision.',link('Use Bulk CSV','bulk','secondary','data'))+
     card('Choose two CSV files','Use extracts with fictional or non-sensitive references only.',
     '<form id="compare-form" class="panel-in"><div class="split"><div class="compare-input"><label for="file-a">A · Books or list one</label><input id="file-a" type="file" accept=".csv,text/csv" required></div><div class="compare-input"><label for="file-b">B · Evidence or list two</label><input id="file-b" type="file" accept=".csv,text/csv" required></div></div><div class="action-group"><button class="btn primary" type="submit">'+ic('compare')+'Compare records</button>'+btn('Try fictional example','compare-demo','secondary')+'</div><p class="note" id="compare-error" role="alert"></p></form>'+examples)+
     '<div id="compare-output"></div>';
