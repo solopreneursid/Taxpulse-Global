@@ -1,0 +1,460 @@
+import {KEY, TYPES, STATUSES, STATUS_TEXT, empty, demo, validate, parseBackup, localDate, daysUntil, readiness, summary, selectObligations, handoffRows, csv, parseRecords, compare, demoCsv, exceptionRows} from './model.mjs';
+import {renderReplay} from './replay.mjs';
+import {renderPayouts} from './payouts.mjs';
+import {renderUseCases} from './use-cases.mjs';
+import {renderRollover} from './rollover.mjs';
+import {renderResponses} from './responses.mjs';
+const $=(sel,base=document)=>base.querySelector(sel);
+const content=$('#content'), modal=$('#modal'), modeBadge=$('#mode-badge'), warn=$('#storage-warning');
+const names={overview:'Overview',obligations:'Obligations',organizations:'Organizations',compare:'Compare records',replay:'Review Replay',payouts:'Payout Explainer',responses:'Response Inbox','use-cases':'Use-case Lab',rollover:'Close Rollover',handoff:'Handoff',data:'Workspace data'};
+const esc=x=>String(x??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+const ic=(id)=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"></use></svg>';
+const btn=(text,action,cls='secondary',icon='',attr='')=>'<button type="button" class="btn '+cls+'" data-action="'+action+'" '+attr+'>'+ (icon?ic(icon):'')+esc(text)+'</button>';
+const link=(text,to,cls='ghost',icon='')=>'<a class="btn '+cls+'" href="#'+to+'">'+(icon?ic(icon):'')+esc(text)+'</a>';
+const card=(head,description,body,side='')=>'<section class="panel"><div class="panel-head"><div><h2>'+esc(head)+'</h2>'+(description?'<p class="note">'+esc(description)+'</p>':'')+'</div>'+side+'</div>'+body+'</section>';
+const page=(label,title,desc,actions='')=>'<header class="page-head no-print"><div><div class="eyebrow">'+esc(label)+'</div><h1>'+esc(title)+'</h1><p class="subtitle">'+esc(desc)+'</p></div>'+(actions?'<div class="page-actions">'+actions+'</div>':'')+'</header>';
+const blank=(icon,title,desc,action='')=>'<div class="empty">'+ic(icon)+'<strong>'+esc(title)+'</strong><p>'+esc(desc)+'</p>'+action+'</div>';
+const id=()=>globalThis.crypto?.randomUUID?.()||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2);
+const idAttr=(value)=>'data-id="'+esc(value)+'"';
+const dateFmt=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const day=(s)=>dateFmt.format(new Date(s+'T00:00:00Z'));
+const dueDescription=(due)=>{const n=daysUntil(due);return n===0?'Today':n<0?Math.abs(n)+' day'+(n===-1?'':'s')+' overdue':n===1?'Tomorrow':'In '+n+' days';};
+const status=(s)=>'<span class="pill '+s+'">'+STATUS_TEXT[s]+'</span>';
+let view='overview', state, storageIssue='', timer, closeFocus, draft, pendingImport=null, compareRun=0;
+let filters={query:'',entity:'',status:'',window:'',missing:false};
+let handoffEntity='',compareData=null,compareSource='',showMatches=false;
+function readStorage(){
+  let stored=null;
+  try{stored=localStorage.getItem(KEY);}catch{storageIssue='Browser storage is unavailable. Changes are temporary. Export a backup before closing this page.';return demo();}
+  if(stored!==null){
+    try{return parseBackup(stored);}catch{storageIssue='The saved workspace could not be read. It has not been changed. Export its raw copy from Workspace data before resetting or importing.';return demo();}
+  }
+  return demo();
+}
+state=readStorage();
+let storageProtected=storageIssue.includes('could not be read');
+function persist(newState){
+  state=validate(newState);
+  try{if(!storageProtected){localStorage.setItem(KEY,JSON.stringify(state));storageIssue='';}}catch{storageIssue='Could not save to this browser. Changes are temporary. Export a backup before closing this page.';}
+  updateMode();
+}
+function updateMode(){
+  modeBadge.textContent=state.mode==='demo'?'Fictional workspace':'Browser workspace';
+  modeBadge.classList.toggle('saved',state.mode!=='demo');
+  warn.hidden=!storageIssue;
+  warn.textContent=storageIssue;
+  $('#today').textContent=day(localDate());
+}
+function say(msg){
+  const el=$('#toast');el.textContent=msg;
+  clearTimeout(timer);timer=setTimeout(()=>{el.textContent='';},4300);
+}
+function onHash(){
+  const next=location.hash.slice(1);
+  view=Object.hasOwn(names,next)?next:'overview';
+  for(const a of document.querySelectorAll('[data-nav]')){
+    if(a.dataset.nav===view)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  $('#crumb').textContent=names[view];
+  const label=names[view];
+  document.title='TaxPulse Global | '+label;
+  render();
+}
+window.addEventListener('hashchange',onHash);
+$('.skip').addEventListener('click',event=>{
+  event.preventDefault();
+  $('#main').focus();
+});
+function go(next){
+  if(location.hash==='#'+next)onHash();
+  else location.hash=next;
+}
+function render(){
+  updateMode();
+  if(view==='overview')overview();
+  else if(view==='obligations')obligations();
+  else if(view==='organizations')organizations();
+  else if(view==='compare')comparePage();
+  else if(view==='replay')renderReplay(content);
+  else if(view==='payouts')renderPayouts(content);
+  else if(view==='responses')renderResponses(content);
+  else if(view==='use-cases')renderUseCases(content);
+  else if(view==='rollover')renderRollover(content,{getState:()=>state,save:persist,go,makeId:id,notify:say});
+  else if(view==='handoff')handoff();
+  else dataPage();
+}
+function flow(to,icon,title,desc){
+  return '<a class="flow-step" href="#'+to+'"><span class="flow-icon">'+ic(icon)+'</span><span><span class="flow-name">'+esc(title)+'</span><span class="flow-copy">'+esc(desc)+'</span></span></a>';
+}
+function metric(label,n,caption,icon,filter,tone=''){
+  return '<button class="stat-card" type="button" data-action="metric" data-filter="'+filter+'"><div class="stat-head">'+esc(label)+'<span class="stat-ic '+tone+'">'+ic(icon)+'</span></div><strong>'+n+'</strong><span class="stat-caption">'+esc(caption)+'</span></button>';
+}
+function overview(){
+  const s=summary(state);
+  const rows=selectObligations(state).filter(o=>o.status!=='closed').slice(0,5);
+  const action=btn('Add obligation','new-obligation','primary','plus');
+  const notice=state.mode==='demo'?'<div class="notice">'+ic('alert')+'<div><strong>Fictional examples.</strong> These companies and dates are for practice, not legal deadlines.</div>'+btn('Start blank','blank','secondary')+'</div>':'';
+  const step='<nav class="flow-strip" aria-label="Suggested work sequence">'+flow('organizations','build','Organize','Choose who you’re preparing for.')+flow('compare','compare','Compare records','Find gaps between two record lists.')+flow('handoff','folder','Prepare handoff','Share a structured review packet.')+'</nav>';
+  const workshop='<section class="review-tools-panel" aria-labelledby="overview-workshop"><div><span class="eyebrow">REVIEW TOOLS</span><h2 id="overview-workshop">Pick up where the spreadsheet leaves off</h2></div>'+link('Explore use cases','use-cases','secondary','lab')+'<nav class="flow-strip" aria-label="Review tool shortcuts">'+flow('replay','replay','Review Replay','Find what changed after review.')+flow('payouts','payout','Payout Explainer','Break down a deposit difference.')+flow('compare','compare','Compare records','Reconcile two lists row by row.')+'</nav></section>';
+  content.innerHTML=page('PRE-CLOSE OPERATIONS','Tax readiness dashboard','See what’s approaching, which evidence is missing, and what’s ready for a reviewer.',action)+notice+
+    '<div class="stat-grid">'+metric('Due in 30 days',s.due,'Open work, including today','date','due')+
+    metric('Overdue',s.overdue,'Active past due date','alert','overdue','alert')+
+    metric('Ready',s.ready,'Checked evidence, awaiting handoff','check','ready','ready')+
+    metric('Missing evidence',s.missing,'Required checklist items','missing','missing','missing')+'</div>'+
+    workshop+step+card('Work queue','Active obligations, soonest due first.',table(rows,'No active obligations', 'Add an organization and obligation to start your review.'),link('All obligations','obligations','ghost'))+
+    '<div class="note">Put only non-sensitive labels and references here. This preview is not a secure records vault.</div>';
+}
+function cellDate(o,days){
+  let cls='',label='Closed';
+  if(o.status!=='closed'){
+    cls=days<0?'due-over':days===0?'due-today':'';
+    label=dueDescription(o.due);
+  }
+  return '<td class="due-date"><span class="'+cls+'">'+esc(day(o.due))+'</span><span class="cell-sub">'+esc(label)+'</span></td>';
+}
+function table(rows,emptyTitle,emptyBody){
+  if(!rows.length)return blank('list',emptyTitle,emptyBody);
+  return '<div class="table-scroll" role="region" aria-label="Obligations table" tabindex="0"><table><thead><tr><th scope="col">Obligation</th><th scope="col">Organization</th><th scope="col">Due date</th><th scope="col">Evidence</th><th scope="col">Status</th><th scope="col">Owner</th></tr></thead><tbody>'+
+    rows.map(o=>{const e=state.entities.find(e=>e.id===o.entityId),r=readiness(o),p=r.required?Math.round(r.done*100/r.required):0;return '<tr><td><button type="button" class="row-title" data-action="edit-obligation" '+idAttr(o.id)+'>'+esc(o.title)+'</button><span class="cell-sub">'+esc(o.type)+' · '+esc(o.period)+'</span></td><td>'+esc(e.name)+'<span class="cell-sub">'+esc(e.jurisdiction)+'</span></td>'+
+      cellDate(o,daysUntil(o.due))+'<td><span class="meta-count">'+r.done+' / '+r.required+'</span><span class="cell-sub">'+(r.required?'Required checked':'No requirement')+'</span><div class="meter '+(r.ready?'full':'')+'" aria-hidden="true"><span style="width:'+p+'%"></span></div></td><td>'+status(o.status)+'</td><td>'+esc(o.owner||'Unassigned')+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+function opts(items,sel,placeholder){
+  return (placeholder!==undefined?'<option value="">'+esc(placeholder)+'</option>':'')+items.map(item=>{
+    const [val,label]=Array.isArray(item)?item:[item,item];
+    return '<option value="'+esc(val)+'"'+(val===sel?' selected':'')+'>'+esc(label)+'</option>';
+  }).join('');
+}
+const orgOptions=()=>state.entities.map(e=>[e.id,e.name]);
+function filtered(){
+  let rows=selectObligations(state,filters);
+  if(filters.missing)rows=rows.filter(o=>o.status!=='closed'&&readiness(o).missing.length);
+  return rows;
+}
+function obligations(){
+  const filtersHtml='<div class="filters"><label>Search obligations<div class="input-icon">'+ic('search')+'<input type="search" id="search" value="'+esc(filters.query)+'" placeholder="Name, owner, period…"></div></label><label>Organization<select id="entity-filter">'+opts(orgOptions(),filters.entity,'All organizations')+'</select></label><label>Status<select id="status-filter">'+opts(STATUSES.map(s=>[s,STATUS_TEXT[s]]),filters.status,'All statuses')+'</select></label><label>Due window<select id="window-filter">'+opts([['overdue','Overdue'],['upcoming','Next 30 days'],['missing','Missing evidence']],filters.missing?'missing':filters.window,'All dates')+'</select></label>'+btn('Clear filters','clear-filters','ghost')+'</div>';
+  content.innerHTML=page('WORK ITEMS','Obligations','Track filing or review work, reference your evidence, and mark a packet ready. Enter dates from a source you’ve confirmed.',btn('Add obligation','new-obligation','primary','plus'))+
+    '<section class="panel"><div class="panel-head"><div><h2>Obligation list</h2><p class="note" id="filter-count" aria-live="polite"></p></div></div>'+filtersHtml+'<div id="filtered-list"></div></section>';
+  renderFiltered();
+}
+function renderFiltered(){
+  const rows=filtered();
+  $('#filter-count').textContent=rows.length+' of '+state.obligations.length+' shown';
+  $('#filtered-list').innerHTML=table(rows,'No matching obligations',state.obligations.length?'Clear or change the filters.':'Add an organization and obligation to build a work queue.');
+}
+function organizations(){
+  const rows=state.entities.map(e=>'<li class="item-row"><div><h3>'+esc(e.name)+'</h3><p>'+esc(e.jurisdiction)+' · '+state.obligations.filter(o=>o.entityId===e.id).length+' obligations</p></div>'+btn('Edit','edit-organization','secondary','',idAttr(e.id))+'</li>');
+  content.innerHTML=page('CLIENTS & BUSINESSES','Organizations','Use labels for your clients or businesses. Jurisdictions organize work; they never turn on tax rules.',btn('Add organization','new-organization','primary','plus'))+
+    card('Organization list','Select a name when creating an obligation.',rows.length?'<ul class="item-list">'+rows.join('')+'</ul>':blank('build','No organizations yet','Add a non-sensitive label to start building your queue.',btn('Add organization','new-organization','secondary','plus')));
+}
+function comparePage(){
+  const examples='<details class="panel-in"><summary>CSV format and examples</summary><p class="note">Headers in order: <span class="code">reference,amount,currency</span>. Use a plain decimal and three-letter currency label. References are exact and case-sensitive after trimming; duplicates are flagged, not auto-matched. Record numbers count data records after the header (not physical lines). Each file: up to 10,000 rows, under 2 MB.</p><div class="action-group">'+btn('Download example A','sample-a','secondary','download')+btn('Download example B','sample-b','secondary','download')+'</div></details>';
+  content.innerHTML=page('DATA QUALITY','Compare records','Find differences between two lists without sending either one to a server. This is a record check, not a tax or eligibility decision.')+
+    card('Choose two CSV files','Use extracts with fictional or non-sensitive references only.',
+    '<form id="compare-form" class="panel-in"><div class="split"><div class="compare-input"><label for="file-a">A · Books or list one</label><input id="file-a" type="file" accept=".csv,text/csv" required></div><div class="compare-input"><label for="file-b">B · Evidence or list two</label><input id="file-b" type="file" accept=".csv,text/csv" required></div></div><div class="action-group"><button class="btn primary" type="submit">'+ic('compare')+'Compare records</button>'+btn('Try fictional example','compare-demo','secondary')+'</div><p class="note" id="compare-error" role="alert"></p></form>'+examples)+
+    '<div id="compare-output"></div>';
+  compareOutput();
+}
+function compareOutput(){
+  const output=$('#compare-output');
+  if(!output)return;
+  if(!compareData){output.innerHTML=card('Comparison results','',blank('compare','No comparison run','Choose two CSV files or try the fictional example.'));return;}
+  const all=compareData, visible=showMatches?all:all.filter(x=>x.type!=='Match');
+  const count=all.length-all.filter(x=>x.type==='Match').length;
+  const formatted=ar=>ar.map(r=>r.amount+' '+r.currency+' (record '+r.record+')').join(' | ');
+  const data=visible.length?
+    '<div class="table-scroll" role="region" aria-label="Comparison table" tabindex="0"><table><thead><tr><th scope="col">Reference</th><th scope="col">Result</th><th scope="col">A values</th><th scope="col">B values</th></tr></thead><tbody>'+
+    visible.slice(0,250).map(row=>'<tr><td><strong>'+esc(row.reference)+'</strong></td><td><span class="pill '+(row.type==='Match'?'ready':row.type==='Duplicate reference'?'warning':'negative')+'">'+esc(row.type)+'</span></td><td>'+esc(formatted(row.left)||'—')+'</td><td>'+esc(formatted(row.right)||'—')+'</td></tr>').join('')+'</tbody></table></div>'
+    :blank('check','No exceptions to show','Matching references have the same currency label and amount.');
+  const controls='<div class="panel-in"><label class="checkbox-line"><input id="show-matches" type="checkbox" '+(showMatches?'checked':'')+'> Include matching references</label>'+
+    (visible.length>250?'<p class="note">Showing the first 250 results; the export includes all exceptions.</p>':'')+'</div>';
+  output.innerHTML=card('Comparison results',compareSource+' · '+count+' exception'+(count===1?'':'s')+' · '+(all.length-count)+' exact '+(all.length-count===1?'match':'matches'),controls+data,
+    btn('Export exceptions','compare-export','secondary','download',count?'':'disabled'));
+}
+function handoff(){
+  if(!state.entities.find(e=>e.id===handoffEntity))handoffEntity='';
+  const rows=selectObligations(state,{entity:handoffEntity});
+  const label=handoffEntity?state.entities.find(e=>e.id===handoffEntity).name:'All organizations';
+  const modes=state.mode==='demo'?'Fictional sample dates and evidence.':'Dates and evidence are entered by the workspace owner.';
+  const scope='<div class="filters no-print"><label>Organization<select id="handoff-filter">'+opts(orgOptions(),handoffEntity,'All organizations')+'</select></label></div>';
+  const article=rows.map(o=>{
+    const e=state.entities.find(e=>e.id===o.entityId),r=readiness(o);
+    const fields=[['Organization',e.name+' · '+e.jurisdiction],['Period',o.period],['User-entered due',day(o.due)],['Deadline source',o.source||'Not provided'],['Owner',o.owner||'Unassigned'],['Evidence',r.required?r.done+' of '+r.required+' required checked':'No required items configured'],
+      ['Missing evidence',r.required?(r.missing.join(', ')||'None in checklist'):'Cannot assess'],
+      ['Evidence references',o.evidence.filter(x=>x.reference).map(x=>x.label+': '+x.reference).join('\n')||'None recorded'],['Notes',o.notes||'None']];
+    return '<article class="export-card"><h3>'+esc(o.title)+' '+status(o.status)+'</h3><dl>'+fields.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></article>';
+  }).join('');
+  content.innerHTML=page('REVIEW PACKET','Accountant handoff','Bundle deadlines, ownership, missing items and evidence references into one packet. Print to PDF or export a CSV to share yourself.',
+      btn('Print / save PDF','print','secondary','print',rows.length?'':'disabled')+btn('Export CSV','handoff-export','primary','download',rows.length?'':'disabled'))+
+    '<section class="panel"><div class="panel-head no-print"><div><h2>Packet preview</h2><p class="note">'+rows.length+' obligation'+(rows.length===1?'':'s')+' included. Export contains all items in this scope.</p></div></div>'+scope+
+    '<div class="export-sheet"><header class="print-brand"><h1>TaxPulse · Accountant handoff</h1><p>'+esc(label)+' | '+esc(day(localDate()))+'</p></header><p class="note">'+esc(modes)+' This packet is for review, not a filing or proof of compliance.</p>'+
+    (rows.length?article:blank('folder','Nothing to hand over yet','Add and review some obligations, then return here.'))+'</div></section>';
+}
+function dataPage(){
+  const contentRows=[
+    ['Export backup','Download local organizations, obligations and checklist details as JSON.',btn('Export JSON','backup-export','secondary','download')],
+    ['Restore backup','Replace this browser workspace with a validated TaxPulse JSON file. Export a copy first.','<label>Backup JSON<input type="file" id="backup-file" accept=".json,application/json"></label>'],
+    ['Fictional workspace','Replace current records with example data to explore the workflow.',btn('Load fictional data','demo-reset','secondary')],
+    ['Blank workspace','Remove all local organization records and obligations and start again.',btn('Start blank','blank','secondary')]
+  ];
+  if(storageProtected)contentRows.unshift(['Unreadable saved backup','The existing stored copy was preserved. Download it as-is before resetting.',btn('Download raw copy','raw-backup','secondary','download')]);
+  content.innerHTML=page('STORAGE & PORTABILITY','Workspace data','This preview keeps non-sensitive labels and references in this browser. It is not encrypted by the app, does not sync, and can be cleared by the browser.')+
+    card('Your local workspace','File choices and exports do not send your records to anyone.',
+      '<ul class="item-list">'+contentRows.map(([title,desc,action])=>'<li class="item-row"><div><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p></div>'+action+'</li>').join('')+'</ul>')+
+    '<div class="notice">'+ic('lock')+'<span>Do not enter taxpayer identifiers, banking details, personal names, or private document links. Backups are also unencrypted.</span></div>';
+}
+function openModal(html){
+  if(!modal.open)closeFocus=document.activeElement;
+  modal.innerHTML=html;
+  if(!modal.open)modal.showModal();
+}
+function closeModal(){
+  if(modal.open)modal.close();
+  draft=null;
+  pendingImport=null;
+}
+modal.addEventListener('close',()=>{
+  if(closeFocus?.isConnected)closeFocus.focus();
+  else if(document.activeElement===document.body)$('#main').focus();
+});
+function modalHead(title,small=''){
+  return '<header class="modal-head"><div><h2 id="modal-title">'+esc(title)+'</h2>'+(small?'<p class="note">'+esc(small)+'</p>':'')+'</div>'+
+    '<button type="button" class="btn secondary icon-btn" data-action="close" aria-label="Close dialog">'+ic('close')+'</button></header>';
+}
+function modalFoot(action,extra=''){
+  return '<footer class="modal-foot">'+extra+btn('Cancel','close','secondary')+'<button class="btn primary" type="submit">'+esc(action)+'</button></footer>';
+}
+function field(name,label,value,limit,extra='',help=''){
+  return '<label>'+esc(label)+'<input name="'+name+'" value="'+esc(value)+'" maxlength="'+limit+'" '+extra+'>'+
+    (help?'<span class="form-help">'+esc(help)+'</span>':'')+'</label>';
+}
+function organizationDialog(o){
+  draft={kind:'organization',current:o||null};
+  openModal('<form id="organization-form">'+modalHead(o?'Edit organization':'Add organization','Only enter a business name or non-sensitive alias.')+
+    '<div class="modal-body"><div class="form-grid">'+field('name','Organization label',o?.name,90,'required placeholder="Example Studio"')+
+    field('jurisdiction','Jurisdiction label',o?.jurisdiction,70,'required placeholder="India, UK, EU, …"','A label only; not a tax registration.')+'</div><p class="note" role="alert" id="form-error"></p></div>'+
+    modalFoot(o?'Save changes':'Add organization',o?btn('Remove','delete-org','ghost danger-text'):'')+'</form>');
+}
+function newEvidence(what=''){
+  return {id:id(),label:what,required:true,checked:false,reference:''};
+}
+function obligationDialog(o){
+  if(!state.entities.length){
+    draft={kind:'need-organization'};
+    openModal('<div>'+modalHead('Create an organization first')+'<div class="modal-body"><p>Every obligation belongs to an organization. Add a non-sensitive label, then create the first obligation.</p></div><footer class="modal-foot">'+btn('Cancel','close','secondary')+btn('Add organization','new-organization','primary','plus')+'</footer></div>');
+    return;
+  }
+  const x=o||{entityId:filters.entity,title:'',type:TYPES[0],period:'',due:'',owner:'',status:'open',source:'',notes:'',evidence:[
+    newEvidence('Books extract'),newEvidence('Supporting records'),newEvidence('Reconciliation notes')
+  ]};
+  draft={kind:'obligation',current:o||null};
+  openModal('<form id="obligation-form">'+modalHead(o?'Review obligation':'Add obligation',o?'Check the evidence and update its readiness.':'Set up a manually verified deadline and evidence list.')+
+    '<div class="modal-body"><div id="readiness-state" class="modal-stat" role="status"></div>'+
+    '<div class="form-grid">'+field('title','Obligation name',x.title,100,'required placeholder="Quarterly records review"')+
+    '<label>Organization<select name="entityId" required>'+opts(orgOptions(),x.entityId,'Choose an organization')+'</select></label>'+
+    '<label>Type<select name="type" required>'+opts(TYPES,x.type)+'</select></label>'+
+    field('period','Tax or review period',x.period,40,'required placeholder="FY / quarter / month"')+
+    '<label>Due date you verified<input type="date" name="due" required min="1900-01-01" max="2200-12-31" value="'+esc(x.due)+'"><span class="form-help">TaxPulse does not verify dates or issue reminders.</span></label>'+
+    field('owner','Owner label',x.owner,80,'placeholder="Reviewer / team alias"')+
+    '<label>Status<select name="status">'+opts(STATUSES.map(s=>[s,STATUS_TEXT[s]]),x.status)+'</select></label>'+
+    field('source','Deadline source or ref.',x.source,240,'placeholder="Official notice or adviser note"','Public citation or non-sensitive reference only.')+
+    '<label class="wide">Review notes<textarea name="notes" maxlength="600" placeholder="Add useful, non-sensitive context.">'+esc(x.notes)+'</textarea></label>'+
+    '</div><section class="evidence-box" aria-labelledby="evidence-title"><div class="page-actions"><h3 id="evidence-title">Evidence requirements</h3>'+btn('Add requirement','evidence-add','ghost','plus')+'</div><p class="note">Checked evidence needs a reference. Required items must be checked to mark ready or closed.</p><div class="evidence-area" id="evidence-rows">'+x.evidence.map(evidenceRow).join('')+'</div></section><p class="note" role="alert" id="form-error"></p></div>'+
+    modalFoot(o?'Save review':'Save obligation',o?btn('Remove','delete-obligation','ghost danger-text'):'')+'</form>');
+  renderReadiness();
+}
+function evidenceRow(e){
+  const tag='e-'+e.id;
+  return '<div class="evidence-row" data-evidence-id="'+esc(e.id)+'">'+
+    '<label for="'+tag+'-name">Item name<input id="'+tag+'-name" data-key="label" required maxlength="100" value="'+esc(e.label)+'" placeholder="Supporting evidence"></label>'+
+    '<label for="'+tag+'-ref">Evidence reference<input id="'+tag+'-ref" data-key="reference" maxlength="240" value="'+esc(e.reference)+'" placeholder="Short label, not a private URL"></label>'+
+    '<button type="button" class="btn secondary icon-btn" data-action="evidence-remove" aria-label="Remove evidence item">'+ic('close')+'</button>'+
+    '<div class="evidence-checks"><label><input type="checkbox" data-key="required" '+(e.required?'checked':'')+'> Required</label><label><input type="checkbox" data-key="checked" '+(e.checked?'checked':'')+'> Checked</label></div></div>';
+}
+function currentEvidence(){
+  const root=$('#evidence-rows');
+  if(!root)return [];
+  return Array.from(root.querySelectorAll('.evidence-row')).map(row=>{
+    const input=k=>$('[data-key="'+k+'"]',row);
+    return {id:row.dataset.evidenceId,label:input('label').value.trim(),reference:input('reference').value.trim(),required:input('required').checked,checked:input('checked').checked};
+  });
+}
+function renderReadiness(){
+  const box=$('#readiness-state');
+  if(!box)return;
+  const r=readiness({evidence:currentEvidence()});
+  const checked=r.done+' of '+r.required+' required evidence items checked.';
+  if(!r.required)box.textContent='Add at least one required evidence item to be able to mark this obligation ready.';
+  else if(r.ready)box.textContent=checked+' You can mark this obligation ready for review.';
+  else box.textContent=checked+' Missing: '+r.missing.map(s=>s||'unnamed item').join(', ')+'.';
+}
+function confirmBox(title,desc,action,onAccept){
+  draft={kind:'confirmation',onAccept};
+  openModal('<form id="confirm-form">'+modalHead(title)+'<div class="modal-body"><p>'+esc(desc)+'</p><p id="form-error" role="alert" class="note"></p></div>'+modalFoot(action)+'</form>');
+}
+function replaceById(items,obj){
+  return items.find(x=>x.id===obj.id)?items.map(x=>x.id===obj.id?obj:x):[...items,obj];
+}
+function loadMode(which){
+  persistReset(which==='demo'?demo():empty(),which==='demo'?'Fictional workspace loaded.':'Blank workspace started.');
+  filters={query:'',entity:'',status:'',window:'',missing:false};
+  handoffEntity='';compareData=null;showMatches=false;compareRun++;
+  go('overview');
+}
+function persistReset(n,msg){
+  const wasProtected=storageProtected;
+  storageProtected=false;
+  try{persist(n);}
+  catch(e){storageProtected=wasProtected;throw e;}
+  say(msg);
+}
+function download(filename,text,mime){
+  const url=URL.createObjectURL(new Blob([text],{type:mime}));
+  const a=document.createElement('a');
+  a.download=filename;
+  a.href=url;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+const allowCsv='text/csv;charset=utf-8';
+document.addEventListener('click',event=>{
+  const el=event.target.closest('[data-action]');
+  if(!el||el.disabled)return;
+  const a=el.dataset.action,i=el.dataset.id;
+  if(a==='new-organization')organizationDialog(null);
+  else if(a==='edit-organization')organizationDialog(state.entities.find(x=>x.id===i));
+  else if(a==='new-obligation')obligationDialog(null);
+  else if(a==='edit-obligation')obligationDialog(state.obligations.find(x=>x.id===i));
+  else if(a==='close')closeModal();
+  else if(a==='clear-filters'){filters={query:'',entity:'',status:'',window:'',missing:false};render();$('#search').focus();}
+  else if(a==='metric'){
+    const k=el.dataset.filter;
+    filters={query:'',entity:'',status:k==='ready'?'ready':'',window:k==='due'?'upcoming':k==='overdue'?'overdue':'',missing:k==='missing'};
+    go('obligations');
+  }else if(a==='evidence-add'){
+    if(currentEvidence().length>=30){say('Limit: 30 evidence items per obligation.');return;}
+    $('#evidence-rows').insertAdjacentHTML('beforeend',evidenceRow(newEvidence()));
+    $('#evidence-rows').lastElementChild.querySelector('input').focus();
+    renderReadiness();
+  }else if(a==='evidence-remove'){
+    const row=el.closest('.evidence-row');
+    row.remove();
+    $('[data-action="evidence-add"]',modal).focus();
+    renderReadiness();
+  }
+  else if(a==='delete-obligation'){
+    const o=draft?.current;
+    if(o)confirmBox('Remove obligation?','This removes the obligation and its checklist from this browser. A previous JSON backup can restore them.','Remove obligation',()=>{
+      persist({...state,obligations:state.obligations.filter(x=>x.id!==o.id)});say('Obligation removed.');
+    });
+  }else if(a==='delete-org'){
+    const org=draft?.current;
+    if(!org)return;
+    if(state.obligations.some(o=>o.entityId===org.id)){$('#form-error').textContent='This organization still has obligations. Move or remove them before deleting it.';return;}
+    confirmBox('Remove organization?','The label will be removed from this browser.','Remove organization',()=>{
+      persist({...state,entities:state.entities.filter(e=>e.id!==org.id)});say('Organization removed.');
+    });
+  }else if(a==='blank'||a==='demo-reset'){
+    const which=a==='blank'?'workspace':'demo';
+    confirmBox(a==='blank'?'Start a blank workspace?':'Load fictional data?','This replaces the current local workspace. Cancel to export a backup first. The original examples can be reloaded later.',a==='blank'?'Start blank':'Load fictional data',()=>loadMode(which));
+  }else if(a==='compare-demo'){
+    compareRun++;
+    $('#compare-form').reset();
+    $('#compare-error').textContent='';
+    compareData=compare(parseRecords(demoCsv('A')),parseRecords(demoCsv('B')));
+    compareSource='Fictional example';showMatches=false;compareOutput();
+  }else if(a==='sample-a'||a==='sample-b')download('taxpulse-example-'+a.slice(-1)+'.csv',demoCsv(a==='sample-a'?'A':'B'),allowCsv);
+  else if(a==='compare-export'&&compareData)download('taxpulse-exceptions-'+localDate()+'.csv',csv(exceptionRows(compareData)),allowCsv);
+  else if(a==='handoff-export')download('taxpulse-handoff-'+localDate()+'.csv',csv(handoffRows(state,selectObligations(state,{entity:handoffEntity}))),allowCsv);
+  else if(a==='print')window.print();
+  else if(a==='backup-export')download('taxpulse-backup-'+localDate()+'.json',JSON.stringify(state,null,2),'application/json');
+  else if(a==='raw-backup'){
+    try{const raw=localStorage.getItem(KEY);if(raw!==null)download('taxpulse-unreadable-backup.json',raw,'application/json');}
+    catch{say('Raw copy is not available.');}
+  }
+});
+content.addEventListener('input',event=>{
+  if(event.target.id==='search'){filters.query=event.target.value;renderFiltered();}
+});
+content.addEventListener('change',async event=>{
+  const el=event.target;
+  if(el.id==='entity-filter'){filters.entity=el.value;renderFiltered();}
+  else if(el.id==='status-filter'){filters.status=el.value;renderFiltered();}
+  else if(el.id==='window-filter'){filters.missing=el.value==='missing';filters.window=filters.missing?'':el.value;renderFiltered();}
+  else if(el.id==='handoff-filter'){handoffEntity=el.value;handoff();$('#handoff-filter').focus();}
+  else if(el.id==='show-matches'){showMatches=el.checked;compareOutput();$('#show-matches').focus();}
+  else if(el.id==='file-a'||el.id==='file-b'){
+    compareRun++;
+    compareData=null;
+    compareSource='';
+    $('#compare-error').textContent='';
+    compareOutput();
+  }
+  else if(el.id==='backup-file'){
+    const file=el.files[0];
+    if(!file)return;
+    try{
+      if(file.size>2_000_000)throw Error('The backup is over the 2 MB limit.');
+      const next=parseBackup(await file.text());
+      if(el.isConnected&&view==='data'){
+        pendingImport=next;
+        confirmBox('Restore this backup?',next.entities.length+' organizations and '+next.obligations.length+' obligations will replace the current workspace. Dates remain user entered.','Restore backup',()=>{
+          persistReset(pendingImport,'Workspace restored.');handoffEntity='';filters={query:'',entity:'',status:'',window:'',missing:false};
+        });
+      }
+    }catch(e){say(e.message);}
+    el.value='';
+  }
+});
+modal.addEventListener('input',event=>{
+  if(event.target.closest('.evidence-row'))renderReadiness();
+});
+modal.addEventListener('submit',event=>{
+  const form=event.target;
+  event.preventDefault();
+  const data=Object.fromEntries(new FormData(form));
+  const previousKind=draft?.kind;
+  try{
+    if(form.id==='organization-form'){
+      const original=draft?.current;
+      const organization={id:original?.id||id(),name:data.name,jurisdiction:data.jurisdiction};
+      persist({...state,entities:replaceById(state.entities,organization)});
+      say(original?'Organization updated.':'Organization added.');
+      if(!original&&state.entities.length===1&&view!=='organizations'){
+        filters.entity=organization.id;
+        obligationDialog(null);
+        return;
+      }
+    }else if(form.id==='obligation-form'){
+      const original=draft?.current;
+      const obligation={...data,id:original?.id||id(),evidence:currentEvidence()};
+      persist({...state,obligations:replaceById(state.obligations,obligation)});
+      say(original?'Review saved.':'Obligation added.');
+    }else if(form.id==='confirm-form'&&previousKind==='confirmation'){
+      draft.onAccept();
+    }else return;
+    closeModal();
+    render();
+  }catch(e){const error=$('#form-error');if(error)error.textContent=e.message;else say(e.message);}
+});
+content.addEventListener('submit',async event=>{
+  if(event.target.id!=='compare-form')return;
+  event.preventDefault();
+  const a=$('#file-a').files[0],b=$('#file-b').files[0],error=$('#compare-error');
+  if(!a||!b)return;
+  const cursor=++compareRun;
+  try{
+    if(a.size>2_000_000||b.size>2_000_000)throw Error('Each CSV must be under 2 MB.');
+    const [A,B]=await Promise.all([a.text(),b.text()]);
+    if(cursor!==compareRun||!error.isConnected)return;
+    let pa,pb;
+    try{pa=parseRecords(A);}catch(e){throw Error('A: '+e.message);}
+    try{pb=parseRecords(B);}catch(e){throw Error('B: '+e.message);}
+    compareData=compare(pa,pb);showMatches=false;compareSource='Local files, not saved';
+    error.textContent='';compareOutput();
+  }catch(e){if(cursor!==compareRun)return;error.textContent=e.message;compareData=null;compareOutput();}
+});
+modal.addEventListener('cancel',()=>{draft=null;pendingImport=null;});
+onHash();

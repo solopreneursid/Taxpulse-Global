@@ -8,6 +8,10 @@
   },
   "scripts": {
     "test": "node --test",
-    "dev": "node scripts/preview.mjs"
+    "dev": "node scripts/preview.mjs",
+    "start": "node readiness/scripts/preview.mjs",
+    "dev:readiness": "node readiness/scripts/preview.mjs",
+    "test:readiness": "node --test \"readiness/tests/*.test.mjs\"",
+    "build:readiness": "node readiness/scripts/build.mjs"
   }
 }

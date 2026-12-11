@@ -5,3 +5,6 @@ node_modules/
 wrangler.jsonc
 dist-rebuild/
 dist-hatchable/
+
+# TaxPulse readiness static build (source is under readiness/app/)
+/dist-readiness/
