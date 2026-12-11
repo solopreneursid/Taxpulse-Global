@@ -1,0 +1,10 @@
+.gst-scope,.gst-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;margin:1rem 0}
+.gst label{display:grid;gap:.35rem;min-width:0}
+.gst label input,.gst label select{min-width:0;width:100%}
+.gst .bulk-file .note,.gst td,.gst .gst-totals code{overflow-wrap:anywhere}
+.gst .gst-actions,.gst-totals,.gst-table-control{margin-block:1rem}
+.gst .gst-table-control{max-width:18rem}
+.gst .gst-totals summary{cursor:pointer;font-weight:650}
+.gst [hidden]{display:none!important}
+@media(max-width:750px){.gst-scope,.gst-map{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:460px){.gst-scope,.gst-map{grid-template-columns:minmax(0,1fr);}.gst .gst-actions{justify-content:stretch;}.gst .gst-actions>*{flex:1 1 auto;}}

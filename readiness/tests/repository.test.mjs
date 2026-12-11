@@ -13,7 +13,7 @@ test('repository build is an isolated static preview with exact asset digests',a
  try{
    const m=buildReadiness(dir);
    assert.equal(m.scope,'readiness-preview-only');
-   assert.ok(m.files['index.html']&&m.files['payouts.mjs']&&m.files['replay.mjs']&&m.files['rollover.mjs']);
+   assert.ok(m.files['index.html']&&m.files['payouts.mjs']&&m.files['replay.mjs']&&m.files['rollover.mjs']&&m.files['gst-review.mjs']&&m.files['gst-worker.mjs']);
    assert.ok(!Object.keys(m.files).some(n=>n.includes('wc')||n.endsWith('.json')));
    for(const [name,v] of Object.entries(m.files)){
      const bytes=await readFile(join(dir,name));
@@ -34,6 +34,11 @@ test('preview serves the new app and its modules without exposing legacy data or
    const html=await home.text();
    assert.match(html,/<title>TaxPulse Global \| Tax readiness workspace<\/title>/);
    assert.match(html,/data-nav="rollover"/);
+   assert.match(html,/data-nav="gst"/);
+   const worker=await fetch(base+'/gst-worker.mjs');
+   assert.match(worker.headers.get('content-security-policy'),/connect-src 'none'/);
+   assert.match(worker.headers.get('content-type'),/text\/javascript/);
+   assert.equal(worker.status,200);await worker.arrayBuffer();
    for(const [,path] of html.matchAll(/(?:href|src)="\.\/([a-z.-]+)"/g)){
      const f=await fetch(base+'/'+path);assert.equal(f.status,200,path);await f.arrayBuffer();
    }
