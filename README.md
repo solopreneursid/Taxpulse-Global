@@ -20,6 +20,7 @@ The historical development command, `npm run dev`, remains unchanged for compati
 ## What works
 
 - **Readiness dashboard:** organizations, manually entered dates, evidence checklists, readiness validation, and a filterable work queue.
+- **Bulk CSV:** reconcile two source files using configurable column maps, exact amount comparison, and paged results in a local background worker. See [large-file limits and verification](readiness/BULK-CSV.md).
 - **Compare Records:** exact comparison of two standardized CSV files; reports missing, mismatched and ambiguous records with source positions.
 - **Review Replay:** compare two revisions for the same organization and period. Flag changes, record a disposition, and export the result with source positions and optional file hashes. A file hash proves which bytes were compared, not official provenance.
 - **Payout Explainer:** compare supplied settlement and bank records using exact amounts, reference and currency. No tax determination, exchange-rate lookup, proof of deposit, or live provider connection.
@@ -30,7 +31,7 @@ The historical development command, `npm run dev`, remains unchanged for compati
 
 ## Source data and release boundaries
 
-Use fictional or de-identified samples only. The regression tests exercise the same fictional cases included in the UI and additional edge cases; they are not customer validation or statutory acceptance. Source data stays in the browser. Local workspace records are not an encrypted vault. Review Replay and Payout Explainer notes are session-only unless exported.
+Use only authorized files on a trusted device. The regression tests exercise the same fictional cases included in the UI and additional edge cases; they are not customer validation or statutory acceptance. Bulk CSV files stay in browser memory and are not stored on the site. Local workspace records are not an encrypted vault. Do not share exported data outside your authorized workflow. Review Replay and Payout Explainer notes are session-only unless exported.
 
 The static preview build has no database, background jobs, portal credentials, tax rules or live payments. No connector or accountant advice is bundled. Do not switch a live route or activate legacy tax calculations based on these checks. Keep the legacy deployment and the new private preview separate until a rollback and release review is complete.
 
