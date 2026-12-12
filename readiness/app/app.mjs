@@ -161,8 +161,10 @@ function overview(){
   const records=scoped(),s=summary(records);
   const active=selectObligations(records).filter(o=>o.status!=='closed');
   const rows=active.slice(0,5);
-  const action=btn('Add obligation','new-obligation','primary','plus');
-  const notice=state.mode==='demo'?'<div class="notice demo-notice">'+ic('alert')+'<p><strong>Sample data.</strong> These organizations and dates are fictional.</p>'+btn('Start blank','blank','secondary')+'</div>':'';
+  const first=!state.entities.length&&!storageIssue;
+  const action=first?btn('Add organization','new-organization','primary','plus'):btn('Add obligation','new-obligation','primary','plus');
+  const notice=state.mode==='demo'?'<div class="notice demo-notice">'+ic('alert')+'<p><strong>Fictional workspace.</strong> Start blank before working with your own records.</p>'+btn('Start blank','blank','secondary')+'</div>':
+    first?'<div class="notice demo-notice">'+ic('folder')+'<p><strong>Your workspace is empty.</strong> Add an organization to start, or explore separately with fictional data.</p>'+btn('Load fictional data','demo-reset','secondary')+'</div>':'';
   const workshop='<section class="review-tools-panel" aria-labelledby="overview-workshop"><div><span class="eyebrow">REVIEW TOOLS</span><h2 id="overview-workshop">Work with your records</h2></div>'+link('Explore use cases','use-cases','secondary','lab')+'<nav class="flow-strip" aria-label="Review tool shortcuts">'+flow('countries','book','Country review','Choose a country-specific file review.')+flow('replay','replay','Review Replay','Find what changed after review.')+flow('payouts','payout','Payout Explainer','Break down a deposit difference.')+flow('bulk','data','Bulk CSV','Map and reconcile large exports.')+flow('responses','alert','Response Inbox','Review rejected or unclear responses.')+'</nav></section>';
   const queue=scopeBadge()+' · Showing '+rows.length+' of '+active.length+' active obligation'+(active.length===1?'':'s')+', soonest due first.';
   const countryBanner='<div class="notice country-scope-bar"><div><strong>'+esc(scopeBadge())+'</strong><span> '+(pack()?'Review tools for '+esc(pack().country)+'. Workspace records follow the country view.':activeScope===OTHER?'Track any jurisdiction without enabling a local tax workflow.':'One view for every organization.')+'</span></div>'+(pack()?link(pack().title,pack().route,'secondary','book'):'')+'</div>';

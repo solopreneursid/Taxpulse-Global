@@ -48,6 +48,14 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     errors, requests = [], []
     desktop.on("request", lambda req: requests.append((req.method, req.url)))
     first, stale = desktop.new_page(), desktop.new_page()
+    visit(first, "overview")
+    expect(first.get_by_text("Your workspace is empty.")).to_be_visible()
+    expect(first.get_by_text("Fictional workspace.", exact=True)).not_to_be_visible()
+    expect(action(first, "new-organization")).to_be_visible()
+    action(first, "demo-reset").click()
+    expect(first.get_by_role("heading", name="Load fictional data?")).to_be_visible()
+    first.get_by_role("button",name="Cancel").click()
+    assert raw(first) is None
     for page in (first, stale):
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         visit(page, "organizations")
@@ -69,6 +77,10 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     submit(first)
     expect(first.get_by_text("Fictional quarterly close", exact=True)).to_be_visible()
 
+    visit(first, "handoff")
+    with first.expect_download() as handoff_event:
+        action(first, "handoff-export").click()
+    assert "Fictional quarterly close" in handoff_event.value.path().read_text()
     visit(first, "data")
     action(first, "backup-export").click()
     first.get_by_label("Backup passphrase").fill(PHRASE)

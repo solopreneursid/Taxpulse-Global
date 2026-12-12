@@ -102,3 +102,14 @@ test('workspace changes do not pretend to save when storage or safe locking is u
   await assert.rejects(noLocks.save(empty()),/To save safely/);
   assert.equal(fixture.storage.getItem(KEY),null);
 });
+
+test('new browsers start empty; existing fictional or saved workspaces are not reset', () => {
+  assert.deepEqual(testStorage().newStore().load(), {state:empty(),issue:''});
+  const sample=demo('2026-12-12');
+  for (const workspace of [sample,snapshot]) {
+    const before=JSON.stringify(workspace);
+    const fixture=testStorage(before), app=fixture.newStore();
+    assert.deepEqual(app.load(),{state:workspace,issue:''});
+    assert.equal(fixture.storage.getItem(KEY),before);
+  }
+});

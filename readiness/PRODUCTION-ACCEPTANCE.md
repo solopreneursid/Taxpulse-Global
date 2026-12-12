@@ -1,6 +1,6 @@
 # TaxPulse Global: production acceptance for pre-filing review
 
-**Status: release candidate only.** Keep the public workspace in beta. The
+**Status: release candidate only.** Workflow-specific qualification is still open. Existing public review scope and its redacted-file guard may ship reliability updates without activating additional capabilities. The
 release target is pre-filing review, not tax advice, statutory
 calculation, filing, or automatic submission. Retain all six country packs.
 Qualify a named workflow and a named export format at a time, not a country

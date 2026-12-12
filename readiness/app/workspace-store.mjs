@@ -1,4 +1,4 @@
-import {KEY, demo, parseBackup, validate} from './model.mjs';
+import {KEY, empty, parseBackup, validate} from './model.mjs';
 
 const readFailed = 'This browser did not let TaxPulse read its storage. Reload with browser storage enabled before saving. File review tools still work.';
 const writeFailed = 'Could not save to this browser. Nothing was replaced. Free space or enable storage, then retry.';
@@ -9,13 +9,13 @@ export function createWorkspaceStore(getStorage, getLocks) {
   return {
     load() {
       try { raw = getStorage().getItem(KEY); }
-      catch { return {state: demo(), issue: readFailed}; }
+      catch { return {state: empty(), issue: readFailed}; }
       loaded = true;
-      if (raw === null) return {state: demo(), issue: ''};
+      if (raw === null) return {state: empty(), issue: ''};
       try { return {state: parseBackup(raw), issue: ''}; }
       catch {
         protectedCopy = true;
-        return {state: demo(), issue: 'Your unreadable workspace was preserved. Download its raw copy under Workspace data before resetting or restoring.'};
+        return {state: empty(), issue: 'Your unreadable workspace was preserved. Download its raw copy under Workspace data before resetting or restoring.'};
       }
     },
     get protectedCopy() { return protectedCopy; },
