@@ -17,8 +17,8 @@ export function closeGST(){cleanup();cleanup=()=>{};}
 export function renderGST(root){
  closeGST();
  root.innerHTML='<div class="gst bulk"><header class="page-head"><div><p class="eyebrow">INDIA · PRIVATE PREVIEW</p><h1>GST Review</h1><p class="subtitle">Compare GSTR-2B with your purchase register, or see what changed in a revised statement.</p></div></header>'+
-  '<p class="notice bulk-privacy"><strong>Files stay on this device.</strong> This tool compares source records. It does not determine tax credit eligibility or submit filings.</p>'+
-  '<section class="panel"><div class="panel-head"><div><h2>1. Choose what to review</h2><p class="note">Use one recipient GSTIN and reporting period. Up to 24 MiB and 50,000 records per file. Use a current desktop browser.</p></div></div>'+
+  '<p class="notice bulk-privacy"><strong>Files and results stay in this browser tab.</strong> TaxPulse does not upload them. Leaving GST Review or clearing it discards them from the tool. CSVs you download remain on your device and can contain sensitive data. This tool does not determine tax credit eligibility or submit filings.</p>'+
+  '<section class="panel"><div class="panel-head"><div><h2>1. Choose what to review</h2><p class="note">Use one recipient GSTIN and reporting period. Up to 24 MiB and 50,000 records per file, whichever limit comes first. Use a current desktop browser. Compare one complete statement at a time.</p></div></div>'+
   '<div class="panel-in"><fieldset class="bulk-fieldset" data-setup><div class="gst-scope"><label>Review type<select data-mode>'+options([['books','GSTR-2B vs purchase register'],['revision','Earlier vs revised GSTR-2B']],'books')+'</select></label>'+
   '<label>Recipient GSTIN<input data-recipient type="text" maxlength="15" autocomplete="off" spellcheck="false" placeholder="15-character GSTIN"></label><label>Reporting period<input data-period type="text" maxlength="7" autocomplete="off" placeholder="YYYY-MM"></label></div>'+
   '<div class="bulk-split"><div class="bulk-file"><label>First GSTR-2B statement (JSON)<input type="file" data-a accept=".json,application/json"></label><p class="note" data-a-name>No file selected.</p></div>'+
@@ -27,7 +27,7 @@ export function renderGST(root){
   '<label>Encoding<select data-encoding>'+options([['utf-8','UTF-8'],['windows-1252','Windows-1252']],'utf-8')+'</select></label>'+
   '<label>Amount format<select data-format>'+options([['india','12,34,567.89'],['dot','1,234,567.89'],['comma','1.234.567,89']],'india')+'</select></label></div>'+
   '<p class="note" data-preset-note hidden>Choose the India Purchase Register table as CSV. If supplied as Excel, save the register sheet as UTF‑8 CSV without changing invoice IDs. This preset compares B2B invoices only; it does not check invoice gross because this layout does not supply it.</p><p class="note" role="status" data-mapping-note>Choose a CSV or TSV to map its columns. Use one row per document. Enter zero explicitly for unused tax columns.</p><div class="gst-map" data-map></div></div>'+
-  '<details class="bulk-help"><summary>Supported documents and how matches work</summary><p>Supports B2B invoices, credit and debit notes, plus their amendments in the revision comparison. Amendments stay in manual review when comparing with books. Use invoice or note numbers exactly as exported, including leading zeroes. Source totals are as supplied, not eligible credit. Unsupported or rejected records are flagged; an identical result only covers the fields being compared.</p><p>Dates: DD-MM-YYYY or YYYY-MM-DD. Register type: INV, CRN or DBN. If you do not map a recipient or period column, you certify the register scope yourself.</p></details></fieldset>'+
+  '<details class="bulk-help"><summary>Supported documents and how matches work</summary><p>Supports B2B invoices, credit and debit notes, plus their amendments in the revision comparison. Amendments stay in manual review when comparing with books. Use invoice or note numbers exactly as exported, including leading zeroes. Source totals are as supplied, not eligible credit. Unsupported or rejected records are flagged. When a rejected row has a readable document reference, any related records are held for review rather than matched. An identical result only covers the fields being compared.</p><p>Dates: DD-MM-YYYY or YYYY-MM-DD. Register type: INV, CRN or DBN. If you do not map a recipient or period column, you certify the register scope yourself.</p></details></fieldset>'+
   '<div class="page-actions gst-actions"><button class="btn primary" type="button" data-run>Compare files</button><button class="btn secondary" type="button" data-example>Try a synthetic example</button><button class="btn secondary" type="button" data-clear>Clear files and results</button></div>'+
   '<p class="note" role="status" data-status></p><p class="notice danger" role="alert" hidden data-error></p></div></section>'+
   '<section class="panel" hidden data-results><div class="panel-head"><div><h2>2. Review the findings</h2><p class="note" data-coverage></p></div></div><div class="panel-in">'+
@@ -50,11 +50,17 @@ export function renderGST(root){
    run.disabled=busy||!a||!b||(mode.value==='books'&&(!headers||!mapped));
    sample.disabled=busy;dl.disabled=exporting;clear.textContent=busy?'Cancel and clear':'Clear files and results';
  }
- function invalidate(){pendingExample=false;runId=0;viewId=0;exportId=0;exporting=false;result.hidden=true;q('[data-rows]').replaceChildren();q('[data-sources]').replaceChildren();q('[data-totals]').replaceChildren();setError('');status.textContent='';}
+ function invalidate(){
+   pendingExample=false;runId=0;viewId=0;exportId=0;exporting=false;result.hidden=true;
+   worker?.postMessage({type:'drop'});
+   for(const href of urls)URL.revokeObjectURL(href);
+   urls.clear();
+   for(const name of ['rows','sources','totals','coverage','counts','page'])q('[data-'+name+']').replaceChildren();
+   setError('');status.textContent='';
+ }
  function reset(){
    worker?.terminate();worker=null;a=b=headers=null;busy=false;inspection=0;
-   for(const href of urls)URL.revokeObjectURL(href);
-   urls.clear();aIn.value=bIn.value=rIn.value=pIn.value='';
+   aIn.value=bIn.value=rIn.value=pIn.value='';
    q('[data-a-name]').textContent=q('[data-b-name]').textContent='No file selected.';
    q('[data-map]').replaceChildren();
    q('[data-mapping-note]').textContent='Choose a CSV or TSV to map its columns. Use one row per document. Enter zero explicitly for unused tax columns.';
