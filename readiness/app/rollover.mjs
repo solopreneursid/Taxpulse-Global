@@ -36,30 +36,31 @@ export function createRollover(state, input, newId) {
 let organization='', from='', destination='', copy=false, selected=new Set(), dates=new Map();
 const opts=(arr,current,placeholder)=>'<option value="">'+escape(placeholder)+'</option>'+arr.map(([id,label])=>'<option value="'+escape(id)+'"'+(current===id?' selected':'')+'>'+escape(label)+'</option>').join('');
 
-export function renderRollover(root,{getState,save,go,makeId,notify}){
+export function renderRollover(root,{getState,getOrganizations,scopeName,save,go,makeId,notify}){
   const state=getState();
-  if(!state.entities.some(o=>o.id===organization)){organization='';from='';selected=new Set();dates=new Map();}
+  const options=getOrganizations?getOrganizations():state.entities;
+  if(!options.some(o=>o.id===organization)){organization='';from='';selected=new Set();dates=new Map();}
   const periods=[...new Set(state.obligations.filter(o=>o.entityId===organization).map(o=>o.period))].sort();
   if(!periods.includes(from)){from='';selected=new Set();dates=new Map();}
   const sources=state.obligations.filter(o=>o.entityId===organization&&o.period===from).sort((a,b)=>a.title.localeCompare(b.title));
   root.innerHTML='<header class="page-head"><div><p class="eyebrow">PERIOD CLOSE</p><h1>Close Rollover</h1><p class="subtitle">Start the next close from a checklist you already use. New dates are entered by you, and previous evidence and decisions stay in the original period.</p></div></header>'+
     '<div class="notice"><strong>Copies structure only.</strong><span>Obligation name, type and checklist labels are copied. Evidence references, checks, status, notes and deadline sources are reset.</span></div>'+
-    '<section class="panel rollover"><div class="panel-head"><div><h2>Choose the source and the next period</h2><p class="note">Nothing changes until you create the new draft obligations.</p></div></div>'+
-    '<form class="panel-in" id="rollover-form"><div class="form-grid"><label>Organization<select id="rollover-org">'+opts(state.entities.map(o=>[o.id,o.name]),organization,'Select an organization')+'</select></label>'+
+    '<section class="panel rollover"><div class="panel-head"><div><h2>Choose the source and the next period</h2><p class="note">'+escape(scopeName||'All countries')+' · Nothing changes until you create the new draft obligations.</p></div></div>'+
+    '<form class="panel-in" id="rollover-form"><div class="form-grid"><label>Organization<select id="rollover-org">'+opts(options.map(o=>[o.id,o.name+' · '+o.jurisdiction]),organization,'Select an organization')+'</select></label>'+
     '<label>Source period<select id="rollover-from"'+(!periods.length?' disabled':'')+'>'+opts(periods.map(p=>[p,p]),from,'Select a period')+'</select></label>'+
     '<label>New period label<input id="rollover-destination" type="text" maxlength="40" value="'+escape(destination)+'" placeholder="Example: January 2027" required></label>'+
     '<label class="rollover-owner"><input id="rollover-owner" type="checkbox"'+(copy?' checked':'')+'> Copy owner labels</label></div>'+
     '<div class="rollover-sources">'+(sources.length?'<h3>Select obligations and enter new dates</h3><div class="rollover-rows">'+sources.map(o=>
       '<div class="rollover-row"><label class="rollover-choice"><input type="checkbox" data-roll-select="'+escape(o.id)+'"'+(selected.has(o.id)?' checked':'')+'><span><strong>'+escape(o.title)+'</strong><small>'+escape(o.type)+' · '+o.evidence.length+' evidence item'+(o.evidence.length===1?'':'s')+'</small></span></label>'+
       '<label>New due date for '+escape(o.title)+'<input type="date" data-roll-date="'+escape(o.id)+'" value="'+escape(dates.get(o.id)||'')+'" min="1900-01-01" max="2200-12-31"'+(selected.has(o.id)?' required':' disabled')+'></label></div>').join('')+'</div>':
-      '<p class="note rollover-empty">'+(state.entities.length?'Choose an organization and an existing period to see its obligations.':'Create an organization and at least one obligation before using rollover.')+'</p>')+
+      '<p class="note rollover-empty">'+(options.length?'Choose an organization and an existing period to see its obligations.':'There are no organizations in this country view.')+'</p>')+
     '</div><p class="rollover-error" role="alert" hidden></p><p class="note rollover-selection" aria-live="polite"></p>'+
     '<div class="page-actions"><button class="btn primary" type="submit">Create new draft obligations</button><a class="btn secondary" href="#obligations">View obligations</a></div></form></section>';
   const q=(s)=>root.querySelector(s);
   const form=q('#rollover-form');
   const error=q('.rollover-error');
   const update=()=>{q('.rollover-selection').textContent=selected.size+' selected. Verify each new date independently.';form.querySelector('[type=submit]').disabled=!selected.size;};
-  const resetSelection=()=>{selected=new Set();dates=new Map();renderRollover(root,{getState,save,go,makeId,notify});};
+  const resetSelection=()=>{selected=new Set();dates=new Map();renderRollover(root,{getState,getOrganizations,scopeName,save,go,makeId,notify});};
   q('#rollover-org').addEventListener('change',e=>{organization=e.target.value;from='';resetSelection();});
   q('#rollover-from').addEventListener('change',e=>{from=e.target.value;resetSelection();});
   q('#rollover-destination').addEventListener('input',e=>destination=e.target.value);

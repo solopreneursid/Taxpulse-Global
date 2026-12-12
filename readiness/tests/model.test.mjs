@@ -15,9 +15,9 @@ test('requires real calendar dates and compares calendar days across DST',()=>{
 
 test('baseline summary counts active items only and filters by due window, owner and organization',()=>{
   const D='2026-12-11', w=demo(D);
-  assert.deepEqual(summary(w,D),{overdue:1,due:3,ready:1,missing:8,active:5});
+  assert.deepEqual(summary(w,D),{overdue:1,due:6,ready:1,missing:13,active:8});
   assert.deepEqual(selectObligations(w,{today:D,window:'overdue'}).map(x=>x.id),['sample-b']);
-  assert.equal(selectObligations(w,{today:D,window:'upcoming'}).length,3);
+  assert.equal(selectObligations(w,{today:D,window:'upcoming'}).length,6);
   assert.equal(selectObligations(w,{query:'meera',entity:'saffron'}).length,2);
   assert.equal(selectObligations(w,{status:'closed'})[0].id,'sample-f');
 });

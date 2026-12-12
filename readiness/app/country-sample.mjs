@@ -15,5 +15,5 @@ export function countryExample(id){
    const data=p.boxes?Object.keys(p.boxes).map((key,j)=>[key,samples[id][i][j]].join(',')):samples[id][i];
    return new File([[columnsFor(p,side).join(','),...data].join('\n')],'fictional-'+id+'-'+side+'.csv',{type:'text/csv'});
  });
- return {a:pair[0],b:pair[1],options:{pack:id,entity,period,basis:'cash',salesBasis:'inclusive',confirmed:true}};
+ return {a:pair[0],b:pair[1],options:{pack:id,entity,period,...Object.fromEntries((p.scopeFields||[]).map(f=>[f.option,f.choices[0][0]])),confirmed:true}};
 }

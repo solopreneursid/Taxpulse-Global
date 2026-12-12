@@ -1,4 +1,4 @@
-import {PACKS,countryCards,columnsFor} from './country-packs.mjs';
+import {PACKS,countryCards,countryDisplay,columnsFor} from './country-packs.mjs';
 import {LIMIT_BYTES,PAGE,labels,resultLabel,templateCSV} from './country-review.mjs';
 import {countryExample} from './country-sample.mjs';
 
@@ -17,26 +17,26 @@ const fileInput=(p,id)=>{
  (p.kind==='status'?'':'<label>Amount style<select data-country-format="'+id+'">'+selectOptions([['dot','1,234.56'],['comma','1.234,56']])+'</select></label>')+'</div>'+
  '<button class="btn secondary" type="button" data-country-template="'+id+'">Download '+e(starterOpts(id).toLowerCase())+' file template</button></div>';
 };
-export function renderCountries(root){
+export function renderCountries(root,selected){
  closeCountry();
  root.innerHTML='<div class="country"><header class="page-head"><div><p class="eyebrow">TAXPULSE GLOBAL · PRIVATE PREVIEW</p><h1>Country review</h1><p class="subtitle">Start with one business and period. Choose the review that fits your records.</p></div></header>'+
- '<section class="country-grid" aria-label="Country workspaces">'+countryCards.map(({country,id,route,title,detail})=>'<a class="country-card" href="#'+e(route)+'"><span class="country-place"><span class="country-code">'+e(id.toUpperCase())+'</span>'+e(country)+'</span><strong>'+e(title)+'</strong><span>'+e(detail)+'</span></a>').join('')+'</section>'+
+ '<section class="country-grid" aria-label="Country workspaces">'+countryCards.map(pack=>{const {id,route,title,detail}=pack;return '<a class="country-card'+(id===selected?' country-card-selected':'')+'" href="#'+e(route)+'"><span class="country-place"><span class="country-code">'+e(id.toUpperCase())+'</span>'+e(countryDisplay(pack))+(id===selected?' <span class="country-focus">Current view</span>':'')+'</span><strong>'+e(title)+'</strong><span>'+e(detail)+'</span></a>'}).join('')+'</section>'+
  '<p class="notice country-boundary">These are file review tools. No filing or tax determinations. Country workflows are available for preview, not qualified for live use.</p></div>';
 }
 export function renderCountry(root,id){
  closeCountry();
- const p=PACKS[id];
- root.innerHTML='<div class="country bulk"><header class="page-head"><div><p class="eyebrow">'+e(p.country)+' · PRIVATE PREVIEW</p><h1>'+e(p.title)+'</h1><p class="subtitle">'+e(p.detail)+'</p></div><a class="btn secondary" href="#countries">All countries</a></header>'+
+ const p=PACKS[id],fields=p.scopeFields||[];
+ root.innerHTML='<div class="country bulk"><header class="page-head"><div><p class="eyebrow">'+e(countryDisplay(p))+' · PRIVATE PREVIEW</p><h1>'+e(p.title)+'</h1><p class="subtitle">'+e(p.detail)+'</p></div><a class="btn secondary" href="#countries">All countries</a></header>'+
  '<p class="notice bulk-privacy"><strong>Local file review.</strong> Files are not uploaded. This tool compares records as supplied and does not file or determine tax. No native portal import.</p>'+
  '<section class="panel"><div class="panel-head"><div><h2>1. Choose your files</h2><p class="note">Up to 25,000 data rows and 12 MiB per file. Use the templates and enter the same entity and reporting period for both.</p></div></div>'+
  '<div class="panel-in"><fieldset class="bulk-fieldset country-setup" data-country-setup><div class="country-scope"><label>Entity label<input maxlength="60" autocomplete="off" data-country-entity placeholder="Example: Acme accounts"></label>'+
  '<label>Reporting period<input maxlength="60" autocomplete="off" data-country-period placeholder="Example: 2026-Q3"></label>'+
- (id==='au'?'<label>GST accounting basis<select data-country-basis>'+selectOptions([['','Select basis'],['cash','Cash'],['accrual','Accrual']])+'</select></label><label>G1 sales amounts<select data-country-sales-basis>'+selectOptions([['','Select convention'],['inclusive','GST-inclusive'],['exclusive','GST-exclusive']])+'</select></label>':'')+'</div>'+
+ fields.map(f=>'<label>'+e(f.label)+'<select data-country-extra="'+e(f.key)+'">'+selectOptions([['','Select'],...f.choices])+'</select></label>').join('')+'</div>'+
  '<div class="bulk-split">'+fileInput(p,'a')+fileInput(p,'b')+'</div><label class="country-confirm"><input type="checkbox" data-country-confirm> I checked that both files use the same entity, period, and reporting basis.</label></fieldset>'+
  '<details class="bulk-help"><summary>Prepare compatible files</summary><p>'+e(p.guide)+'</p><p>The first row must contain the template headers. Extra columns are ignored, except optional <code>entity</code>, <code>period</code> and <code>currency</code>, which must match this review if present. Currency: '+e(p.currency)+'. '+
- (id==='au'?'Optional <code>basis</code> and <code>sales_basis</code> columns are also checked. ':'')+
- (id==='fr'?'Use <code>invoice</code> or <code>credit note</code>, and a platform status such as <code>Déposée</code>, <code>Rejetée</code> or <code>Refusée</code>. Unknown statuses are flagged. ':'')+
- (id==='us'?'Use <code>sale</code> or <code>refund</code>, delivery state <code>CA</code>, and <code>marketplace</code> or <code>direct</code> for seller channel. Supply separate numeric sales and tax values. ':'')+
+ (fields.length?'Optional '+fields.map(f=>'<code>'+e(f.key)+'</code>').join(' and ')+' columns are also checked. ':'')+
+ (p.kind==='status'?'Use <code>invoice</code> or <code>credit note</code>, and a platform status such as <code>Déposée</code>, <code>Rejetée</code> or <code>Refusée</code>. Unknown statuses are flagged. ':'')+
+ (p.kind==='marketplace'?'Use <code>sale</code> or <code>refund</code>, delivery state <code>'+e(p.deliveryState)+'</code>, and <code>marketplace</code> or <code>direct</code> for seller channel. Supply separate numeric sales and tax values. ':'')+
  'Keep reference values as text in your spreadsheet. For a report workbook, copy only the required fields into the matching CSV template.</p><p>'+p.sources.map(s=>'<a href="'+e(s.url)+'" target="_blank" rel="noopener noreferrer">'+e(s.label)+'</a>').join(' · ')+'</p></details>'+
  '<div class="page-actions country-actions"><button class="btn primary" type="button" data-country-run>Compare files</button><button class="btn secondary" type="button" data-country-example>Try a synthetic example</button><button class="btn secondary" type="button" data-country-clear>Clear files and results</button></div>'+
  '<p class="note" role="status" data-country-note></p><p class="notice danger" role="alert" data-country-error hidden></p></div></section>'+
@@ -53,7 +53,7 @@ export function renderCountry(root,id){
  const fail=x=>{error.textContent=x;error.hidden=!x;};
  function controls(){
    setup.disabled=busy;example.disabled=busy;
-   run.disabled=busy||!files.a||!files.b||!q('confirm').checked||!q('entity').value.trim()||!q('period').value.trim()||(id==='au'&&(!q('basis').value||!q('sales-basis').value));
+   run.disabled=busy||!files.a||!files.b||!q('confirm').checked||!q('entity').value.trim()||!q('period').value.trim()||fields.some(f=>!field('extra',f.key).value);
    q('export').disabled=!ready||exporting;
    clear.textContent=busy?'Cancel and clear':'Clear files and results';
  }
@@ -69,7 +69,7 @@ export function renderCountry(root,id){
    for(const side of ['a','b']){
      field('file',side).value='';field('filename',side).textContent='No file selected.';
    }
-   if(id==='au')q('basis').value=q('sales-basis').value='';
+   for(const f of fields)field('extra',f.key).value='';
    q('entity').value=q('period').value='';q('confirm').checked=false;
    stop();
  }
@@ -96,7 +96,7 @@ export function renderCountry(root,id){
    q('prev').disabled=!offset;q('next').disabled=offset+PAGE>=page.total;
  }
  function showSummary(s){
-   q('scope').textContent=(isExample?'Fictional example · ':'')+s.expected.entity+' · '+s.expected.period+' · '+s.expected.currency+(s.expected.basis?' · '+s.expected.basis+' · G1 '+s.expected.sales_basis:'');
+   q('scope').textContent=(isExample?'Fictional example · ':'')+s.expected.entity+' · '+s.expected.period+' · '+s.expected.currency+fields.map(f=>' · '+f.label+': '+s.expected[f.key]).join('');
    q('accounting').textContent=s.files.map(f=>f.name+': '+fmt.format(f.count)+' read / '+fmt.format(f.accepted)+' accepted / '+fmt.format(f.rejected)+' rejected. Scope columns checked: '+(f.scopeChecked.join(', ')||'none; reviewer declared scope')).join(' | ');
    q('counts').innerHTML=Object.entries(s.counts).filter(([k,n])=>n||k==='ok').map(([k,n])=>'<div class="bulk-count"><strong>'+fmt.format(n)+'</strong><span>'+e(resultLabel(p,k))+'</span></div>').join('');
  }
@@ -120,7 +120,7 @@ export function renderCountry(root,id){
      }
    };
    busy=true;status.textContent='Starting local review…';controls();
-   worker.postMessage({type:'review',...files,options:{pack:id,entity:q('entity').value,period:q('period').value,basis:q('basis')?.value,salesBasis:q('sales-basis')?.value,confirmed:q('confirm').checked,files:specs}});
+   worker.postMessage({type:'review',...files,options:{pack:id,entity:q('entity').value,period:q('period').value,...Object.fromEntries(fields.map(f=>[f.option,field('extra',f.key).value])),confirmed:q('confirm').checked,files:specs}});
  }
  for(const side of ['a','b']){
    field('file',side).addEventListener('change',()=>{
@@ -143,7 +143,7 @@ export function renderCountry(root,id){
  example.addEventListener('click',()=>{
    reset();isExample=true;const s=countryExample(id);
    files={a:s.a,b:s.b};q('entity').value=s.options.entity;q('period').value=s.options.period;q('confirm').checked=true;
-   if(id==='au'){q('basis').value='cash';q('sales-basis').value='inclusive';}
+   for(const f of fields)field('extra',f.key).value=s.options[f.option];
    for(const side of ['a','b']){
      field('filename',side).textContent=s[side].name;field('delimiter',side).value='comma';field('encoding',side).value='utf-8';
      if(field('format',side))field('format',side).value='dot';

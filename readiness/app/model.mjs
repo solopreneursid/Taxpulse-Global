@@ -40,7 +40,13 @@ export function validate(data){
   if(!data||typeof data!=='object'||data.version!==VERSION||!['demo','workspace'].includes(data.mode))throw Error('This is not a supported TaxPulse workspace backup.');
   const entities=unique(list(data.entities).map(e=>{
     if(!e||typeof e!=='object')throw Error('An organization is invalid.');
-    return {id:id(e.id),name:word(e.name,90,'Organization name',true),jurisdiction:word(e.jurisdiction,70,'Jurisdiction label',true)};
+    const item={id:id(e.id),name:word(e.name,90,'Organization name',true),jurisdiction:word(e.jurisdiction,70,'Jurisdiction label',true)};
+    // Optional on v1 backups. Old labels remain exactly as entered.
+    if(e.countryCode!==undefined){
+      if(typeof e.countryCode!=='string'||!/^[a-z]{2,3}$/.test(e.countryCode))throw Error('Organization country code is invalid.');
+      item.countryCode=e.countryCode;
+    }
+    return item;
   }),'organization');
   const entitiesSet=new Set(entities.map(e=>e.id));
   const obligations=unique(list(data.obligations).map(o=>{
@@ -98,14 +104,17 @@ export function handoffRows(state,selected,today=localDate()){
   })];
 }
 export function demo(today=localDate()){
-  const ent=[{id:'saffron',name:'Saffron Studio',jurisdiction:'India'},{id:'bluepine',name:'Bluepine Services',jurisdiction:'United Kingdom'},{id:'northline',name:'Northline Design',jurisdiction:'United States'}];
+  const ent=[{id:'saffron',name:'Saffron Studio',jurisdiction:'India'},{id:'bluepine',name:'Bluepine Services',jurisdiction:'United Kingdom'},{id:'northline',name:'Northline Design',jurisdiction:'United States'},{id:'coast',name:'Coastline Studio',jurisdiction:'Australia'},{id:'marais',name:'Marais Workshop',jurisdiction:'France'},{id:'harbour',name:'Harbour Works',jurisdiction:'United Arab Emirates'}];
   const sample=[
     ['sample-a','saffron','GST review','Indirect tax','Sample month',4,'Meera','in-review',2],
     ['sample-b','saffron','Withholding workpapers','Payroll','Sample quarter',-3,'Arun','open',1],
     ['sample-c','bluepine','VAT evidence check','Indirect tax','Sample quarter',9,'Kiran','open',1],
     ['sample-d','northline','Estimated payment file','Income tax','Sample quarter',16,'Sam','ready',3],
     ['sample-e','saffron','Income tax pre-close','Income tax','Sample year',36,'Meera','open',0],
-    ['sample-f','bluepine','Payroll review archive','Payroll','Prior sample period',-13,'Kiran','closed',3]
+    ['sample-f','bluepine','Payroll review archive','Payroll','Prior sample period',-13,'Kiran','closed',3],
+    ['sample-g','coast','Activity statement evidence','Indirect tax','Sample quarter',12,'Alex','open',1],
+    ['sample-h','marais','Invoice status follow-up','Indirect tax','Sample month',6,'Camille','in-review',2],
+    ['sample-i','harbour','VAT control totals','Indirect tax','Sample quarter',7,'Noor','open',1]
   ];
   const o=sample.map(([id,entityId,title,type,period,delta,owner,status,done])=>({
     id,entityId,title,type,period,due:shifted(today,delta),owner,status,source:'Fictional example; not a statutory date.',notes:'',
