@@ -3,7 +3,13 @@ const $ = id => document.getElementById(id);
 const select = $('case'), status=$('status'), results=$('results'), rows=$('rows'), run=$('run'), choice=$('exceptions');
 let active=null, report=null;
 const setOptions=(el, entries)=>el.replaceChildren(...entries.map(([value,label])=>new Option(label,value)));
-setOptions(select,Object.entries(CASES).map(([k,v])=>[k,v.name+' · '+v.title]));
+const groups = ['Cross-country tools','Country reviews','United States · State reviews'].map(label=>{
+  const group=document.createElement('optgroup');group.label=label;select.append(group);return group;
+});
+for(const [id,meta] of Object.entries(CASES)){
+  const group=id==='us'||id.startsWith('us-')?2:meta.name==='Any country'?0:1;
+  groups[group].append(new Option(meta.name+' · '+meta.title,id));
+}
 for(const [id,map] of Object.entries(FEEDBACK_OPTIONS)){
   setOptions($(id),[['','Choose an answer'],...Object.entries(map)]);
   $(id).addEventListener('change',refreshFeedback);
@@ -42,6 +48,15 @@ run.addEventListener('click',async()=>{
     report=await runCase(id);active=id;choice.checked=true;
     const m=CASES[id];
     for(const [el,txt] of [['tip',m.tip],['first',m.first],['second',m.second]])$(el).textContent=txt;
+    const sources=$('sources'); sources.replaceChildren();
+    if(report.sources?.length){
+      sources.append(document.createTextNode('Official guidance: '));
+      report.sources.forEach((source,i)=>{
+        if(i)sources.append(document.createTextNode(' · '));
+        const link=document.createElement('a');link.href=source.url;link.textContent=source.label;link.target='_blank';link.rel='noopener noreferrer';sources.append(link);
+      });
+    }
+    sources.hidden=!report.sources?.length;
     paintRows();results.hidden=false;status.textContent='Example complete.';
     $('results-title').focus();
   } catch {status.textContent='This example couldn’t run. Refresh and try again.';}

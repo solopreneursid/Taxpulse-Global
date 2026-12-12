@@ -1,4 +1,4 @@
-import {COUNTRY_CATALOG, countryDisplay, PACKS} from '../app/country-packs.mjs';
+import {COUNTRY_CATALOG, countryDisplay, REVIEW_PACKS as PACKS} from '../app/country-packs.mjs';
 import {countryExample} from '../app/country-sample.mjs';
 import {runCountry, pageCountry, resultLabel, exportCountry} from '../app/country-review.mjs';
 import {gstExample} from '../app/gst-example.mjs';
@@ -7,12 +7,12 @@ import {parseRecords} from '../app/model.mjs';
 import {compareRevisions, replayDemo, replayTypes, sameCurrencyDelta, replayContext, replayCsv} from '../app/replay.mjs';
 import {inspectPayouts, payoutDecimal, payoutHandoff} from '../app/payouts.mjs';
 
-export const VERSION = 'beta-1';
+export const VERSION = 'beta-2';
 export const FEEDBACK_ADDRESS = 'connect@yorphives.com';
 const caseMeta = (name, title, description, first, second, tip) =>
   Object.freeze({name, title, description, first, second, tip});
 const byCountry = (id, description, tip) => {
-  const p = COUNTRY_CATALOG[id];
+  const p = COUNTRY_CATALOG[id] ?? PACKS[id];
   return caseMeta(countryDisplay(p), p.title, description, p.a, p.b, tip);
 };
 export const CASES = Object.freeze({
@@ -24,7 +24,10 @@ export const CASES = Object.freeze({
   'in-revision': caseMeta('India','GSTR-2B revision review','Compare earlier and revised snapshots for the same period.','Earlier GSTR-2B','Revised GSTR-2B','Find A-9, whose reported document value changed. “Only in first” means absent from this revision, not deleted by an authority.'),
   uae: byCountry('uae','Compare VAT201 draft figures with supplied control totals.','Find boxes 13 and 14. This checks figures as supplied; it does not derive what belongs in box 14.'),
   uk: byCountry('uk','Compare the nine supplied VAT boxes with a separate workpaper.','Find BOX4 and BOX5. Both differ by GBP 0.01. The demo does not file, verify compliance or show native workbook compatibility.'),
-  us: byCountry('us','Compare one marketplace’s California sales and refunds.','Find DIRECT-4. It is kept outside the marketplace comparison. This is California only, and it does not determine where tax is owed.')
+  us: byCountry('us','Compare one marketplace’s California sales and refunds.','Find DIRECT-4. It is kept outside the marketplace comparison. The inputs cover California deliveries only.'),
+  'us-tx': byCountry('us-tx','Compare seller and marketplace records for Texas deliveries.','Find TX-201-L1. The supplied sales figures agree but the reported tax amounts differ by USD 0.02. No Texas tax rate was applied.'),
+  'us-ny': byCountry('us-ny','Check New York marketplace records for missing sales and channel overlaps.','Find NY-302-L1, which is missing from the marketplace file, and NY-DIRECT-1, marked direct in the books but also present in the marketplace data.'),
+  'us-fl': byCountry('us-fl','Review Florida sales and refunds as separate events for the same order line.','Find the refund on FL-401-L1. The supplied tax amounts differ by USD 0.01. The matching sale on the same order line is not merged into the refund.')
 });
 const casesOwn = (x) => typeof x==='string' && Object.hasOwn(CASES,x);
 const csvBlob = (s) => new Blob([s], {type:'text/csv;charset=utf-8'});
@@ -74,6 +77,6 @@ export async function runCase(id){
   }
   const x=countryExample(id), result=await runCountry(x.a,x.b,x.options), pack=PACKS[id];
   const describe=(s,c)=>s?textSide(countSide('CSV line '+s.line,c),s.remote||s.values.filter(Boolean).map(y=>pack.currency+' '+y).join(' / ')):'';
-  return {rows:pageCountry(result,'all').rows.map(r=>({ref:r.ref,status:resultLabel(pack,r.state),check:r.state!=='ok'&&r.state!=='direct',
-    a:describe(r.a,r.ac),b:describe(r.b,r.bc),detail:r.detail})),export:()=>exportCountry(result)};
+  return {sources:pack.market?pack.sources:[],rows:pageCountry(result,'all').rows.map(r=>({ref:r.ref,status:resultLabel(pack,r.state),check:r.state!=='ok'&&r.state!=='direct',
+    a:describe(r.a,r.ac),b:describe(r.b,r.bc),detail:[r.kind,r.detail].filter(Boolean).join(' · ')})),export:()=>exportCountry(result)};
 }

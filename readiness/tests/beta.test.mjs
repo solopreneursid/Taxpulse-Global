@@ -4,7 +4,9 @@ import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {CASES, runCase, feedbackLink} from '../beta/cases.mjs';
-import {COUNTRY_CATALOG} from '../app/country-packs.mjs';
+import {COUNTRY_CATALOG, US_BETA_MARKETS} from '../app/country-packs.mjs';
+import {countryExample} from '../app/country-sample.mjs';
+import {runCountry, exportCountry} from '../app/country-review.mjs';
 import {buildBeta} from '../scripts/build-beta.mjs';
 
 const expectations={
@@ -16,12 +18,16 @@ const expectations={
   'in-revision':[6,['A-9','0080','NEW','DUP'],'Ambiguous duplicate'],
   uae:[3,['BOX13','BOX14'],'AED 391.15'],
   uk:[9,['BOX4','BOX5'],'GBP 120.06'],
-  us:[4,['OR-2-L1'],'USD 4.01']
+  us:[4,['OR-2-L1'],'USD 4.01'],
+  'us-tx':[3,['TX-201-L1'],'USD 8.02'],
+  'us-ny':[3,['NY-DIRECT-1','NY-302-L1'],'Direct ledger line also appears'],
+  'us-fl':[3,['FL-401-L1'],'USD -1.39']
 };
 test('The beta has a runnable case for every existing country plus labeled cross-country examples',()=>{
   for(const id of Object.keys(COUNTRY_CATALOG))assert.ok(Object.hasOwn(CASES,id),id);
   assert.deepEqual(Object.keys(CASES).sort(),Object.keys(expectations).sort());
   assert.match(CASES.us.name,/California/);
+  for(const [id,pack] of Object.entries(US_BETA_MARKETS))assert.equal(CASES[id].name,'United States · '+pack.market);
 });
 for(const [id,[total,flagged,proof]] of Object.entries(expectations)){
  test('Beta fixture '+id+' shows the expected findings and generates a real report',async()=>{
@@ -32,6 +38,22 @@ for(const [id,[total,flagged,proof]] of Object.entries(expectations)){
   assert.ok((await report.export().text()).includes(flagged[0].split(' · ')[0]));
  });
 }
+test('US state packs reject other states rather than pairing the same reference across states',async()=>{
+  const id='us-tx', x=countryExample(id);
+  const outOfScope=new File([(await x.b.text()).replaceAll(',TX,',',CA,')],'fictional-wrong-state.csv');
+  const r=await runCountry(x.a,outOfScope,x.options);
+  assert.equal(r.summary.expected.delivery_state,'TX');
+  assert.equal(r.summary.counts.ok,0);
+  assert.equal(r.summary.counts.blocked,2);
+  assert.equal(r.summary.files[1].rejected,r.summary.files[1].count);
+  assert.ok(r.issues.every(x=>x.reason.includes('Delivery state must be TX')));
+  assert.match(await exportCountry(r).text(),/United States · Texas/);
+});
+test('Florida example keeps sale and refund from the same order line separate',async()=>{
+  const {rows}=await runCase('us-fl');
+  const same=rows.filter(x=>x.ref==='FL-401-L1');
+  assert.deepEqual(same.map(x=>[x.detail,x.check]),[['refund',true],['sale',false]]);
+});
 test('Feedback drafts contain chosen case and predefined answers only',()=>{
   const u=new URL(feedbackLink('uk',{role:'practice',outcome:'maybe',priority:'handoff',client:'never disclose me'}));
   assert.equal(u.pathname,'connect@yorphives.com');
