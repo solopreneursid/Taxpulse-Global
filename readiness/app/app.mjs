@@ -6,9 +6,11 @@ import {renderRollover} from './rollover.mjs';
 import {renderResponses} from './responses.mjs';
 import {renderBulk,closeBulk} from './bulk-ui.mjs';
 import {renderGST,closeGST} from './gst-ui.mjs';
+import {renderCountries,renderCountry,closeCountry} from './country-ui.mjs';
+import {countryCards} from './country-packs.mjs';
 const $=(sel,base=document)=>base.querySelector(sel);
 const content=$('#content'), modal=$('#modal'), modeBadge=$('#mode-badge'), warn=$('#storage-warning');
-const names={overview:'Overview',obligations:'Obligations',organizations:'Organizations',compare:'Compare records',bulk:'Bulk CSV',gst:'GST Review',replay:'Review Replay',payouts:'Payout Explainer',responses:'Response Inbox','use-cases':'Use-case Lab',rollover:'Close Rollover',handoff:'Handoff',data:'Workspace data'};
+const names={overview:'Overview',obligations:'Obligations',organizations:'Organizations',compare:'Compare records',bulk:'Bulk CSV',gst:'India GST Review',countries:'Country review',...Object.fromEntries(countryCards.filter(p=>p.id!=='in').map(p=>[p.route,p.country+' review'])),replay:'Review Replay',payouts:'Payout Explainer',responses:'Response Inbox','use-cases':'Use-case Lab',rollover:'Close Rollover',handoff:'Handoff',data:'Workspace data'};
 const esc=x=>String(x??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 const ic=(id)=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"></use></svg>';
 const btn=(text,action,cls='secondary',icon='',attr='')=>'<button type="button" class="btn '+cls+'" data-action="'+action+'" '+attr+'>'+ (icon?ic(icon):'')+esc(text)+'</button>';
@@ -40,9 +42,11 @@ function persist(newState){
   try{if(!storageProtected){localStorage.setItem(KEY,JSON.stringify(state));storageIssue='';}}catch{storageIssue='Could not save to this browser. Changes are temporary. Export a backup before closing this page.';}
   updateMode();
 }
+const isCountry=view=>view.startsWith('country-');
 function updateMode(){
-  modeBadge.textContent=(view==='bulk'||view==='gst')?'Local file processing':state.mode==='demo'?'Fictional workspace':'Browser workspace';
-  modeBadge.classList.toggle('saved',view==='bulk'||view==='gst'||state.mode!=='demo');
+  const localFlow=view==='bulk'||view==='gst'||isCountry(view);
+  modeBadge.textContent=localFlow?'Local file processing':state.mode==='demo'?'Fictional workspace':'Browser workspace';
+  modeBadge.classList.toggle('saved',localFlow||state.mode!=='demo');
   warn.hidden=!storageIssue;
   warn.textContent=storageIssue;
   $('#today').textContent=day(localDate());
@@ -55,9 +59,10 @@ function onHash(){
   const next=location.hash.slice(1);
   if(view==='bulk'&&next!=='bulk')closeBulk();
   if(view==='gst'&&next!=='gst')closeGST();
+  if(isCountry(view)&&next!==view)closeCountry();
   view=Object.hasOwn(names,next)?next:'overview';
   for(const a of document.querySelectorAll('[data-nav]')){
-    if(a.dataset.nav===view)a.setAttribute('aria-current','page');
+    if(a.dataset.nav===view||(a.dataset.nav==='countries'&&isCountry(view)))a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
   $('#crumb').textContent=names[view];
@@ -104,6 +109,8 @@ function render(){
   else if(view==='compare')comparePage();
   else if(view==='bulk')renderBulk(content);
   else if(view==='gst')renderGST(content);
+  else if(view==='countries')renderCountries(content);
+  else if(isCountry(view))renderCountry(content,view.slice(8));
   else if(view==='replay')renderReplay(content);
   else if(view==='payouts')renderPayouts(content);
   else if(view==='responses')renderResponses(content);
@@ -124,9 +131,9 @@ function overview(){
   const rows=active.slice(0,5);
   const action=btn('Add obligation','new-obligation','primary','plus');
   const notice=state.mode==='demo'?'<div class="notice demo-notice">'+ic('alert')+'<p><strong>Sample data.</strong> These organizations and dates are fictional.</p>'+btn('Start blank','blank','secondary')+'</div>':'';
-  const workshop='<section class="review-tools-panel" aria-labelledby="overview-workshop"><div><span class="eyebrow">REVIEW TOOLS</span><h2 id="overview-workshop">Work with your records</h2></div>'+link('Explore use cases','use-cases','secondary','lab')+'<nav class="flow-strip" aria-label="Review tool shortcuts">'+flow('gst','replay','GST Review','Compare a GSTR-2B statement or revision.')+flow('replay','replay','Review Replay','Find what changed after review.')+flow('payouts','payout','Payout Explainer','Break down a deposit difference.')+flow('bulk','data','Bulk CSV','Map and reconcile large exports.')+flow('responses','alert','Response Inbox','Review rejected or unclear responses.')+'</nav></section>';
+  const workshop='<section class="review-tools-panel" aria-labelledby="overview-workshop"><div><span class="eyebrow">REVIEW TOOLS</span><h2 id="overview-workshop">Work with your records</h2></div>'+link('Explore use cases','use-cases','secondary','lab')+'<nav class="flow-strip" aria-label="Review tool shortcuts">'+flow('countries','book','Country review','Choose a country-specific file review.')+flow('replay','replay','Review Replay','Find what changed after review.')+flow('payouts','payout','Payout Explainer','Break down a deposit difference.')+flow('bulk','data','Bulk CSV','Map and reconcile large exports.')+flow('responses','alert','Response Inbox','Review rejected or unclear responses.')+'</nav></section>';
   const queue='Showing '+rows.length+' of '+active.length+' active obligation'+(active.length===1?'':'s')+', soonest due first.';
-  content.innerHTML='<div class="dashboard">'+page('WORKSPACE OVERVIEW','Tax readiness','See what’s due, what’s missing and what’s ready for review.',action)+notice+
+  content.innerHTML='<div class="dashboard">'+page('WORKSPACE OVERVIEW','Tax readiness','Track obligations and review your records across countries.',action)+notice+
     '<div class="stat-grid" aria-label="Work summary">'+metric('Due in 30 days',s.due,'Open obligations','date','due')+
     metric('Overdue',s.overdue,'Past their due date','alert','overdue','alert')+
     metric('Ready',s.ready,'Ready for handoff','check','ready','ready')+
