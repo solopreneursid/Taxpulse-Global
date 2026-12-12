@@ -30,6 +30,19 @@ export const PACKS={
    guide:'Use one seller and one marketplace for the same reporting period, California deliveries only. Create a stable order-plus-line reference and supply sales and tax as recorded, including signs on refunds. This does not decide nexus, tax owed, or whether a facilitator remitted tax.',
    sources:[official('CDTFA: marketplace facilitator guide','https://cdtfa.ca.gov/industry/mpfact.htm'),official('CDTFA: California Regulation 1684.5','https://cdtfa.ca.gov/lawguides/vol1/sutr/1684-5.html')]}
 };
+// State-specific comparison examples are deliberately separate from the country catalog.
+const stateMarket=(code,market,source)=>Object.freeze({
+   country:'United States',market,deliveryState:code,currency:'USD',kind:'marketplace',
+   title:'Marketplace sales tax evidence',
+   a:'Seller’s '+market+' sales and refunds',b:'Marketplace sales and tax evidence',
+   sources:[source]
+});
+export const US_BETA_MARKETS=Object.freeze({
+   'us-tx':stateMarket('TX','Texas',official('Texas Comptroller: marketplace sellers and providers','https://comptroller.texas.gov/taxes/sales/marketplace-providers-sellers.php')),
+   'us-ny':stateMarket('NY','New York',official('New York Tax Department: marketplace providers','https://www.tax.ny.gov/pubs_and_bulls/publications/sales/marketplace.htm')),
+   'us-fl':stateMarket('FL','Florida',official('Florida Department of Revenue: sales and use tax','https://www.floridarevenue.com/taxes/taxesfees/Pages/sales_tax.aspx'))
+});
+export const REVIEW_PACKS=Object.freeze({...PACKS,...US_BETA_MARKETS});
 export const countryCards=[...Object.entries(PACKS).map(([id,p])=>({id,route:'country-'+id,status:'preview',...p,jurisdiction:p.country})),INDIA]
  .sort((a,b)=>a.country.localeCompare(b.country));
 export const COUNTRY_CATALOG=Object.freeze(Object.fromEntries(countryCards.map(p=>[p.id,p])));
@@ -40,7 +53,11 @@ export function countryOf(entity){
  if(entity.countryCode!==undefined)return Object.hasOwn(COUNTRY_CATALOG,entity.countryCode)?COUNTRY_CATALOG[entity.countryCode]:null;
  return COUNTRY_CATALOG[aliases.get(normalized(entity.jurisdiction))]||null;
 }
-export const byRoute=Object.freeze(Object.fromEntries(countryCards.map(p=>[p.route,p])));
+export const reviewCards=Object.freeze([
+ ...countryCards,
+ ...Object.entries(US_BETA_MARKETS).map(([id,p])=>({id,route:'country-'+id,status:'preview',...p,jurisdiction:'United States',detail:'Compare seller and marketplace records for '+p.market+' deliveries only.',guide:'Compare supplied seller and marketplace totals for one destination state and period. Separate direct sales and refunds. No rates, thresholds, exemptions, remittance or filing decisions are determined.'}))
+]);
+export const byRoute=Object.freeze(Object.fromEntries(reviewCards.map(p=>[p.route,p])));
 export const countryDisplay=p=>p.market?p.country+' · '+p.market:p.country;
 
 export function columnsFor(p,side){

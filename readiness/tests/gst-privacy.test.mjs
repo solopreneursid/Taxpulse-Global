@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {contentSecurityPolicy,headers} from '../scripts/static.mjs';
 
 const src=name=>readFile(new URL('../app/'+name,import.meta.url),'utf8');
-const expected=['bulk-csv.mjs','gst-example.mjs','gst-preset.mjs','gst-review.mjs','gst-ui.mjs','gst-worker.mjs'];
+const expected=['bulk-csv.mjs','gst-example.mjs','gst-preset.mjs','gst-review.mjs','gst-ui.mjs','gst-worker.mjs','workspace-release.mjs'];
 test('GST module graph uses only local known code, with no upload, telemetry or storage APIs',async()=>{
  // Regression tripwire for the deliberately small, dependency-free graph. This
  // source check is not a general-purpose JavaScript vulnerability scanner.

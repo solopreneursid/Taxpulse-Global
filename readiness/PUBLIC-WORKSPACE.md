@@ -1,0 +1,11 @@
+# Full workspace public beta
+
+`node readiness/scripts/build-public.mjs <clean-output-dir>` builds the same workspace UI and comparison engines as the pilot into a separate, standalone Cloudflare Worker. Only public-release labels and the in-session redacted file reminder differ. The private pilot release is separate and is not made public. The six workspace countries stay independent; four US destination-state reviews are available without treating state routes as countries or matching across state lines.
+
+The full workspace can read an authorized redacted copy of a supported file. It parses records on the current device, not on the server. Every hosted response has a restrictive Content Security Policy, and the host rejects non-read methods and all unlisted paths. No storage, authentication, analytics, API keys, or billing are added. Do not include personal names, tax IDs, bank details, private links or other identifiers. This is not a filing service, tax validation, a tax calculator, or a production approval for client files. Each real-data workflow and report format still needs independent review under the pilot protocol. The verification suite uses fictional data only.
+
+## Deployment and rollback
+
+Publish only on the exact existing `taxpulse.yorphives.com` hostname. Preserve the existing DNS CNAME and old `taxpulse-decision-lab.pages.dev` deployment. Stage and check the generated asset release, CSP, unsupported paths and example runs on the separate Worker before adding the exact `taxpulse.yorphives.com/*` route. Record the route and Worker version. If the cutover fails, remove only that newly created exact route to reveal the unchanged Pages deployment; do not change DNS or entire zone routes. Verify both canonical and old preview paths. Do not change the founder-only pilot Site sharing settings. Update the HQventures card only after the subdomain passes a signed-out smoke check.
+
+Browser workspace data stays in the same browser profile; older application formats are not migrated or erased. The two apps have different storage formats. Backups are unencrypted; use only redacted data and keep backups off shared devices. Beta feedback opens a user-reviewed email draft with no files attached and warns against sharing records.

@@ -1,5 +1,5 @@
 import {csvRecords,exactAmount,safeCell} from './bulk-csv.mjs';
-import {PACKS,columnsFor} from './country-packs.mjs';
+import {REVIEW_PACKS as PACKS,columnsFor} from './country-packs.mjs';
 
 export const LIMIT_BYTES=12*1024*1024,LIMIT_ROWS=25_000,PAGE=30,RULE='country-review-v1';
 export const labels={changed:'Amount differences',issue:'Status needs follow-up',duplicate:'Ambiguous duplicates',blocked:'Related rejected record',onlyA:'Only in first file',onlyB:'Only in second file',missing:'Missing from both files',direct:'Direct sales, not compared',ok:'Supplied fields agree'};
@@ -27,7 +27,7 @@ function display(n){
 function scope(opts,pack){
  if(opts.confirmed!==true)throw Error('Confirm that both files use the same entity and period.');
  const entity=safeText(opts.entity,'Entity label',60),period=safeText(opts.period,'Review period',60);
- const expected={entity,period,currency:pack.currency};
+ const expected={entity,period,currency:pack.currency,...(pack.kind==='marketplace'?{delivery_state:pack.deliveryState}:{})};
  for(const f of pack.scopeFields||[]){
    if(!f.choices.some(([v])=>v===opts[f.option]))throw Error('Select the shared '+f.label+'.');
    expected[f.key]=opts[f.option];

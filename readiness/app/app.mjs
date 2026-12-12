@@ -7,11 +7,13 @@ import {renderResponses} from './responses.mjs';
 import {renderBulk,closeBulk} from './bulk-ui.mjs';
 import {renderGST,closeGST} from './gst-ui.mjs';
 import {renderCountries,renderCountry,closeCountry} from './country-ui.mjs';
-import {countryCards,COUNTRY_CATALOG,byRoute,countryOf,countryStage} from './country-packs.mjs';
+import {countryCards,reviewCards,COUNTRY_CATALOG,byRoute,countryOf,countryDisplay,countryStage} from './country-packs.mjs';
+import {installReleaseGuard,workspaceStage} from './workspace-release.mjs';
 import {ALL,OTHER,SCOPE_KEY,cleanScope,scopeLabel,scopeOptions,withinScope,scopedWorkspace,checklistFor} from './workspace-scope.mjs';
 const $=(sel,base=document)=>base.querySelector(sel);
 const content=$('#content'), modal=$('#modal'), modeBadge=$('#mode-badge'), warn=$('#storage-warning');
-const names={overview:'Overview',obligations:'Obligations',organizations:'Organizations',compare:'Compare records',bulk:'Bulk CSV',gst:'India GST Review',countries:'Country review',...Object.fromEntries(countryCards.filter(p=>p.id!=='in').map(p=>[p.route,p.country+' review'])),replay:'Review Replay',payouts:'Payout Explainer',responses:'Response Inbox','use-cases':'Use-case Lab',rollover:'Close Rollover',handoff:'Handoff',data:'Workspace data'};
+installReleaseGuard(document);
+const names={overview:'Overview',obligations:'Obligations',organizations:'Organizations',compare:'Compare records',bulk:'Bulk CSV',gst:'India GST Review',countries:'Country review',...Object.fromEntries(reviewCards.filter(p=>p.id!=='in').map(p=>[p.route,countryDisplay(p)+' review'])),replay:'Review Replay',payouts:'Payout Explainer',responses:'Response Inbox','use-cases':'Use-case Lab',rollover:'Close Rollover',handoff:'Handoff',data:'Workspace data'};
 const esc=x=>String(x??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 const ic=(id)=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"></use></svg>';
 const btn=(text,action,cls='secondary',icon='',attr='')=>'<button type="button" class="btn '+cls+'" data-action="'+action+'" '+attr+'>'+ (icon?ic(icon):'')+esc(text)+'</button>';
@@ -204,7 +206,7 @@ function organizations(){
   const records=scoped();
   const rows=records.entities.map(e=>{
     const market=countryOf(e);
-    return '<li class="item-row"><div><h3>'+esc(e.name)+'</h3><p>'+esc(e.jurisdiction)+' · '+records.obligations.filter(o=>o.entityId===e.id).length+' obligations · '+esc(countryStage(market))+'</p></div><div class="page-actions">'+
+    return '<li class="item-row"><div><h3>'+esc(e.name)+'</h3><p>'+esc(e.jurisdiction)+' · '+records.obligations.filter(o=>o.entityId===e.id).length+' obligations · '+esc(workspaceStage(countryStage(market)))+'</p></div><div class="page-actions">'+
       (market?link(market.market?market.market+' review':'Country review',market.route,'ghost','book'):'')+
       btn('Edit','edit-organization','secondary','',idAttr(e.id))+'</div></li>';
   });

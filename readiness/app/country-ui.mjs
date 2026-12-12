@@ -1,4 +1,5 @@
-import {PACKS,countryCards,countryDisplay,countryStage,columnsFor} from './country-packs.mjs';
+import {byRoute,reviewCards,countryDisplay,countryStage,columnsFor} from './country-packs.mjs';
+import {isPublicWorkspace, workspaceStage} from './workspace-release.mjs';
 import {LIMIT_BYTES,PAGE,labels,resultLabel,templateCSV} from './country-review.mjs';
 import {countryExample} from './country-sample.mjs';
 
@@ -19,21 +20,21 @@ const fileInput=(p,id)=>{
 };
 export function renderCountries(root,selected){
  closeCountry();
- root.innerHTML='<div class="country"><header class="page-head"><div><p class="eyebrow">TAXPULSE GLOBAL · PRIVATE PREVIEW</p><h1>Country review</h1><p class="subtitle">Start with one business and period. Choose the review that fits your records.</p></div></header>'+
- '<section class="country-grid" aria-label="Country workspaces">'+countryCards.map(pack=>{const {id,route,title,detail}=pack;return '<a class="country-card'+(id===selected?' country-card-selected':'')+'" href="#'+e(route)+'"><span class="country-place"><span class="country-code">'+e(id.toUpperCase())+'</span>'+e(countryDisplay(pack))+(id===selected?' <span class="country-focus">Current view</span>':'')+'</span><strong>'+e(title)+'</strong><span>'+e(detail)+'</span><span class="country-stage">'+e(countryStage(pack))+(pack.pilotCandidate?' · Pilot candidate':'')+'</span></a>'}).join('')+'</section>'+
+ root.innerHTML='<div class="country"><header class="page-head"><div><p class="eyebrow">TAXPULSE GLOBAL · '+(isPublicWorkspace?'PUBLIC BETA':'PRIVATE PREVIEW')+'</p><h1>Country review</h1><p class="subtitle">Start with one business and period. Choose the review that fits your records.</p></div></header>'+
+ '<section class="country-grid" aria-label="Country workspaces">'+reviewCards.map(pack=>{const {id,route,title,detail}=pack;return '<a class="country-card'+(id===selected?' country-card-selected':'')+'" href="#'+e(route)+'"><span class="country-place"><span class="country-code">'+e(id.toUpperCase())+'</span>'+e(countryDisplay(pack))+(id===selected?' <span class="country-focus">Current view</span>':'')+'</span><strong>'+e(title)+'</strong><span>'+e(detail)+'</span><span class="country-stage">'+e(workspaceStage(countryStage(pack)))+(pack.pilotCandidate?' · Pilot candidate':'')+'</span></a>'}).join('')+'</section>'+
  '<p class="notice country-boundary">These are file review tools. No filing or tax determinations. A pilot candidate is still a preview. Other jurisdictions can be tracked in the workspace without a local filing or review workflow.</p></div>';
 }
 export function renderCountry(root,id){
  closeCountry();
- const p=PACKS[id],fields=p.scopeFields||[];
- root.innerHTML='<div class="country bulk"><header class="page-head"><div><p class="eyebrow">'+e(countryDisplay(p))+' · '+e(countryStage({status:p.status||'preview'}).toUpperCase())+'</p><h1>'+e(p.title)+'</h1><p class="subtitle">'+e(p.detail)+'</p></div><a class="btn secondary" href="#countries">All countries</a></header>'+
+ const p=byRoute['country-'+id],fields=p.scopeFields||[];
+ root.innerHTML='<div class="country bulk"><header class="page-head"><div><p class="eyebrow">'+e(countryDisplay(p))+' · '+e(workspaceStage(countryStage({status:p.status||'preview'})).toUpperCase())+'</p><h1>'+e(p.title)+'</h1><p class="subtitle">'+e(p.detail)+'</p></div><a class="btn secondary" href="#countries">All countries</a></header>'+
  '<p class="notice bulk-privacy"><strong>Local file review.</strong> Files are not uploaded. This tool compares records as supplied and does not file or determine tax. No native portal import.</p>'+
  '<section class="panel"><div class="panel-head"><div><h2>1. Choose your files</h2><p class="note">Up to 25,000 data rows and 12 MiB per file. Use the templates and enter the same entity and reporting period for both.</p></div></div>'+
  '<div class="panel-in"><fieldset class="bulk-fieldset country-setup" data-country-setup><div class="country-scope"><label>Entity label<input maxlength="60" autocomplete="off" data-country-entity placeholder="Example: Acme accounts"></label>'+
  '<label>Reporting period<input maxlength="60" autocomplete="off" data-country-period placeholder="Example: 2026-Q3"></label>'+
  fields.map(f=>'<label>'+e(f.label)+'<select data-country-extra="'+e(f.key)+'">'+selectOptions([['','Select'],...f.choices])+'</select></label>').join('')+'</div>'+
  '<div class="bulk-split">'+fileInput(p,'a')+fileInput(p,'b')+'</div><label class="country-confirm"><input type="checkbox" data-country-confirm> I checked that both files use the same entity, period, and reporting basis.</label></fieldset>'+
- '<details class="bulk-help"><summary>Prepare compatible files</summary><p>'+e(p.guide)+'</p>'+(p.workbookInput?'<p class="notice">Workbook import is a private candidate. Use one visible worksheet with nine clearly numbered return boxes and plain values. Native export versions still need local-accountant qualification. Use the CSV template if the layout is not recognized.</p>':'')+'<p>The first row must contain the template headers. Extra columns are ignored, except optional <code>entity</code>, <code>period</code> and <code>currency</code>, which must match this review if present. Currency: '+e(p.currency)+'. '+
+ '<details class="bulk-help"><summary>Prepare compatible files</summary><p>'+e(p.guide)+'</p>'+(p.workbookInput?'<p class="notice">Workbook import is a limited-layout candidate. Use one visible worksheet with nine clearly numbered return boxes and plain values. Native export versions still need local-accountant qualification. Use the CSV template if the layout is not recognized.</p>':'')+'<p>The first row must contain the template headers. Extra columns are ignored, except optional <code>entity</code>, <code>period</code> and <code>currency</code>, which must match this review if present. Currency: '+e(p.currency)+'. '+
  (fields.length?'Optional '+fields.map(f=>'<code>'+e(f.key)+'</code>').join(' and ')+' columns are also checked. ':'')+
  (p.kind==='status'?'Use <code>invoice</code> or <code>credit note</code>, and a platform status such as <code>Déposée</code>, <code>Rejetée</code> or <code>Refusée</code>. Unknown statuses are flagged. ':'')+
  (p.kind==='marketplace'?'Use <code>sale</code> or <code>refund</code>, delivery state <code>'+e(p.deliveryState)+'</code>, and <code>marketplace</code> or <code>direct</code> for seller channel. Supply separate numeric sales and tax values. ':'')+
