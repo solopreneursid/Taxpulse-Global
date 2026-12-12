@@ -1,0 +1,38 @@
+export const INDIA={id:'in',country:'India',title:'GSTR-2B review',route:'gst',detail:'Compare the portal statement with your purchase register, or replay a revision.'};
+const official=(label,url)=>({label,url});
+export const PACKS={
+ uk:{country:'United Kingdom',title:'VAT return review',currency:'GBP',kind:'boxes',
+   detail:'Check the nine VAT boxes against an independent workpaper or an earlier snapshot.',
+   a:'Accountant’s workpaper',b:'VAT return snapshot',
+   guide:'Use a workbook from the same entity and period. Copy the nine reported totals into the templates. For Xero, export the VAT return snapshot to Excel first; its custom-date transaction list excludes late claims. This is not Making Tax Digital filing or bridging software.',
+   boxes:{BOX1:'VAT due on sales',BOX2:'VAT on relevant acquisitions',BOX3:'Total VAT due',BOX4:'VAT reclaimed',BOX5:'Net VAT',BOX6:'Total sales and outputs',BOX7:'Total purchases and inputs',BOX8:'Relevant dispatches of goods',BOX9:'Relevant acquisitions of goods'},
+   sources:[official('HMRC: VAT box guidance','https://www.gov.uk/guidance/how-to-fill-in-and-submit-your-vat-return-vat-notice-70012#section3'),official('Xero: export a VAT return','https://central.xero.com/0/article/The-VAT-Return')]},
+ uae:{country:'United Arab Emirates',title:'VAT201 totals review',currency:'AED',kind:'boxes',
+   detail:'Tie output VAT, recoverable input VAT and the signed net to the draft VAT201.',
+   a:'Accountant’s VAT control totals',b:'Draft VAT201 totals',
+   guide:'Copy the supplied totals for boxes 12–14 onto the templates. Keep the source sign, including negative net values. This review does not infer recoverability, check completeness of the VAT201, or connect to EmaraTax.',
+   boxes:{BOX12:'Total value of due tax',BOX13:'Total value of recoverable tax',BOX14:'Net payable tax as reported'},
+   sources:[official('Federal Tax Authority: VAT201 guide','https://tax.gov.ae/DataFolder/Files/Pdf/4-steps-file-vat-returns.pdf'),official('Ministry of Finance: e-invoicing','https://mof.gov.ae/en/about-us/initiatives/einvoicing/')]},
+ au:{country:'Australia',title:'GST / BAS totals review',currency:'AUD',kind:'boxes',
+   detail:'Check supplied G1, 1A and 1B values against the draft Business Activity Statement.',
+   a:'Accountant’s GST control totals',b:'Draft BAS totals',
+   guide:'Use the same cash or accrual basis, G1 convention and level of precision in both files. The tool compares amounts as supplied; cents and whole dollars can differ. It does not give a BAS payment amount or check the rest of the BAS.',
+   boxes:{G1:'Total sales', '1A':'GST on sales', '1B':'GST on purchases'},
+   sources:[official('ATO: BAS GST instructions','https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/completing-your-bas-for-gst/complete-your-bas'),official('ATO: Simpler BAS bookkeeping','https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/goods-and-services-tax-gst/simpler-bas-gst-bookkeeping-guide')]},
+ fr:{country:'France',title:'E-invoice status review',currency:'EUR',kind:'status',
+   detail:'Find missing platform statuses, rejections and buyer refusals against the sales register.',
+   a:'Sales register',b:'Accredited platform status snapshot',
+   guide:'Use one issuer, period and status snapshot. Match invoice references and document types; enter one status per document. Multiple supplied statuses stay ambiguous. A status found here is not proof of receipt, payment or compliance. This is not a platform integration.',
+   sources:[official('DGFiP: e-invoicing guide','https://www.impots.gouv.fr/internationalenbusiness/i-want-understand-electronic-invoicing'),official('DGFiP: lifecycle guidance','https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/guide_pratique_facturation_electronique.pdf#page=16')]},
+ us:{country:'United States · California',title:'Marketplace sales tax evidence',currency:'USD',kind:'marketplace',
+   detail:'Tie marketplace sales and refunds to platform records; keep direct sales separate.',
+   a:'Seller’s California sales and refunds',b:'Marketplace sales and tax evidence',
+   guide:'Use one seller and one marketplace for the same reporting period, California deliveries only. Create a stable order-plus-line reference and supply sales and tax as recorded, including signs on refunds. This does not decide nexus, tax owed, or whether a facilitator remitted tax.',
+   sources:[official('CDTFA: marketplace facilitator guide','https://cdtfa.ca.gov/industry/mpfact.htm'),official('CDTFA: California Regulation 1684.5','https://cdtfa.ca.gov/lawguides/vol1/sutr/1684-5.html')]}
+};
+export const countryCards=[INDIA,...Object.entries(PACKS).map(([id,p])=>({id,route:'country-'+id,...p}))];
+export function columnsFor(p,side){
+ if(p.kind==='boxes')return ['reference','amount'];
+ if(p.kind==='status')return side==='a'?['reference','document_type']:['reference','document_type','status'];
+ return ['reference','event','state','sales','tax',...(side==='a'?['channel']:[])];
+}
