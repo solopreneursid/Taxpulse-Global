@@ -53,7 +53,11 @@ export function countryOf(entity){
  if(entity.countryCode!==undefined)return Object.hasOwn(COUNTRY_CATALOG,entity.countryCode)?COUNTRY_CATALOG[entity.countryCode]:null;
  return COUNTRY_CATALOG[aliases.get(normalized(entity.jurisdiction))]||null;
 }
-export const byRoute=Object.freeze(Object.fromEntries(countryCards.map(p=>[p.route,p])));
+export const reviewCards=Object.freeze([
+ ...countryCards,
+ ...Object.entries(US_BETA_MARKETS).map(([id,p])=>({id,route:'country-'+id,status:'preview',...p,jurisdiction:'United States',detail:'Compare seller and marketplace records for '+p.market+' deliveries only.',guide:'Compare supplied seller and marketplace totals for one destination state and period. Separate direct sales and refunds. No rates, thresholds, exemptions, remittance or filing decisions are determined.'}))
+]);
+export const byRoute=Object.freeze(Object.fromEntries(reviewCards.map(p=>[p.route,p])));
 export const countryDisplay=p=>p.market?p.country+' · '+p.market:p.country;
 
 export function columnsFor(p,side){

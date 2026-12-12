@@ -316,3 +316,6 @@ table th{background:#f2f6f3;color:#465e52}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 @media print{.rail-toggle{display:none!important}}
+
+.release-guidance>div{width:100%}.release-guidance p{margin:.3rem 0 .5rem}.release-guidance a{display:inline-block;margin-top:.45rem}.release-guidance[hidden]{display:none}
+.release-check{display:flex;align-items:flex-start;gap:.5rem;font-weight:650}.release-check input{flex:none;width:1.05rem;height:1.05rem;margin-top:.13rem;accent-color:#245e46}#release-file-status:not(:empty){display:block;margin-top:.35rem}

@@ -91,6 +91,13 @@
       <div class="top-meta"><label class="workspace-country" title="Filters workspace records, not file processing or backup contents.">Country view<select id="workspace-country"><option value="all">All countries</option></select></label><span class="top-date" id="today"></span><span id="mode-badge" class="mode-badge"></span></div>
     </header>
     <main id="main" tabindex="-1">
+      <section id="release-guidance" class="notice release-guidance" aria-label="Using the public beta safely" hidden>
+        <div><strong>Public beta · Full workspace</strong>
+        <p>Use fictional or properly redacted copies. Remove tax IDs, personal details, credentials and private links. Files are processed on this device. This beta doesn’t validate or file returns.</p>
+        <label class="release-check"><input type="checkbox" id="allow-redacted-file"> I’ll use only fictional or redacted files in this session.</label>
+        <span id="release-file-status" class="note" role="status"></span>
+        <a href="mailto:connect@yorphives.com?subject=TaxPulse%20Global%20beta%20feedback&amp;body=Tool%20used%3A%0AWhat%20happened%3A%0A%0APlease%20do%20not%20include%20records%2C%20screenshots%2C%20tax%20IDs%20or%20client%20details.">Email beta feedback</a></div>
+      </section>
       <div id="storage-warning" class="notice danger" hidden role="alert"></div>
       <div id="content"></div>
       <footer class="footer">Readiness workspace only. Dates and evidence are entered by you. TaxPulse does not calculate, validate, file, or pay taxes.</footer>
