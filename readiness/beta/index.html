@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Try TaxPulse Global review workflows using built-in example records. No uploads or tax filing.">
+<title>TaxPulse Global | Interactive beta</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/beta.css">
+<script type="module" src="/beta-ui.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to demo</a>
+<header class="top"><div class="wrap bar"><a class="brand" href="/" aria-label="TaxPulse Global, demo home"><span class="logo" aria-hidden="true">TP</span><span>TaxPulse <b>Global</b></span></a><a href="#feedback">Give feedback</a></div></header>
+<main class="wrap" id="main">
+  <section class="hero">
+    <p class="tag">Interactive beta</p>
+    <h1>Find what needs a second look.</h1>
+    <p>Compare two records, see what changed, and follow each difference back to its source. Try it on a fictional case before bringing it into your workflow.</p>
+    <div class="badges" aria-label="Demo facts"><span>6 countries</span><span>Example files only</span><span>Runs in your browser</span></div>
+  </section>
+  <aside class="boundary"><strong>Try it without sharing tax data.</strong> This demo has no file upload. It does not file returns, calculate what you owe, or verify compliance.</aside>
+  <noscript><p>This interactive demo needs JavaScript to run the built-in review examples.</p></noscript>
+  <section class="panel" aria-labelledby="demo-title">
+    <p class="eyebrow">01 / Choose a case</p>
+    <h2 id="demo-title">Try a review</h2>
+    <div class="controls">
+      <label>Workflow<select id="case"></select></label>
+      <button type="button" id="run">Run example</button>
+    </div>
+    <p class="note" id="case-detail"></p>
+    <p id="status" role="status" class="note"></p>
+    <section id="results" class="results" aria-labelledby="results-title" hidden>
+      <div class="resulthead"><div><h3 id="results-title" tabindex="-1">Review results</h3><p id="summary" class="note"></p></div><button class="secondary" type="button" id="download">Download sample report</button></div>
+      <p class="hint" id="tip"></p>
+      <label class="check"><input type="checkbox" id="exceptions" checked> Show only rows to review</label>
+      <div class="scroll" tabindex="0" role="region" aria-label="Review results table">
+        <table><thead><tr><th scope="col">Reference</th><th scope="col">Finding</th><th scope="col" id="first">First file</th><th scope="col" id="second">Second file</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+    </section>
+  </section>
+  <section class="panel" id="feedback" aria-labelledby="feedback-title">
+    <p class="eyebrow">02 / Tell us what worked</p>
+    <h2 id="feedback-title">Would this help with your next review?</h2>
+    <p class="note">Tell us what you tried and what would make it useful. Choose your answers, then open a draft email to YorpHives. Nothing is sent until you send it.</p>
+    <div class="feedback-fields">
+      <label>Your role<select id="role"></select></label>
+      <label>Would you use it again?<select id="outcome"></select></label>
+      <label>What should we improve first?<select id="priority"></select></label>
+    </div>
+    <p class="note">Please don’t include tax IDs, client details, documents or screenshots. If you send the email, YorpHives receives your email address and what you choose to include.</p>
+    <a class="button secondary" id="email" hidden>Open feedback email</a>
+    <p id="feedback-readiness" role="status" class="note">Run an example and choose three answers to open a draft.</p>
+  </section>
+</main>
+<footer class="wrap footer"><span>TaxPulse Global · Example-only beta</span><span>No filing, payments or tax advice.</span></footer>
+</body>
+</html>
