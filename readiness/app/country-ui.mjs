@@ -1,4 +1,4 @@
-import {PACKS,countryCards,countryDisplay,columnsFor} from './country-packs.mjs';
+import {PACKS,countryCards,countryDisplay,countryStage,columnsFor} from './country-packs.mjs';
 import {LIMIT_BYTES,PAGE,labels,resultLabel,templateCSV} from './country-review.mjs';
 import {countryExample} from './country-sample.mjs';
 
@@ -9,9 +9,9 @@ const starterOpts=(kind)=>kind==='a'?'First':'Second';
 let dispose=()=>{};
 export function closeCountry(){dispose();dispose=()=>{};}
 const fileInput=(p,id)=>{
- const left=id==='a',name=left?p.a:p.b;
- return '<div class="bulk-file country-file"><label>'+e(name)+' (CSV or TSV)<input type="file" data-country-file="'+id+'" accept=".csv,.tsv,text/csv,text/tab-separated-values"></label>'+
- '<p class="note" data-country-filename="'+id+'">No file selected.</p><p class="note">Required headers: <code>'+e(columnsFor(p,id).join(', '))+'</code></p>'+
+ const left=id==='a',name=left?p.a:p.b,workbook=p.workbookInput===id;
+ return '<div class="bulk-file country-file"><label>'+e(name)+(workbook?' (CSV, TSV or supported .xlsx)':' (CSV or TSV)')+'<input type="file" data-country-file="'+id+'" accept=".csv,.tsv,text/csv,text/tab-separated-values'+(workbook?',.xlsx':'')+'"></label>'+
+ '<p class="note" data-country-filename="'+id+'">No file selected.</p><p class="note">Required headers: <code>'+e(columnsFor(p,id).join(', '))+'</code>'+ (workbook?' for CSV/TSV. XLSX layout is still being qualified.':'')+'</p>'+
  '<div class="country-file-settings"><label>Delimiter<select data-country-delimiter="'+id+'">'+selectOptions([['comma','Comma'],['tab','Tab'],['semicolon','Semicolon']])+'</select></label>'+
  '<label>Encoding<select data-country-encoding="'+id+'">'+selectOptions([['utf-8','UTF-8'],['windows-1252','Windows-1252']])+'</select></label>'+
  (p.kind==='status'?'':'<label>Amount style<select data-country-format="'+id+'">'+selectOptions([['dot','1,234.56'],['comma','1.234,56']])+'</select></label>')+'</div>'+
@@ -20,20 +20,20 @@ const fileInput=(p,id)=>{
 export function renderCountries(root,selected){
  closeCountry();
  root.innerHTML='<div class="country"><header class="page-head"><div><p class="eyebrow">TAXPULSE GLOBAL · PRIVATE PREVIEW</p><h1>Country review</h1><p class="subtitle">Start with one business and period. Choose the review that fits your records.</p></div></header>'+
- '<section class="country-grid" aria-label="Country workspaces">'+countryCards.map(pack=>{const {id,route,title,detail}=pack;return '<a class="country-card'+(id===selected?' country-card-selected':'')+'" href="#'+e(route)+'"><span class="country-place"><span class="country-code">'+e(id.toUpperCase())+'</span>'+e(countryDisplay(pack))+(id===selected?' <span class="country-focus">Current view</span>':'')+'</span><strong>'+e(title)+'</strong><span>'+e(detail)+'</span></a>'}).join('')+'</section>'+
- '<p class="notice country-boundary">These are file review tools. No filing or tax determinations. Country workflows are available for preview, not qualified for live use.</p></div>';
+ '<section class="country-grid" aria-label="Country workspaces">'+countryCards.map(pack=>{const {id,route,title,detail}=pack;return '<a class="country-card'+(id===selected?' country-card-selected':'')+'" href="#'+e(route)+'"><span class="country-place"><span class="country-code">'+e(id.toUpperCase())+'</span>'+e(countryDisplay(pack))+(id===selected?' <span class="country-focus">Current view</span>':'')+'</span><strong>'+e(title)+'</strong><span>'+e(detail)+'</span><span class="country-stage">'+e(countryStage(pack))+(pack.pilotCandidate?' · Pilot candidate':'')+'</span></a>'}).join('')+'</section>'+
+ '<p class="notice country-boundary">These are file review tools. No filing or tax determinations. A pilot candidate is still a preview. Other jurisdictions can be tracked in the workspace without a local filing or review workflow.</p></div>';
 }
 export function renderCountry(root,id){
  closeCountry();
  const p=PACKS[id],fields=p.scopeFields||[];
- root.innerHTML='<div class="country bulk"><header class="page-head"><div><p class="eyebrow">'+e(countryDisplay(p))+' · PRIVATE PREVIEW</p><h1>'+e(p.title)+'</h1><p class="subtitle">'+e(p.detail)+'</p></div><a class="btn secondary" href="#countries">All countries</a></header>'+
+ root.innerHTML='<div class="country bulk"><header class="page-head"><div><p class="eyebrow">'+e(countryDisplay(p))+' · '+e(countryStage({status:p.status||'preview'}).toUpperCase())+'</p><h1>'+e(p.title)+'</h1><p class="subtitle">'+e(p.detail)+'</p></div><a class="btn secondary" href="#countries">All countries</a></header>'+
  '<p class="notice bulk-privacy"><strong>Local file review.</strong> Files are not uploaded. This tool compares records as supplied and does not file or determine tax. No native portal import.</p>'+
  '<section class="panel"><div class="panel-head"><div><h2>1. Choose your files</h2><p class="note">Up to 25,000 data rows and 12 MiB per file. Use the templates and enter the same entity and reporting period for both.</p></div></div>'+
  '<div class="panel-in"><fieldset class="bulk-fieldset country-setup" data-country-setup><div class="country-scope"><label>Entity label<input maxlength="60" autocomplete="off" data-country-entity placeholder="Example: Acme accounts"></label>'+
  '<label>Reporting period<input maxlength="60" autocomplete="off" data-country-period placeholder="Example: 2026-Q3"></label>'+
  fields.map(f=>'<label>'+e(f.label)+'<select data-country-extra="'+e(f.key)+'">'+selectOptions([['','Select'],...f.choices])+'</select></label>').join('')+'</div>'+
  '<div class="bulk-split">'+fileInput(p,'a')+fileInput(p,'b')+'</div><label class="country-confirm"><input type="checkbox" data-country-confirm> I checked that both files use the same entity, period, and reporting basis.</label></fieldset>'+
- '<details class="bulk-help"><summary>Prepare compatible files</summary><p>'+e(p.guide)+'</p><p>The first row must contain the template headers. Extra columns are ignored, except optional <code>entity</code>, <code>period</code> and <code>currency</code>, which must match this review if present. Currency: '+e(p.currency)+'. '+
+ '<details class="bulk-help"><summary>Prepare compatible files</summary><p>'+e(p.guide)+'</p>'+(p.workbookInput?'<p class="notice">Workbook import is a private candidate. Use one visible worksheet with nine clearly numbered return boxes and plain values. Native export versions still need local-accountant qualification. Use the CSV template if the layout is not recognized.</p>':'')+'<p>The first row must contain the template headers. Extra columns are ignored, except optional <code>entity</code>, <code>period</code> and <code>currency</code>, which must match this review if present. Currency: '+e(p.currency)+'. '+
  (fields.length?'Optional '+fields.map(f=>'<code>'+e(f.key)+'</code>').join(' and ')+' columns are also checked. ':'')+
  (p.kind==='status'?'Use <code>invoice</code> or <code>credit note</code>, and a platform status such as <code>Déposée</code>, <code>Rejetée</code> or <code>Refusée</code>. Unknown statuses are flagged. ':'')+
  (p.kind==='marketplace'?'Use <code>sale</code> or <code>refund</code>, delivery state <code>'+e(p.deliveryState)+'</code>, and <code>marketplace</code> or <code>direct</code> for seller channel. Supply separate numeric sales and tax values. ':'')+
@@ -87,7 +87,7 @@ export function renderCountry(root,id){
      const parts=s.values.map((v,i)=>(p.kind==='marketplace'?(i===0?'Sales ': 'Tax '):'')+p.currency+' '+v);
      if(s.remote)parts.push(s.remote);
      if(s.channel)parts.push(s.channel);
-     return '<strong>'+e(parts.join(' · ')||'Record found')+'</strong><span class="cell-sub">CSV line '+e(s.line)+'</span>';
+     return '<strong>'+e(parts.join(' · ')||'Record found')+'</strong><span class="cell-sub">'+e(s.origin||('CSV line '+s.line))+'</span>';
    };
    q('head').innerHTML='<tr>'+tableHead.map(h=>'<th scope="col">'+e(h)+'</th>').join('')+'</tr>';
    q('lines').innerHTML=(page.issues?page.issues.map(r=>'<tr><td>'+e(r.file)+'</td><td>'+e(r.line)+'</td><td>'+e(r.reference)+'</td><td>'+e(r.reason)+'</td></tr>'):
@@ -97,7 +97,7 @@ export function renderCountry(root,id){
  }
  function showSummary(s){
    q('scope').textContent=(isExample?'Fictional example · ':'')+s.expected.entity+' · '+s.expected.period+' · '+s.expected.currency+fields.map(f=>' · '+f.label+': '+s.expected[f.key]).join('');
-   q('accounting').textContent=s.files.map(f=>f.name+': '+fmt.format(f.count)+' read / '+fmt.format(f.accepted)+' accepted / '+fmt.format(f.rejected)+' rejected. Scope columns checked: '+(f.scopeChecked.join(', ')||'none; reviewer declared scope')).join(' | ');
+   q('accounting').textContent=s.files.map(f=>f.name+(f.workbook?' · worksheet '+f.workbook:'')+': '+fmt.format(f.count)+' read / '+fmt.format(f.accepted)+' accepted / '+fmt.format(f.rejected)+' rejected. Scope columns checked: '+(f.scopeChecked.join(', ')||'none; reviewer declared scope')).join(' | ')+(s.warnings?.length?' '+s.warnings.join(' '):'');
    q('counts').innerHTML=Object.entries(s.counts).filter(([k,n])=>n||k==='ok').map(([k,n])=>'<div class="bulk-count"><strong>'+fmt.format(n)+'</strong><span>'+e(resultLabel(p,k))+'</span></div>').join('');
  }
  function compare(){

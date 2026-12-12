@@ -28,3 +28,5 @@
 #country-obligation-template:not(:empty){padding:.55rem 0 .7rem}
 @media(max-width:780px){.workspace-country{font-size:.82rem}.workspace-country select{max-width:10rem}.top{flex-wrap:wrap}.top-meta{flex-wrap:wrap}}
 @media(max-width:490px){.workspace-country{flex-wrap:wrap}.workspace-country select{max-width:9rem}.country-scope-bar{align-items:flex-start}.country-scope-bar .btn{margin-inline:0}}
+
+.country-stage{font-size:.82rem;color:#234c3c;background:#e6f2eb;border-radius:7px;padding:.15rem .45rem;margin-top:auto}

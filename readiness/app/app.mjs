@@ -7,7 +7,7 @@ import {renderResponses} from './responses.mjs';
 import {renderBulk,closeBulk} from './bulk-ui.mjs';
 import {renderGST,closeGST} from './gst-ui.mjs';
 import {renderCountries,renderCountry,closeCountry} from './country-ui.mjs';
-import {countryCards,COUNTRY_CATALOG,byRoute,countryOf} from './country-packs.mjs';
+import {countryCards,COUNTRY_CATALOG,byRoute,countryOf,countryStage} from './country-packs.mjs';
 import {ALL,OTHER,SCOPE_KEY,cleanScope,scopeLabel,scopeOptions,withinScope,scopedWorkspace,checklistFor} from './workspace-scope.mjs';
 const $=(sel,base=document)=>base.querySelector(sel);
 const content=$('#content'), modal=$('#modal'), modeBadge=$('#mode-badge'), warn=$('#storage-warning');
@@ -204,7 +204,7 @@ function organizations(){
   const records=scoped();
   const rows=records.entities.map(e=>{
     const market=countryOf(e);
-    return '<li class="item-row"><div><h3>'+esc(e.name)+'</h3><p>'+esc(e.jurisdiction)+' · '+records.obligations.filter(o=>o.entityId===e.id).length+' obligations</p></div><div class="page-actions">'+
+    return '<li class="item-row"><div><h3>'+esc(e.name)+'</h3><p>'+esc(e.jurisdiction)+' · '+records.obligations.filter(o=>o.entityId===e.id).length+' obligations · '+esc(countryStage(market))+'</p></div><div class="page-actions">'+
       (market?link(market.market?market.market+' review':'Country review',market.route,'ghost','book'):'')+
       btn('Edit','edit-organization','secondary','',idAttr(e.id))+'</div></li>';
   });

@@ -1,0 +1,13 @@
+import {copyFileSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {buildReadiness} from './build.mjs';
+const arg=process.argv[2];
+if(!arg)throw Error('Pass a clean, non-deployed QA directory.');
+const dist=join(resolve(arg),'dist');
+if(existsSync(dist))throw Error('The QA directory must not contain a release.');
+buildReadiness(dist);
+const index=join(dist,'index.html');
+const html=readFileSync(index,'utf8').replace('</head>','<script type="module" src="./pilot-browser.mjs"></script>\n</head>');
+writeFileSync(index,html);
+for(const name of ['pilot-browser.mjs','uk-vat-xlsx-fixture.mjs'])copyFileSync(new URL('../qa/'+name,import.meta.url),join(dist,name));
+writeFileSync(join(dist,'build-manifest.json'),JSON.stringify({scope:'owner-only test harness, not a release'},null,2)+'\n');

@@ -1,10 +1,10 @@
-export const INDIA={id:'in',country:'India',jurisdiction:'India',aliases:['IN','IND','Republic of India'],checklist:['GSTR-2B source statement','Purchase register extract','GST review exceptions'],title:'GSTR-2B review',route:'gst',detail:'Compare the portal statement with your purchase register, or replay a revision.'};
+export const INDIA={id:'in',status:'preview',pilotCandidate:true,country:'India',jurisdiction:'India',aliases:['IN','IND','Republic of India'],checklist:['GSTR-2B source statement','Purchase register extract','GST review exceptions'],title:'GSTR-2B review',route:'gst',detail:'Compare the portal statement with your purchase register, or replay a revision.'};
 const official=(label,url)=>({label,url});
 export const PACKS={
- uk:{country:'United Kingdom',aliases:['GB','GBR','UK','Great Britain','England','Scotland','Wales','Northern Ireland'],checklist:['VAT return snapshot','VAT control workpaper','VAT review exceptions'],boxPrefix:'BOX',title:'VAT return review',currency:'GBP',kind:'boxes',
+ uk:{country:'United Kingdom',pilotCandidate:true,workbookInput:'b',aliases:['GB','GBR','UK','Great Britain','England','Scotland','Wales','Northern Ireland'],checklist:['VAT return snapshot','VAT control workpaper','VAT review exceptions'],boxPrefix:'BOX',title:'VAT return review',currency:'GBP',kind:'boxes',
    detail:'Check the nine VAT boxes against an independent workpaper or an earlier snapshot.',
    a:'Accountant’s workpaper',b:'VAT return snapshot',
-   guide:'Use a workbook from the same entity and period. Copy the nine reported totals into the templates. For Xero, export the VAT return snapshot to Excel first; its custom-date transaction list excludes late claims. This is not Making Tax Digital filing or bridging software.',
+   guide:'Use a workbook from the same entity and period. Export the saved VAT return snapshot to Excel for the workbook candidate, or copy the nine reported totals into the template. For Xero, use the VAT return, not its custom-date transaction list, which excludes late claims. This is not Making Tax Digital filing or bridging software.',
    boxes:{BOX1:'VAT due on sales',BOX2:'VAT on relevant acquisitions',BOX3:'Total VAT due',BOX4:'VAT reclaimed',BOX5:'Net VAT',BOX6:'Total sales and outputs',BOX7:'Total purchases and inputs',BOX8:'Relevant dispatches of goods',BOX9:'Relevant acquisitions of goods'},
    sources:[official('HMRC: VAT box guidance','https://www.gov.uk/guidance/how-to-fill-in-and-submit-your-vat-return-vat-notice-70012#section3'),official('Xero: export a VAT return','https://central.xero.com/0/article/The-VAT-Return')]},
  uae:{country:'United Arab Emirates',aliases:['AE','ARE','UAE'],checklist:['Draft VAT201 figures','VAT control totals','VAT review exceptions'],boxPrefix:'BOX',title:'VAT201 totals review',currency:'AED',kind:'boxes',
@@ -30,7 +30,7 @@ export const PACKS={
    guide:'Use one seller and one marketplace for the same reporting period, California deliveries only. Create a stable order-plus-line reference and supply sales and tax as recorded, including signs on refunds. This does not decide nexus, tax owed, or whether a facilitator remitted tax.',
    sources:[official('CDTFA: marketplace facilitator guide','https://cdtfa.ca.gov/industry/mpfact.htm'),official('CDTFA: California Regulation 1684.5','https://cdtfa.ca.gov/lawguides/vol1/sutr/1684-5.html')]}
 };
-export const countryCards=[...Object.entries(PACKS).map(([id,p])=>({id,route:'country-'+id,...p,jurisdiction:p.country})),INDIA]
+export const countryCards=[...Object.entries(PACKS).map(([id,p])=>({id,route:'country-'+id,status:'preview',...p,jurisdiction:p.country})),INDIA]
  .sort((a,b)=>a.country.localeCompare(b.country));
 export const COUNTRY_CATALOG=Object.freeze(Object.fromEntries(countryCards.map(p=>[p.id,p])));
 const normalized=value=>String(value??'').normalize('NFKC').trim().toLowerCase().replace(/\./g,'').replace(/\s+/g,' ');
@@ -50,3 +50,11 @@ export function columnsFor(p,side){
 }
 
 export const hasMarketScope=(pack,entity)=>!pack.market||(pack.marketAliases||[]).some(alias=>normalized(alias)===normalized(entity.jurisdiction));
+
+export const COUNTRY_STAGES=Object.freeze({
+ workspace:'Workspace only',
+ preview:'Private preview',
+ pilot:'Invited pilot',
+ verified:'Verified workflow'
+});
+export const countryStage=(pack)=>COUNTRY_STAGES[pack?.status]||COUNTRY_STAGES.workspace;

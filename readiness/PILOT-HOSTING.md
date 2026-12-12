@@ -1,0 +1,17 @@
+# TaxPulse pilot hosting and rollback
+
+This is a private technical pilot candidate, not approval to invite outside firms, ingest original customer records, or change the public site. Use only fictional fixtures for hosting checks. The existing Sites project remains on its owner-only allowlist; do not loosen it to get a smoke check to pass.
+
+The pilot build is self-contained: `readiness/scripts/build-pilot.mjs` embeds the exact allowlisted frontend asset bytes in a single Sites Worker entry file. Each same-origin asset has an explicit MIME type and the browser Content Security Policy, including worker scripts. The handler only serves known GET and HEAD assets plus `/healthz`. It has no upload/write endpoints, data bindings, analytics, external resource requests or logging code. The host can still see normal page and asset requests. Local files are chosen and reviewed in the browser; do not encode records in URLs, send them to routine support, or include file names or client details in bug screenshots.
+
+## Reproduce the checks
+
+1. Run `npm run test:readiness` and `npm run build:readiness`. The statically served development preview exercises the UI; automated tests execute the generated Worker and verify exact bytes, HTML/worker headers, missing paths, and rejection of request bodies.
+2. To make a local Worker artifact: `node readiness/scripts/build-pilot.mjs <empty-output-path>`. The owner-only hosted build additionally needs the existing Sites project manifest with the same project ID and no static-directory entry. Verify the packaged Worker and the known Sites audience before saving the version. Browser sign-in and the access list are owned by Sites, not by JavaScript or a password in source.
+3. On the actual private hostname, without credentials check that HTML, JS/worker URLs and health cannot be read. With approved Site service credentials or the owner session, check that `/healthz` returns only the pinned version and private-pilot mode; verify MIME types, CSP and `nosniff` on the HTML, app module and both file-processing modules. Verify a fictional POST is rejected and a request for a nonexistent endpoint cannot access data. Compare critical asset hashes with the release build.
+4. Verify the full file workflow on a supported desktop browser, with no external data-bearing request or browser storage change. Device-specific performance and separately authorized ordinary office Chrome/Edge verification remain required before stating support for those devices. Record date, tested release, browser and limits; do not attach actual exports to public issues.
+5. For pilot invitations later, obtain owner approval and share only to verified named identities with firm authorization and a defined end date. Verify allow and deny cases. Remove access at the end; ejected visitors may retain local files or downloads, so do not claim revocation deletes copies.
+
+## Rollback procedure
+
+Keep the previous known-good owner-only Sites version and its archive. If a release fails the checks, use the native private deployment command for that exact saved version; never make the site public. Confirm the restored URL serves the expected build and verify access again. If the prior version does not meet the latest security gates, restrict it to the owner and do not restart real-file pilots on it. Reuse the exact known-good build and test only with synthetic inputs. Keep the public TaxPulse domain and DNS unchanged until the user approves a separate launch.

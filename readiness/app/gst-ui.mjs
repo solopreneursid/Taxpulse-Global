@@ -16,7 +16,7 @@ let cleanup=()=>{};
 export function closeGST(){cleanup();cleanup=()=>{};}
 export function renderGST(root){
  closeGST();
- root.innerHTML='<div class="gst bulk"><header class="page-head"><div><p class="eyebrow">INDIA · PRIVATE PREVIEW</p><h1>GST Review</h1><p class="subtitle">Compare GSTR-2B with your purchase register, or see what changed in a revised statement.</p></div></header>'+
+ root.innerHTML='<div class="gst bulk"><header class="page-head"><div><p class="eyebrow">INDIA · PRIVATE PREVIEW · PILOT CANDIDATE</p><h1>GST Review</h1><p class="subtitle">Compare GSTR-2B with your purchase register, or see what changed in a revised statement.</p></div></header>'+
   '<p class="notice bulk-privacy"><strong>Files and results stay in this browser tab.</strong> TaxPulse does not upload them. Leaving GST Review or clearing it discards them from the tool. CSVs you download remain on your device and can contain sensitive data. This tool does not determine tax credit eligibility or submit filings.</p>'+
   '<section class="panel"><div class="panel-head"><div><h2>1. Choose what to review</h2><p class="note">Use one recipient GSTIN and reporting period. Up to 24 MiB and 50,000 records per file, whichever limit comes first. Use a current desktop browser. Compare one complete statement at a time.</p></div></div>'+
   '<div class="panel-in"><fieldset class="bulk-fieldset" data-setup><div class="gst-scope"><label>Review type<select data-mode>'+options([['books','GSTR-2B vs purchase register'],['revision','Earlier vs revised GSTR-2B']],'books')+'</select></label>'+
