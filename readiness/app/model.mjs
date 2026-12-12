@@ -3,7 +3,8 @@ export const KEY = 'taxpulse-preclose-v1';
 export const STATUSES = ['open','in-review','ready','closed'];
 export const TYPES = ['Indirect tax','Income tax','Payroll','Information reporting','Other'];
 export const STATUS_TEXT = {open:'Open','in-review':'In review',ready:'Ready',closed:'Closed'};
-const MAX_ROWS=500, MAX_BACKUP=2_000_000;
+const MAX_ROWS=500;
+export const MAX_BACKUP=2_000_000;
 const list=(x,max=MAX_ROWS)=>{if(!Array.isArray(x)||x.length>max) throw Error('A list in this file is invalid or too large.');return x};
 const word=(x, max, field, required=false)=>{
   if(typeof x!=='string' || x.trim().length>max || (required&&!x.trim())) throw Error(field+' is invalid.');
@@ -70,7 +71,7 @@ export function validate(data){
   return normalized;
 }
 export function parseBackup(text){
-  if(typeof text!=='string'||text.length>MAX_BACKUP)throw Error('The backup is over the 2 MB limit.');
+  if(typeof text!=='string'||text.length>MAX_BACKUP||new TextEncoder().encode(text).byteLength>MAX_BACKUP)throw Error('The backup is over the 2 MB limit.');
   let data;try{data=JSON.parse(text)}catch{throw Error('This is not a valid JSON backup.')}
   return validate(data);
 }

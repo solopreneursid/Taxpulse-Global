@@ -1,4 +1,6 @@
-import {KEY, TYPES, STATUSES, STATUS_TEXT, empty, demo, validate, parseBackup, localDate, daysUntil, readiness, summary, selectObligations, handoffRows, csv, parseRecords, compare, demoCsv, exceptionRows} from './model.mjs';
+import {KEY, TYPES, STATUSES, STATUS_TEXT, empty, demo, localDate, daysUntil, readiness, summary, selectObligations, handoffRows, csv, parseRecords, compare, demoCsv, exceptionRows} from './model.mjs';
+import {createWorkspaceStore} from './workspace-store.mjs';
+import {MAX_ENCRYPTED_BACKUP, inspectBackup, openWorkspace, sealWorkspace} from './workspace-backup.mjs';
 import {renderReplay} from './replay.mjs';
 import {renderPayouts} from './payouts.mjs';
 import {renderUseCases} from './use-cases.mjs';
@@ -27,24 +29,24 @@ const dateFmt=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'nu
 const day=(s)=>dateFmt.format(new Date(s+'T00:00:00Z'));
 const dueDescription=(due)=>{const n=daysUntil(due);return n===0?'Today':n<0?Math.abs(n)+' day'+(n===-1?'':'s')+' overdue':n===1?'Tomorrow':'In '+n+' days';};
 const status=(s)=>'<span class="pill '+s+'">'+STATUS_TEXT[s]+'</span>';
-let view='overview', state, storageIssue='', timer, closeFocus, draft, pendingImport=null, compareRun=0;
+let view='overview', timer, closeFocus, draft, compareRun=0, importRun=0, modalBusy=false;
 let filters={query:'',entity:'',status:'',window:'',missing:false};
 let handoffEntity='',compareData=null,compareSource='',showMatches=false;
-function readStorage(){
-  let stored=null;
-  try{stored=localStorage.getItem(KEY);}catch{storageIssue='Browser storage is unavailable. Changes are temporary. Export a backup before closing this page.';return demo();}
-  if(stored!==null){
-    try{return parseBackup(stored);}catch{storageIssue='The saved workspace could not be read. It has not been changed. Export its raw copy from Workspace data before resetting or importing.';return demo();}
-  }
-  return demo();
-}
-state=readStorage();
-let storageProtected=storageIssue.includes('could not be read');
-function persist(newState){
-  state=validate(newState);
-  try{if(!storageProtected){localStorage.setItem(KEY,JSON.stringify(state));storageIssue='';}}catch{storageIssue='Could not save to this browser. Changes are temporary. Export a backup before closing this page.';}
+const workspaceStore=createWorkspaceStore(()=>localStorage,()=>navigator.locks);
+const initial=workspaceStore.load();
+let state=initial.state, storageIssue=initial.issue;
+async function persist(next,options){
+  state=await workspaceStore.save(next,options);
+  storageIssue='';
   updateMode();
 }
+window.addEventListener('storage',event=>{
+  if(event.key!==KEY&&event.key!==null)return;
+  if(workspaceStore.changedExternally(event.newValue)){
+    storageIssue='Your workspace changed in another tab. Reload before editing to avoid overwriting it.';
+    updateMode();
+  }
+});
 const isCountry=route=>Object.hasOwn(byRoute,route)&&route!=='gst';
 const countryPicker=$('#workspace-country');
 const workspacePages=new Set(['overview','obligations','organizations','handoff','rollover','countries']);
@@ -80,6 +82,7 @@ function say(msg){
 function onHash(){
   const prior=view;
   const next=location.hash.slice(1);
+  if(prior==='data'&&next!=='data')importRun++;
   if(view==='bulk'&&next!=='bulk')closeBulk();
   if(view==='gst'&&next!=='gst')closeGST();
   if(isCountry(view)&&next!==view)closeCountry();
@@ -272,16 +275,31 @@ function handoff(){
 }
 function dataPage(){
   const contentRows=[
-    ['Export backup','Download local organizations, obligations and checklist details as JSON.',btn('Export JSON','backup-export','secondary','download')],
-    ['Restore backup','Replace this browser workspace with a validated TaxPulse JSON file. Export a copy first.','<label>Backup JSON<input type="file" id="backup-file" accept=".json,application/json"></label>'],
+    ['Download encrypted backup','Protect this workspace copy with your own passphrase. TaxPulse cannot recover a lost passphrase.',btn('Create encrypted backup','backup-export','primary','download')],
+    ['Restore backup','Open an encrypted .taxpulse backup or a legacy JSON backup. Review what will be replaced before confirming.','<label>Choose backup file<input type="file" id="backup-file" accept=".taxpulse,.json,application/json"></label>'],
     ['Fictional workspace','Replace current records with example data to explore the workflow.',btn('Load fictional data','demo-reset','secondary')],
     ['Blank workspace','Remove all local organization records and obligations and start again.',btn('Start blank','blank','secondary')]
   ];
-  if(storageProtected)contentRows.unshift(['Unreadable saved backup','The existing stored copy was preserved. Download it as-is before resetting.',btn('Download raw copy','raw-backup','secondary','download')]);
-  content.innerHTML=page('STORAGE & PORTABILITY','Workspace data','This preview keeps non-sensitive labels and references in this browser. It is not encrypted by the app, does not sync, and can be cleared by the browser.')+
-    card('Your local workspace','File choices and exports do not send your records to anyone.',
-      '<ul class="item-list">'+contentRows.map(([title,desc,action])=>'<li class="item-row"><div><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p></div>'+action+'</li>').join('')+'</ul>')+
-    '<div class="notice">'+ic('lock')+'<span>Do not enter taxpayer identifiers, banking details, personal names, or private document links. Backups are also unencrypted.</span></div>';
+  if(workspaceStore.protectedCopy)contentRows.unshift(['Unreadable saved workspace','The existing copy was preserved. This raw download is not encrypted.',btn('Download raw copy','raw-backup','secondary','download')]);
+  content.innerHTML=page('STORAGE & PORTABILITY','Workspace data','Back up organizations, obligations and checklists before switching devices or clearing browser data.')+
+    card('Your local workspace','Backups do not include imported files or temporary review results. Export those separately before leaving a review.',
+      '<ul class="item-list">'+contentRows.map(([title,desc,action])=>'<li class="item-row"><div><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p></div>'+action+'</li>').join('')+'</ul><p id="backup-error" role="alert" class="note"></p>')+
+    '<div class="notice">'+ic('lock')+'<span>The downloaded .taxpulse file is encrypted. Your working copy in this browser and CSV exports are not. Do not enter taxpayer identifiers, bank details or private document links.</span></div>';
+}
+function backupDialog(kind,backup){
+  const exporting=kind==='backup-export';
+  draft={kind,backup};
+  openModal('<form id="backup-form">'+modalHead(exporting?'Create encrypted backup':'Unlock encrypted backup')+
+    '<div class="modal-body"><p class="note">'+(exporting?'Use a unique passphrase of at least 16 characters and keep it somewhere safe. It is not saved by TaxPulse.':'The passphrase only unlocks the file. Nothing changes until you confirm the restore.')+
+    '</p><label>Backup passphrase<input name="passphrase" type="password" autocomplete="'+(exporting?'new':'current')+'-password" maxlength="256" required></label>'+
+    (exporting?'<label>Confirm passphrase<input name="confirmation" type="password" autocomplete="new-password" maxlength="256" required></label>':'')+
+    '<p id="form-error" role="alert" class="note"></p></div>'+modalFoot(exporting?'Download backup':'Unlock backup')+'</form>');
+}
+function reviewRestore(next){
+  confirmBox('Restore this backup?',next.entities.length+' organizations and '+next.obligations.length+' obligations will replace the current workspace. Cancel if you still need to back up this browser.','Restore backup',async()=>{
+    await persistReset(next,'Workspace restored.');
+    handoffEntity='';filters={query:'',entity:'',status:'',window:'',missing:false};
+  });
 }
 function openModal(html){
   if(!modal.open)closeFocus=document.activeElement;
@@ -291,8 +309,11 @@ function openModal(html){
 function closeModal(){
   if(modal.open)modal.close();
   draft=null;
-  pendingImport=null;
 }
+modal.addEventListener('cancel',event=>{
+  if(modalBusy)event.preventDefault();
+  else draft=null;
+});
 modal.addEventListener('close',()=>{
   if(closeFocus?.isConnected)closeFocus.focus();
   else if(document.activeElement===document.body)$('#main').focus();
@@ -386,17 +407,14 @@ function confirmBox(title,desc,action,onAccept){
 function replaceById(items,obj){
   return items.find(x=>x.id===obj.id)?items.map(x=>x.id===obj.id?obj:x):[...items,obj];
 }
-function loadMode(which){
-  persistReset(which==='demo'?demo():empty(),which==='demo'?'Fictional workspace loaded.':'Blank workspace started.');
+async function loadMode(which){
+  await persistReset(which==='demo'?demo():empty(),which==='demo'?'Fictional workspace loaded.':'Blank workspace started.');
   filters={query:'',entity:'',status:'',window:'',missing:false};
   handoffEntity='';compareData=null;showMatches=false;compareRun++;
   go('overview');
 }
-function persistReset(n,msg){
-  const wasProtected=storageProtected;
-  storageProtected=false;
-  try{persist(n);}
-  catch(e){storageProtected=wasProtected;throw e;}
+async function persistReset(next,msg){
+  await persist(next,{replace:true});
   say(msg);
 }
 function download(filename,text,mime){
@@ -418,7 +436,7 @@ document.addEventListener('click',event=>{
   else if(a==='edit-organization')organizationDialog(state.entities.find(x=>x.id===i));
   else if(a==='new-obligation')obligationDialog(null);
   else if(a==='edit-obligation')obligationDialog(state.obligations.find(x=>x.id===i));
-  else if(a==='close')closeModal();
+  else if(a==='close'&&!modalBusy)closeModal();
   else if(a==='clear-filters'){filters={query:'',entity:'',status:'',window:'',missing:false};render();$('#search').focus();}
   else if(a==='metric'){
     const k=el.dataset.filter;
@@ -445,15 +463,15 @@ document.addEventListener('click',event=>{
   }
   else if(a==='delete-obligation'){
     const o=draft?.current;
-    if(o)confirmBox('Remove obligation?','This removes the obligation and its checklist from this browser. A previous JSON backup can restore them.','Remove obligation',()=>{
-      persist({...state,obligations:state.obligations.filter(x=>x.id!==o.id)});say('Obligation removed.');
+    if(o)confirmBox('Remove obligation?','This removes the obligation and its checklist from this browser. A previous backup can restore them.','Remove obligation',async()=>{
+      await persist({...state,obligations:state.obligations.filter(x=>x.id!==o.id)});say('Obligation removed.');
     });
   }else if(a==='delete-org'){
     const org=draft?.current;
     if(!org)return;
     if(state.obligations.some(o=>o.entityId===org.id)){$('#form-error').textContent='This organization still has obligations. Move or remove them before deleting it.';return;}
-    confirmBox('Remove organization?','The label will be removed from this browser.','Remove organization',()=>{
-      persist({...state,entities:state.entities.filter(e=>e.id!==org.id)});say('Organization removed.');
+    confirmBox('Remove organization?','The label will be removed from this browser.','Remove organization',async()=>{
+      await persist({...state,entities:state.entities.filter(e=>e.id!==org.id)});say('Organization removed.');
     });
   }else if(a==='blank'||a==='demo-reset'){
     const which=a==='blank'?'workspace':'demo';
@@ -471,10 +489,10 @@ document.addEventListener('click',event=>{
     if(rows.length)download('taxpulse-handoff-'+activeScope+'-'+localDate()+'.csv',csv(handoffRows(records,rows)),allowCsv);
   }
   else if(a==='print')window.print();
-  else if(a==='backup-export')download('taxpulse-backup-'+localDate()+'.json',JSON.stringify(state,null,2),'application/json');
+  else if(a==='backup-export')backupDialog('backup-export');
   else if(a==='raw-backup'){
-    try{const raw=localStorage.getItem(KEY);if(raw!==null)download('taxpulse-unreadable-backup.json',raw,'application/json');}
-    catch{say('Raw copy is not available.');}
+    if(workspaceStore.rawCopy!==null)download('taxpulse-unreadable-backup.json',workspaceStore.rawCopy,'application/json');
+    else say('Raw copy is not available.');
   }
 });
 content.addEventListener('input',event=>{
@@ -497,17 +515,22 @@ content.addEventListener('change',async event=>{
   else if(el.id==='backup-file'){
     const file=el.files[0];
     if(!file)return;
+    const token=++importRun;
+    const current=()=>token===importRun&&el.isConnected&&view==='data'&&!modal.open;
+    const error=$('#backup-error');
+    error.textContent='';
     try{
-      if(file.size>2_000_000)throw Error('The backup is over the 2 MB limit.');
-      const next=parseBackup(await file.text());
-      if(el.isConnected&&view==='data'){
-        pendingImport=next;
-        confirmBox('Restore this backup?',next.entities.length+' organizations and '+next.obligations.length+' obligations will replace the current workspace. Dates remain user entered.','Restore backup',()=>{
-          persistReset(pendingImport,'Workspace restored.');handoffEntity='';filters={query:'',entity:'',status:'',window:'',missing:false};
-        });
-      }
-    }catch(e){say(e.message);}
-    el.value='';
+      if(file.size>MAX_ENCRYPTED_BACKUP)throw Error('This backup exceeds the file size limit.');
+      const buffer=await file.arrayBuffer();
+      if(!current())return;
+      let text;
+      try{text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);}
+      catch{throw Error('The backup is not a valid UTF-8 TaxPulse file.');}
+      const backup=inspectBackup(text);
+      if(backup.encrypted)backupDialog('backup-unlock',backup);
+      else reviewRestore(backup.state);
+    }catch(e){if(current())error.textContent=e.message;}
+    finally{if(token===importRun)el.value='';}
   }
 });
 modal.addEventListener('input',event=>{
@@ -522,20 +545,37 @@ modal.addEventListener('change',event=>{
     jurisdiction.placeholder=p?p.country:'Enter the jurisdiction name';
   }
 });
-modal.addEventListener('submit',event=>{
+modal.addEventListener('submit',async event=>{
   const form=event.target;
   event.preventDefault();
+  if(modalBusy)return;
   const data=Object.fromEntries(new FormData(form));
   const previousKind=draft?.kind;
+  const submit=form.querySelector('[type=submit]');
+  modalBusy=true;
+  if(submit)submit.disabled=true;
+  form.setAttribute('aria-busy','true');
+  const message=form.querySelector('#form-error');
+  if(message)message.textContent='';
   try{
-    if(form.id==='organization-form'){
+    if(form.id==='backup-form'&&previousKind==='backup-export'){
+      if(data.passphrase!==data.confirmation)throw Error('The passphrases do not match.');
+      if(workspaceStore.protectedCopy)throw Error('Download the unreadable raw copy instead. The original workspace could not be unlocked.');
+      const text=await sealWorkspace(state,data.passphrase);
+      download('taxpulse-backup-'+localDate()+'.taxpulse',text,'application/octet-stream');
+      say('Encrypted backup download started.');
+    }else if(form.id==='backup-form'&&previousKind==='backup-unlock'){
+      const restored=await openWorkspace(draft.backup,data.passphrase);
+      reviewRestore(restored);
+      return;
+    }else if(form.id==='organization-form'){
       const original=draft?.current;
       const p=Object.hasOwn(COUNTRY_CATALOG,data.country)?COUNTRY_CATALOG[data.country]:null;
       if(!p&&data.country!==OTHER)throw Error('Choose a country or Other jurisdiction.');
       const label=data.jurisdiction?.trim()||p?.country;
       if(!label)throw Error('Enter the jurisdiction name.');
       const organization={id:original?.id||id(),name:data.name,jurisdiction:label,...(p?{countryCode:p.id}: {})};
-      persist({...state,entities:replaceById(state.entities,organization)});
+      await persist({...state,entities:replaceById(state.entities,organization)});
       say(withinScope(organization,activeScope)?(original?'Organization updated.':'Organization added.'):'Saved. Switch to All countries to see this organization.');
       if(!original&&scoped().entities.length===1&&withinScope(organization,activeScope)&&view!=='organizations'){
         filters.entity=organization.id;
@@ -545,14 +585,20 @@ modal.addEventListener('submit',event=>{
     }else if(form.id==='obligation-form'){
       const original=draft?.current;
       const obligation={...data,id:original?.id||id(),evidence:currentEvidence()};
-      persist({...state,obligations:replaceById(state.obligations,obligation)});
+      await persist({...state,obligations:replaceById(state.obligations,obligation)});
       say(original?'Review saved.':'Obligation added.');
     }else if(form.id==='confirm-form'&&previousKind==='confirmation'){
-      draft.onAccept();
+      await draft.onAccept();
     }else return;
     closeModal();
     render();
   }catch(e){const error=$('#form-error');if(error)error.textContent=e.message;else say(e.message);}
+  finally{
+    delete data.passphrase;delete data.confirmation;
+    if(submit)submit.disabled=false;
+    form.removeAttribute('aria-busy');
+    modalBusy=false;
+  }
 });
 content.addEventListener('submit',async event=>{
   if(event.target.id!=='compare-form')return;
@@ -571,5 +617,4 @@ content.addEventListener('submit',async event=>{
     error.textContent='';compareOutput();
   }catch(e){if(cursor!==compareRun)return;error.textContent=e.message;compareData=null;compareOutput();}
 });
-modal.addEventListener('cancel',()=>{draft=null;pendingImport=null;});
 onHash();
