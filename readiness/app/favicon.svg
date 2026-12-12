@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#145b49"/><path d="M7 20h6l4-8 4 16 4-8h8" fill="none" stroke="#f1fcf5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TaxPulse Hive mark">
+<defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#badefc"/><stop offset="1" stop-color="#70b8f2"/></linearGradient><linearGradient id="b" x2="1" y2="1"><stop stop-color="#7cd3d2"/><stop offset="1" stop-color="#277fa3"/></linearGradient></defs>
+<rect x="1" y="1" width="62" height="62" rx="16" fill="#0d2137"/>
+<path d="M32 8 53 20 43 26 32 20 21 26 11 20z" fill="url(#a)"/>
+<path d="M11 24 21 30 21 38 30 43 30 56 11 45z" fill="#4d92d2"/>
+<path d="M53 24 43 30 43 38 34 43 34 56 53 45z" fill="url(#b)"/>
+<path d="M20 33h6l3-5 4 10 3-5h8" fill="none" stroke="#ffca82" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

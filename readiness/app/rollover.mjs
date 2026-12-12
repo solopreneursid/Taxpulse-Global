@@ -44,6 +44,7 @@ export function renderRollover(root,{getState,getOrganizations,scopeName,save,go
   if(!periods.includes(from)){from='';selected=new Set();dates=new Map();}
   const sources=state.obligations.filter(o=>o.entityId===organization&&o.period===from).sort((a,b)=>a.title.localeCompare(b.title));
   root.innerHTML='<header class="page-head"><div><p class="eyebrow">PERIOD CLOSE</p><h1>Close Rollover</h1><p class="subtitle">Start the next close from a checklist you already use. New dates are entered by you, and previous evidence and decisions stay in the original period.</p></div></header>'+
+    '<ol class="workflow-steps no-print" aria-label="Close rollover steps"><li><b>01</b> Pick an existing period</li><li><b>02</b> Set new dates</li><li><b>03</b> Create drafts</li></ol>'+
     '<div class="notice"><strong>Copies structure only.</strong><span>Obligation name, type and checklist labels are copied. Evidence references, checks, status, notes and deadline sources are reset.</span></div>'+
     '<section class="panel rollover"><div class="panel-head"><div><h2>Choose the source and the next period</h2><p class="note">'+escape(scopeName||'All countries')+' · Nothing changes until you create the new draft obligations.</p></div></div>'+
     '<form class="panel-in" id="rollover-form"><div class="form-grid"><label>Organization<select id="rollover-org">'+opts(options.map(o=>[o.id,o.name+' · '+o.jurisdiction]),organization,'Select an organization')+'</select></label>'+

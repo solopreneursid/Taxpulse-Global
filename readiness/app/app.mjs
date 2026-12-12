@@ -78,6 +78,7 @@ function say(msg){
   clearTimeout(timer);timer=setTimeout(()=>{el.textContent='';},4300);
 }
 function onHash(){
+  const prior=view;
   const next=location.hash.slice(1);
   if(view==='bulk'&&next!=='bulk')closeBulk();
   if(view==='gst'&&next!=='gst')closeGST();
@@ -91,6 +92,7 @@ function onHash(){
   const label=names[view];
   document.title='TaxPulse Global | '+label;
   render();
+  if(prior!==view)window.scrollTo(0,0);
 }
 const railToggle=$('#rail-toggle'), railNavigation=$('#rail-navigation'), rail=$('.side');
 function setRailOpen(open, options={}){
@@ -123,7 +125,12 @@ function go(next){
   if(location.hash==='#'+next)onHash();
   else location.hash=next;
 }
+const routeFamily = route => route==='overview'?'overview':
+ ['obligations','organizations','rollover'].includes(route)?'plan':
+ ['handoff','data'].includes(route)?'deliver':'review';
 function render(){
+  content.dataset.family=routeFamily(view);
+  content.dataset.page=view;
   updateMode();alignScopeFilters();
   if(view==='overview')overview();
   else if(view==='obligations')obligations();
@@ -155,8 +162,8 @@ function overview(){
   const notice=state.mode==='demo'?'<div class="notice demo-notice">'+ic('alert')+'<p><strong>Sample data.</strong> These organizations and dates are fictional.</p>'+btn('Start blank','blank','secondary')+'</div>':'';
   const workshop='<section class="review-tools-panel" aria-labelledby="overview-workshop"><div><span class="eyebrow">REVIEW TOOLS</span><h2 id="overview-workshop">Work with your records</h2></div>'+link('Explore use cases','use-cases','secondary','lab')+'<nav class="flow-strip" aria-label="Review tool shortcuts">'+flow('countries','book','Country review','Choose a country-specific file review.')+flow('replay','replay','Review Replay','Find what changed after review.')+flow('payouts','payout','Payout Explainer','Break down a deposit difference.')+flow('bulk','data','Bulk CSV','Map and reconcile large exports.')+flow('responses','alert','Response Inbox','Review rejected or unclear responses.')+'</nav></section>';
   const queue=scopeBadge()+' · Showing '+rows.length+' of '+active.length+' active obligation'+(active.length===1?'':'s')+', soonest due first.';
-  const countryBanner='<div class="notice country-scope-bar"><div><strong>'+esc(scopeBadge())+'</strong><span> '+(pack()?'Review tools for '+esc(pack().country)+'. Workspace records follow the country view.':activeScope===OTHER?'Track any jurisdiction without enabling a local tax workflow.':'One view for every organization. Use a country pack when your files need a local review.')+'</span></div>'+link(pack()?pack().title:'Explore country reviews',pack()?.route||'countries','secondary','book')+'</div>';
-  content.innerHTML='<div class="dashboard">'+page('WORKSPACE OVERVIEW','Tax readiness','Track obligations and review your records across countries.',action)+countryBanner+notice+
+  const countryBanner='<div class="notice country-scope-bar"><div><strong>'+esc(scopeBadge())+'</strong><span> '+(pack()?'Review tools for '+esc(pack().country)+'. Workspace records follow the country view.':activeScope===OTHER?'Track any jurisdiction without enabling a local tax workflow.':'One view for every organization.')+'</span></div>'+(pack()?link(pack().title,pack().route,'secondary','book'):'')+'</div>';
+  content.innerHTML='<div class="dashboard"><div class="hero-intro">'+page('HQVENTURES · TAXPULSE GLOBAL','Tax readiness','See what’s due, check your records and prepare a review packet for your accountant.',action+link('Explore review tools','countries','secondary','book'))+'</div><div class="context-strip">'+countryBanner+notice+'</div>'+
     '<div class="stat-grid" aria-label="Work summary">'+metric('Due in 30 days',s.due,'Open obligations','date','due')+
     metric('Overdue',s.overdue,'Past their due date','alert','overdue','alert')+
     metric('Ready',s.ready,'Ready for handoff','check','ready','ready')+
@@ -206,12 +213,14 @@ function organizations(){
   const records=scoped();
   const rows=records.entities.map(e=>{
     const market=countryOf(e);
-    return '<li class="item-row"><div><h3>'+esc(e.name)+'</h3><p>'+esc(e.jurisdiction)+' · '+records.obligations.filter(o=>o.entityId===e.id).length+' obligations · '+esc(workspaceStage(countryStage(market)))+'</p></div><div class="page-actions">'+
+    const total=records.obligations.filter(o=>o.entityId===e.id).length;
+    const initials=e.name.trim().split(/\s+/u).slice(0,2).map(word=>Array.from(word)[0]).join('').toLocaleUpperCase();
+    return '<li class="item-row org-tile"><div class="org-identity"><span class="org-monogram" aria-hidden="true">'+esc(initials)+'</span><span class="org-location">'+esc(e.jurisdiction)+'</span></div><div><h3>'+esc(e.name)+'</h3><p>'+total+' obligation'+(total===1?'':'s')+' · '+esc(workspaceStage(countryStage(market)))+'</p></div><div class="page-actions">'+
       (market?link(market.market?market.market+' review':'Country review',market.route,'ghost','book'):'')+
       btn('Edit','edit-organization','secondary','',idAttr(e.id))+'</div></li>';
   });
   content.innerHTML=page('CLIENTS & BUSINESSES','Organizations','Use labels for your clients or businesses. Jurisdictions organize work; they never turn on tax rules.',btn('Add organization','new-organization','primary','plus'))+
-    card('Organization list',scopeBadge()+' · Select a name when creating an obligation.',rows.length?'<ul class="item-list">'+rows.join('')+'</ul>':blank('build','No organizations yet','Add a non-sensitive label to start building your queue.',btn('Add organization','new-organization','secondary','plus')));
+    card('Organization list',scopeBadge()+' · Select a name when creating an obligation.',rows.length?'<ul class="item-list org-grid">'+rows.join('')+'</ul>':blank('build','No organizations yet','Add a non-sensitive label to start building your queue.',btn('Add organization','new-organization','secondary','plus')));
 }
 function comparePage(){
   const examples='<details class="panel-in"><summary>CSV format and examples</summary><p class="note">Headers in order: <span class="code">reference,amount,currency</span>. Use a plain decimal and three-letter currency label. References are exact and case-sensitive after trimming; duplicates are flagged, not auto-matched. Record numbers count data records after the header (not physical lines). Each file: up to 10,000 rows, under 2 MB.</p><div class="action-group">'+btn('Download example A','sample-a','secondary','download')+btn('Download example B','sample-b','secondary','download')+'</div></details>';
@@ -246,7 +255,7 @@ function handoff(){
   if(!org)handoffEntity='';
   const label=(org?org.name+' | ':'')+scopeBadge();
   const modes=state.mode==='demo'?'Fictional sample dates and evidence.':'Dates and evidence are entered by the workspace owner.';
-  const scope='<div class="filters no-print"><label>Organization<select id="handoff-filter">'+opts(orgOptions(),handoffEntity,'All organizations')+'</select></label></div>';
+  const scope='<div class="filters no-print handoff-scope"><label>Organization<select id="handoff-filter">'+opts(orgOptions(),handoffEntity,'All organizations')+'</select></label></div>';
   const article=rows.map(o=>{
     const e=state.entities.find(e=>e.id===o.entityId),r=readiness(o);
     const fields=[['Organization',e.name+' · '+e.jurisdiction],['Period',o.period],['User-entered due',day(o.due)],['Deadline source',o.source||'Not provided'],['Owner',o.owner||'Unassigned'],['Evidence',r.required?r.done+' of '+r.required+' required checked':'No required items configured'],
@@ -256,6 +265,7 @@ function handoff(){
   }).join('');
   content.innerHTML=page('REVIEW PACKET','Accountant handoff','Bundle deadlines, ownership, missing items and evidence references into one packet. Print to PDF or export a CSV to share yourself.',
       btn('Print / save PDF','print','secondary','print',rows.length?'':'disabled')+btn('Export CSV','handoff-export','primary','download',rows.length?'':'disabled'))+
+    '<ol class="workflow-steps no-print" aria-label="Handoff steps"><li><b>01</b> Select scope</li><li><b>02</b> Check the packet</li><li><b>03</b> Export to share</li></ol>'+
     '<section class="panel"><div class="panel-head no-print"><div><h2>Packet preview</h2><p class="note">'+rows.length+' obligation'+(rows.length===1?'':'s')+' included. Export contains all items in this scope.</p></div></div>'+scope+
     '<div class="export-sheet"><header class="print-brand"><h1>TaxPulse · Accountant handoff</h1><p>'+esc(label)+' | '+esc(day(localDate()))+'</p></header><p class="note">'+esc(modes)+' This packet is for review, not a filing or proof of compliance.</p>'+
     (rows.length?article:blank('folder','Nothing to hand over yet','Add and review some obligations, then return here.'))+'</div></section>';

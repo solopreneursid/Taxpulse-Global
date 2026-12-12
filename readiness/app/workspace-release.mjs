@@ -8,6 +8,7 @@ export function installReleaseGuard(page,enabled=isPublicWorkspace){
   if(!panel||!consent||!status)throw Error('The public file guidance is missing.');
   panel.hidden=false;
   consent.addEventListener('change',()=>{status.textContent=consent.checked?'You can choose redacted or fictional files.':'';});
+  const disclosure=page.getElementById('file-safety');
   const isFile=target=>target?.matches?.('input[type="file"]');
   const labelContainsFile=target=>target?.closest?.('label')?.control?.matches?.('input[type="file"]');
   const gate=(event)=>{
@@ -16,6 +17,7 @@ export function installReleaseGuard(page,enabled=isPublicWorkspace){
     event.stopImmediatePropagation();
     if(isFile(event.target)&&event.type==='change')event.target.value='';
     status.textContent='Confirm you’ll use redacted or fictional files before choosing a local file.';
+    if(disclosure)disclosure.open=true;
     consent.focus();
   };
   page.addEventListener('click',gate,true);
