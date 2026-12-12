@@ -13,7 +13,7 @@ const statuses=new Map([
  ['refused',['Buyer refused',true]],['refusée',['Buyer refused',true]],['refusee',['Buyer refused',true]],
  ['pending',['Pending',true]],['en attente',['Pending',true]],['encaissée',['Payment status reported; not bank-verified',true]],['encaissee',['Payment status reported; not bank-verified',true]]
 ]);
-const fixed=['entity','period','currency','basis','sales_basis'];
+const fixed=['entity','period','currency'];
 function safeText(v,label,max=100){
  if(typeof v!=='string'||!v.trim()||v.length>max||controls.test(v))throw Error(label+' is missing, too long, or contains control characters.');
  return v.trim();
@@ -27,15 +27,18 @@ function display(n){
 function scope(opts,pack){
  if(opts.confirmed!==true)throw Error('Confirm that both files use the same entity and period.');
  const entity=safeText(opts.entity,'Entity label',60),period=safeText(opts.period,'Review period',60);
- if(pack===PACKS.au&&(!['cash','accrual'].includes(opts.basis)||!['inclusive','exclusive'].includes(opts.salesBasis)))throw Error('Select the shared GST accounting basis and G1 convention.');
- return {entity,period,currency:pack.currency,
-   ...(pack===PACKS.au?{basis:opts.basis,sales_basis:opts.salesBasis}:{})};
+ const expected={entity,period,currency:pack.currency};
+ for(const f of pack.scopeFields||[]){
+   if(!f.choices.some(([v])=>v===opts[f.option]))throw Error('Select the shared '+f.label+'.');
+   expected[f.key]=opts[f.option];
+ }
+ return expected;
 }
 function identity(get,p){
  let ref=safeText(get('reference'),'Reference',140),kind='';
  if(p.kind==='boxes'){
    ref=ref.toUpperCase().replace(/[ \u00a0]/g,'');
-   if(/^\d+$/.test(ref)&&p!==PACKS.au)ref='BOX'+ref;
+   if(/^\d+$/.test(ref)&&p.boxPrefix)ref=p.boxPrefix+ref;
    if(!Object.hasOwn(p.boxes,ref))throw Error('Reference is not a supported report label.');
  }else if(p.kind==='status'){
    kind=aliases.get(safeText(get('document_type'),'Document type',30).toLowerCase());
@@ -62,7 +65,7 @@ async function load(file,p,side,spec,expected,notify){
      const required=columnsFor(p,side);
      if(required.some(k=>!header.includes(k)))throw Error((side==='a'?'First':'Second')+' file needs these columns: '+required.join(', ')+'. Use the template.');
      columns=Object.fromEntries(header.map((k,i)=>[k,i]));
-     out.scopeChecked=fixed.filter(k=>Object.hasOwn(columns,k)&&Object.hasOwn(expected,k));
+     out.scopeChecked=[...fixed,...(p.scopeFields||[]).map(f=>f.key)].filter(k=>Object.hasOwn(columns,k)&&Object.hasOwn(expected,k));
      continue;
    }
    if(++out.count>LIMIT_ROWS)throw Error('Each file can contain up to 25,000 data rows.');
@@ -83,7 +86,7 @@ async function load(file,p,side,spec,expected,notify){
        [remote,follow]=status;
      }
      if(p.kind==='marketplace'){
-       if(safeText(get('state'),'Delivery state',20).toUpperCase()!=='CA')throw Error('Delivery state must be CA; not compared across states.');
+       if(safeText(get('state'),'Delivery state',20).toUpperCase()!==p.deliveryState)throw Error('Delivery state must be '+p.deliveryState+'; not compared across states.');
        channel=side==='a'?safeText(get('channel'),'Channel',20).toLowerCase():'marketplace';
        if(!['direct','marketplace'].includes(channel))throw Error('Channel must be direct or marketplace.');
        values=[money(get('sales'),spec.amountFormat||'dot'),money(get('tax'),spec.amountFormat||'dot')];
@@ -144,7 +147,7 @@ export function exportCountry(run){
  let chunk='';const parts=['\ufeff'];
  const row=(values,amounts=[])=>{chunk+=values.map((v,i)=>amounts.includes(i)&&/^-?\d+\.\d{2,6}$/.test(v)?'"'+v+'"':safeCell(v)).join(',')+'\r\n';if(chunk.length>262144){parts.push(chunk);chunk='';}};
  const {summary:s}=run;
- row(['TaxPulse country review',s.rule,PACKS[s.pack].country,'Review only; no filing or tax determination']);
+ row(['TaxPulse country review',s.rule,(PACKS[s.pack].market?PACKS[s.pack].country+' · '+PACKS[s.pack].market:PACKS[s.pack].country),'Review only; no filing or tax determination']);
  for(const [k,v] of Object.entries(s.expected))row([k,v]);
  s.files.forEach((f,i)=>row(['File '+(i+1),f.name,'Rows read',f.count,'Accepted',f.accepted,'Rejected',f.rejected,'Scope columns checked',f.scopeChecked.join('; ')||'Declared by reviewer']));
  row(['Reference','Type / event','Result','Detail','File','CSV line','Supplied amount / sales','Supplied tax','Reported status','Channel']);

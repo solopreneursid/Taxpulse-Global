@@ -34,7 +34,8 @@ test('preview serves the new app and its modules without exposing legacy data or
    const html=await home.text();
    assert.match(html,/<title>TaxPulse Global \| Tax readiness workspace<\/title>/);
    assert.match(html,/data-nav="rollover"/);
-   assert.match(html,/data-nav="gst"/);
+   assert.match(html,/data-nav="countries"/);
+   assert.match(html,/id="workspace-country"/);
    const worker=await fetch(base+'/gst-worker.mjs');
    assert.match(worker.headers.get('content-security-policy'),/connect-src 'none'/);
    assert.match(worker.headers.get('content-type'),/text\/javascript/);

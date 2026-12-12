@@ -8,7 +8,7 @@ const file=(rows,name='input.csv')=>new File([Array.isArray(rows)?rows.join('\r\
 const opts=pack=>({pack,confirmed:true,entity:'Review firm',period:'2026-Q3',basis:'cash',salesBasis:'inclusive'});
 const pair=async(id,a,b,options={})=>runCountry(file(a,'ledger.csv'),file(b,'review.csv'),{...opts(id),...options});
 test('each requested country has an operational workflow alongside existing India',async()=>{
- assert.deepEqual(countryCards.map(c=>c.route),['gst','country-uk','country-uae','country-au','country-fr','country-us']);
+ assert.deepEqual(countryCards.map(c=>c.route),['country-au','country-fr','gst','country-uae','country-uk','country-us']);
  for(const [id,n] of Object.entries({uk:2,uae:2,au:1,fr:4,us:1})){
    const s=countryExample(id),r=await runCountry(s.a,s.b,s.options);
    assert.equal(pageCountry(r).total,n,id);

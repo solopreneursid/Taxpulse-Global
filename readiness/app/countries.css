@@ -18,3 +18,13 @@
 .country table{min-width:550px}
 @media(max-width:980px){.country-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:660px){.country-grid,.country-scope{grid-template-columns:1fr}.country-card{min-height:0}}
+.workspace-country{display:flex;align-items:center;gap:.45rem;font-weight:650;color:#274b3e}
+.workspace-country select{min-height:2.25rem;padding:.32rem 1.85rem .32rem .55rem;border:1px solid #c1d4c8;border-radius:8px;background-color:#f3f8f4;color:#214438;max-width:12rem}
+.country-scope-bar{display:flex;justify-content:space-between;align-items:center;gap:.7rem;margin-bottom:0}
+.country-scope-bar strong{color:#174b3b}
+.country-card-selected{box-shadow:inset 0 0 0 1px #145b49}
+.country-place{flex-wrap:wrap}
+.country-focus{font-size:.8rem;color:#145b49;background:#e6f2eb;border-radius:6px;padding:.15rem .35rem}
+#country-obligation-template:not(:empty){padding:.55rem 0 .7rem}
+@media(max-width:780px){.workspace-country{font-size:.82rem}.workspace-country select{max-width:10rem}.top{flex-wrap:wrap}.top-meta{flex-wrap:wrap}}
+@media(max-width:490px){.workspace-country{flex-wrap:wrap}.workspace-country select{max-width:9rem}.country-scope-bar{align-items:flex-start}.country-scope-bar .btn{margin-inline:0}}

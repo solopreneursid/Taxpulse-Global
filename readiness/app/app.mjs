@@ -7,7 +7,8 @@ import {renderResponses} from './responses.mjs';
 import {renderBulk,closeBulk} from './bulk-ui.mjs';
 import {renderGST,closeGST} from './gst-ui.mjs';
 import {renderCountries,renderCountry,closeCountry} from './country-ui.mjs';
-import {countryCards} from './country-packs.mjs';
+import {countryCards,COUNTRY_CATALOG,byRoute,countryOf} from './country-packs.mjs';
+import {ALL,OTHER,SCOPE_KEY,cleanScope,scopeLabel,scopeOptions,withinScope,scopedWorkspace,checklistFor} from './workspace-scope.mjs';
 const $=(sel,base=document)=>base.querySelector(sel);
 const content=$('#content'), modal=$('#modal'), modeBadge=$('#mode-badge'), warn=$('#storage-warning');
 const names={overview:'Overview',obligations:'Obligations',organizations:'Organizations',compare:'Compare records',bulk:'Bulk CSV',gst:'India GST Review',countries:'Country review',...Object.fromEntries(countryCards.filter(p=>p.id!=='in').map(p=>[p.route,p.country+' review'])),replay:'Review Replay',payouts:'Payout Explainer',responses:'Response Inbox','use-cases':'Use-case Lab',rollover:'Close Rollover',handoff:'Handoff',data:'Workspace data'};
@@ -42,7 +43,26 @@ function persist(newState){
   try{if(!storageProtected){localStorage.setItem(KEY,JSON.stringify(state));storageIssue='';}}catch{storageIssue='Could not save to this browser. Changes are temporary. Export a backup before closing this page.';}
   updateMode();
 }
-const isCountry=view=>view.startsWith('country-');
+const isCountry=route=>Object.hasOwn(byRoute,route)&&route!=='gst';
+const countryPicker=$('#workspace-country');
+const workspacePages=new Set(['overview','obligations','organizations','handoff','rollover','countries']);
+let activeScope=ALL;
+try{activeScope=cleanScope(localStorage.getItem(SCOPE_KEY));}catch{}
+const scoped=()=>scopedWorkspace(state,activeScope);
+const pack=()=>COUNTRY_CATALOG[activeScope];
+const scopeBadge=()=>activeScope===ALL?'All countries':scopeLabel(activeScope);
+function alignScopeFilters(){
+  const visible=scoped().entities;
+  if(!visible.some(e=>e.id===filters.entity))filters.entity='';
+  if(!visible.some(e=>e.id===handoffEntity))handoffEntity='';
+}
+countryPicker.innerHTML=opts(scopeOptions(),activeScope);
+countryPicker.addEventListener('change',()=>{
+  activeScope=cleanScope(countryPicker.value);
+  try{localStorage.setItem(SCOPE_KEY,activeScope);}catch{}
+  alignScopeFilters();
+  if(workspacePages.has(view))render();
+});
 function updateMode(){
   const localFlow=view==='bulk'||view==='gst'||isCountry(view);
   modeBadge.textContent=localFlow?'Local file processing':state.mode==='demo'?'Fictional workspace':'Browser workspace';
@@ -62,7 +82,7 @@ function onHash(){
   if(isCountry(view)&&next!==view)closeCountry();
   view=Object.hasOwn(names,next)?next:'overview';
   for(const a of document.querySelectorAll('[data-nav]')){
-    if(a.dataset.nav===view||(a.dataset.nav==='countries'&&isCountry(view)))a.setAttribute('aria-current','page');
+    if(a.dataset.nav===view||(a.dataset.nav==='countries'&&Object.hasOwn(byRoute,view)))a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
   $('#crumb').textContent=names[view];
@@ -102,20 +122,20 @@ function go(next){
   else location.hash=next;
 }
 function render(){
-  updateMode();
+  updateMode();alignScopeFilters();
   if(view==='overview')overview();
   else if(view==='obligations')obligations();
   else if(view==='organizations')organizations();
   else if(view==='compare')comparePage();
   else if(view==='bulk')renderBulk(content);
   else if(view==='gst')renderGST(content);
-  else if(view==='countries')renderCountries(content);
-  else if(isCountry(view))renderCountry(content,view.slice(8));
+  else if(view==='countries')renderCountries(content,activeScope);
+  else if(isCountry(view))renderCountry(content,byRoute[view].id);
   else if(view==='replay')renderReplay(content);
   else if(view==='payouts')renderPayouts(content);
   else if(view==='responses')renderResponses(content);
   else if(view==='use-cases')renderUseCases(content);
-  else if(view==='rollover')renderRollover(content,{getState:()=>state,save:persist,go,makeId:id,notify:say});
+  else if(view==='rollover')renderRollover(content,{getState:()=>state,getOrganizations:()=>scoped().entities,scopeName:scopeBadge(),save:persist,go,makeId:id,notify:say});
   else if(view==='handoff')handoff();
   else dataPage();
 }
@@ -126,14 +146,15 @@ function metric(label,n,caption,icon,filter,tone=''){
   return '<button class="stat-card" type="button" data-action="metric" data-filter="'+filter+'"><div class="stat-head">'+esc(label)+'<span class="stat-ic '+tone+'">'+ic(icon)+'</span></div><strong>'+n+'</strong><span class="stat-caption">'+esc(caption)+'</span></button>';
 }
 function overview(){
-  const s=summary(state);
-  const active=selectObligations(state).filter(o=>o.status!=='closed');
+  const records=scoped(),s=summary(records);
+  const active=selectObligations(records).filter(o=>o.status!=='closed');
   const rows=active.slice(0,5);
   const action=btn('Add obligation','new-obligation','primary','plus');
   const notice=state.mode==='demo'?'<div class="notice demo-notice">'+ic('alert')+'<p><strong>Sample data.</strong> These organizations and dates are fictional.</p>'+btn('Start blank','blank','secondary')+'</div>':'';
   const workshop='<section class="review-tools-panel" aria-labelledby="overview-workshop"><div><span class="eyebrow">REVIEW TOOLS</span><h2 id="overview-workshop">Work with your records</h2></div>'+link('Explore use cases','use-cases','secondary','lab')+'<nav class="flow-strip" aria-label="Review tool shortcuts">'+flow('countries','book','Country review','Choose a country-specific file review.')+flow('replay','replay','Review Replay','Find what changed after review.')+flow('payouts','payout','Payout Explainer','Break down a deposit difference.')+flow('bulk','data','Bulk CSV','Map and reconcile large exports.')+flow('responses','alert','Response Inbox','Review rejected or unclear responses.')+'</nav></section>';
-  const queue='Showing '+rows.length+' of '+active.length+' active obligation'+(active.length===1?'':'s')+', soonest due first.';
-  content.innerHTML='<div class="dashboard">'+page('WORKSPACE OVERVIEW','Tax readiness','Track obligations and review your records across countries.',action)+notice+
+  const queue=scopeBadge()+' · Showing '+rows.length+' of '+active.length+' active obligation'+(active.length===1?'':'s')+', soonest due first.';
+  const countryBanner='<div class="notice country-scope-bar"><div><strong>'+esc(scopeBadge())+'</strong><span> '+(pack()?'Review tools for '+esc(pack().country)+'. Workspace records follow the country view.':activeScope===OTHER?'Track any jurisdiction without enabling a local tax workflow.':'One view for every organization. Use a country pack when your files need a local review.')+'</span></div>'+link(pack()?pack().title:'Explore country reviews',pack()?.route||'countries','secondary','book')+'</div>';
+  content.innerHTML='<div class="dashboard">'+page('WORKSPACE OVERVIEW','Tax readiness','Track obligations and review your records across countries.',action)+countryBanner+notice+
     '<div class="stat-grid" aria-label="Work summary">'+metric('Due in 30 days',s.due,'Open obligations','date','due')+
     metric('Overdue',s.overdue,'Past their due date','alert','overdue','alert')+
     metric('Ready',s.ready,'Ready for handoff','check','ready','ready')+
@@ -161,9 +182,9 @@ function opts(items,sel,placeholder){
     return '<option value="'+esc(val)+'"'+(val===sel?' selected':'')+'>'+esc(label)+'</option>';
   }).join('');
 }
-const orgOptions=()=>state.entities.map(e=>[e.id,e.name]);
+const orgOptions=()=>scoped().entities.map(e=>[e.id,e.name+' · '+e.jurisdiction]);
 function filtered(){
-  let rows=selectObligations(state,filters);
+  let rows=selectObligations(scoped(),filters);
   if(filters.missing)rows=rows.filter(o=>o.status!=='closed'&&readiness(o).missing.length);
   return rows;
 }
@@ -175,13 +196,20 @@ function obligations(){
 }
 function renderFiltered(){
   const rows=filtered();
-  $('#filter-count').textContent=rows.length+' of '+state.obligations.length+' shown';
-  $('#filtered-list').innerHTML=table(rows,'No matching obligations',state.obligations.length?'Clear or change the filters.':'Add an organization and obligation to build a work queue.');
+  const total=scoped().obligations.length;
+  $('#filter-count').textContent=scopeBadge()+' · '+rows.length+' of '+total+' shown';
+  $('#filtered-list').innerHTML=table(rows,'No matching obligations',total?'Clear or change the filters.':activeScope===ALL?'Add an organization and obligation to build a work queue.':'This country view has no obligations. Switch to All countries or add work here.');
 }
 function organizations(){
-  const rows=state.entities.map(e=>'<li class="item-row"><div><h3>'+esc(e.name)+'</h3><p>'+esc(e.jurisdiction)+' · '+state.obligations.filter(o=>o.entityId===e.id).length+' obligations</p></div>'+btn('Edit','edit-organization','secondary','',idAttr(e.id))+'</li>');
+  const records=scoped();
+  const rows=records.entities.map(e=>{
+    const market=countryOf(e);
+    return '<li class="item-row"><div><h3>'+esc(e.name)+'</h3><p>'+esc(e.jurisdiction)+' · '+records.obligations.filter(o=>o.entityId===e.id).length+' obligations</p></div><div class="page-actions">'+
+      (market?link(market.market?market.market+' review':'Country review',market.route,'ghost','book'):'')+
+      btn('Edit','edit-organization','secondary','',idAttr(e.id))+'</div></li>';
+  });
   content.innerHTML=page('CLIENTS & BUSINESSES','Organizations','Use labels for your clients or businesses. Jurisdictions organize work; they never turn on tax rules.',btn('Add organization','new-organization','primary','plus'))+
-    card('Organization list','Select a name when creating an obligation.',rows.length?'<ul class="item-list">'+rows.join('')+'</ul>':blank('build','No organizations yet','Add a non-sensitive label to start building your queue.',btn('Add organization','new-organization','secondary','plus')));
+    card('Organization list',scopeBadge()+' · Select a name when creating an obligation.',rows.length?'<ul class="item-list">'+rows.join('')+'</ul>':blank('build','No organizations yet','Add a non-sensitive label to start building your queue.',btn('Add organization','new-organization','secondary','plus')));
 }
 function comparePage(){
   const examples='<details class="panel-in"><summary>CSV format and examples</summary><p class="note">Headers in order: <span class="code">reference,amount,currency</span>. Use a plain decimal and three-letter currency label. References are exact and case-sensitive after trimming; duplicates are flagged, not auto-matched. Record numbers count data records after the header (not physical lines). Each file: up to 10,000 rows, under 2 MB.</p><div class="action-group">'+btn('Download example A','sample-a','secondary','download')+btn('Download example B','sample-b','secondary','download')+'</div></details>';
@@ -207,10 +235,14 @@ function compareOutput(){
   output.innerHTML=card('Comparison results',compareSource+' · '+count+' exception'+(count===1?'':'s')+' · '+(all.length-count)+' exact '+(all.length-count===1?'match':'matches'),controls+data,
     btn('Export exceptions','compare-export','secondary','download',count?'':'disabled'));
 }
+const handoffSelection=()=>{
+  const records=scoped(),org=records.entities.find(e=>e.id===handoffEntity);
+  return {records,org,rows:selectObligations(records,{entity:org?.id||''})};
+};
 function handoff(){
-  if(!state.entities.find(e=>e.id===handoffEntity))handoffEntity='';
-  const rows=selectObligations(state,{entity:handoffEntity});
-  const label=handoffEntity?state.entities.find(e=>e.id===handoffEntity).name:'All organizations';
+  const {org,rows}=handoffSelection();
+  if(!org)handoffEntity='';
+  const label=(org?org.name+' | ':'')+scopeBadge();
   const modes=state.mode==='demo'?'Fictional sample dates and evidence.':'Dates and evidence are entered by the workspace owner.';
   const scope='<div class="filters no-print"><label>Organization<select id="handoff-filter">'+opts(orgOptions(),handoffEntity,'All organizations')+'</select></label></div>';
   const article=rows.map(o=>{
@@ -266,21 +298,25 @@ function field(name,label,value,limit,extra='',help=''){
 }
 function organizationDialog(o){
   draft={kind:'organization',current:o||null};
+  const country=o?(countryOf(o)?.id||OTHER):(pack()?.id||(activeScope===OTHER?OTHER:''));
+  const choices=[...countryCards.map(p=>[p.id,p.country]),[OTHER,'Other jurisdiction']];
   openModal('<form id="organization-form">'+modalHead(o?'Edit organization':'Add organization','Only enter a business name or non-sensitive alias.')+
     '<div class="modal-body"><div class="form-grid">'+field('name','Organization label',o?.name,90,'required placeholder="Example Studio"')+
-    field('jurisdiction','Jurisdiction label',o?.jurisdiction,70,'required placeholder="India, UK, EU, …"','A label only; not a tax registration.')+'</div><p class="note" role="alert" id="form-error"></p></div>'+
+    '<label>Country<select name="country" required>'+opts(choices,country,'Choose a country')+'</select></label>'+
+    field('jurisdiction','Jurisdiction label',o?.jurisdiction,70,'placeholder="Optional regional label"','Leave blank to use the selected country name. For a country not listed, enter its name here. This does not verify tax registration.')+'</div><p class="note" role="alert" id="form-error"></p></div>'+
     modalFoot(o?'Save changes':'Add organization',o?btn('Remove','delete-org','ghost danger-text'):'')+'</form>');
 }
 function newEvidence(what=''){
   return {id:id(),label:what,required:true,checked:false,reference:''};
 }
 function obligationDialog(o){
-  if(!state.entities.length){
+  const visible=scoped().entities;
+  if(!visible.length){
     draft={kind:'need-organization'};
-    openModal('<div>'+modalHead('Create an organization first')+'<div class="modal-body"><p>Every obligation belongs to an organization. Add a non-sensitive label, then create the first obligation.</p></div><footer class="modal-foot">'+btn('Cancel','close','secondary')+btn('Add organization','new-organization','primary','plus')+'</footer></div>');
+    openModal('<div>'+modalHead('Create an organization first')+'<div class="modal-body"><p>There are no organizations in this country view. Add an organization here or change the country view before creating an obligation.</p></div><footer class="modal-foot">'+btn('Cancel','close','secondary')+btn('Add organization','new-organization','primary','plus')+'</footer></div>');
     return;
   }
-  const x=o||{entityId:filters.entity,title:'',type:TYPES[0],period:'',due:'',owner:'',status:'open',source:'',notes:'',evidence:[
+  const x=o||{entityId:filters.entity||(visible.length===1?visible[0].id:''),title:'',type:TYPES[0],period:'',due:'',owner:'',status:'open',source:'',notes:'',evidence:[
     newEvidence('Books extract'),newEvidence('Supporting records'),newEvidence('Reconciliation notes')
   ]};
   draft={kind:'obligation',current:o||null};
@@ -295,9 +331,16 @@ function obligationDialog(o){
     '<label>Status<select name="status">'+opts(STATUSES.map(s=>[s,STATUS_TEXT[s]]),x.status)+'</select></label>'+
     field('source','Deadline source or ref.',x.source,240,'placeholder="Official notice or adviser note"','Public citation or non-sensitive reference only.')+
     '<label class="wide">Review notes<textarea name="notes" maxlength="600" placeholder="Add useful, non-sensitive context.">'+esc(x.notes)+'</textarea></label>'+
-    '</div><section class="evidence-box" aria-labelledby="evidence-title"><div class="page-actions"><h3 id="evidence-title">Evidence requirements</h3>'+btn('Add requirement','evidence-add','ghost','plus')+'</div><p class="note">Checked evidence needs a reference. Required items must be checked to mark ready or closed.</p><div class="evidence-area" id="evidence-rows">'+x.evidence.map(evidenceRow).join('')+'</div></section><p class="note" role="alert" id="form-error"></p></div>'+
+    '</div><section class="evidence-box" aria-labelledby="evidence-title"><div class="page-actions"><h3 id="evidence-title">Evidence requirements</h3>'+btn('Add requirement','evidence-add','ghost','plus')+'</div><div id="country-obligation-template"></div><p class="note">Checked evidence needs a reference. Required items must be checked to mark ready or closed.</p><div class="evidence-area" id="evidence-rows">'+x.evidence.map(evidenceRow).join('')+'</div></section><p class="note" role="alert" id="form-error"></p></div>'+
     modalFoot(o?'Save review':'Save obligation',o?btn('Remove','delete-obligation','ghost danger-text'):'')+'</form>');
-  renderReadiness();
+  syncObligationTemplate();renderReadiness();
+}
+function syncObligationTemplate(){
+  const slot=$('#country-obligation-template');
+  if(!slot)return;
+  const selected=state.entities.find(e=>e.id===$('[name=entityId]',modal)?.value);
+  const local=countryOf(selected),items=checklistFor(selected);
+  slot.innerHTML=items.length?'<p class="note">'+esc(local.country)+' checklist adds review prompts without changing due dates or existing items.</p>'+btn('Add '+local.country+' review checklist','country-checklist','secondary'):'';
 }
 function evidenceRow(e){
   const tag='e-'+e.id;
@@ -369,6 +412,14 @@ document.addEventListener('click',event=>{
     const k=el.dataset.filter;
     filters={query:'',entity:'',status:k==='ready'?'ready':'',window:k==='due'?'upcoming':k==='overdue'?'overdue':'',missing:k==='missing'};
     go('obligations');
+  }else if(a==='country-checklist'){
+    const selected=state.entities.find(e=>e.id===$('[name=entityId]',modal)?.value);
+    const existing=currentEvidence();
+    const added=checklistFor(selected).filter(label=>!existing.some(e=>e.label.trim().toLowerCase()===label.toLowerCase())).slice(0,30-existing.length);
+    if(!added.length){say('These requirements are already included or the checklist is full.');return;}
+    const root=$('#evidence-rows');
+    for(const label of added)root.insertAdjacentHTML('beforeend',evidenceRow(newEvidence(label)));
+    renderReadiness();say(added.length+' review requirements added.');
   }else if(a==='evidence-add'){
     if(currentEvidence().length>=30){say('Limit: 30 evidence items per obligation.');return;}
     $('#evidence-rows').insertAdjacentHTML('beforeend',evidenceRow(newEvidence()));
@@ -403,7 +454,10 @@ document.addEventListener('click',event=>{
     compareSource='Fictional example';showMatches=false;compareOutput();
   }else if(a==='sample-a'||a==='sample-b')download('taxpulse-example-'+a.slice(-1)+'.csv',demoCsv(a==='sample-a'?'A':'B'),allowCsv);
   else if(a==='compare-export'&&compareData)download('taxpulse-exceptions-'+localDate()+'.csv',csv(exceptionRows(compareData)),allowCsv);
-  else if(a==='handoff-export')download('taxpulse-handoff-'+localDate()+'.csv',csv(handoffRows(state,selectObligations(state,{entity:handoffEntity}))),allowCsv);
+  else if(a==='handoff-export'){
+    const {records,rows}=handoffSelection();
+    if(rows.length)download('taxpulse-handoff-'+activeScope+'-'+localDate()+'.csv',csv(handoffRows(records,rows)),allowCsv);
+  }
   else if(a==='print')window.print();
   else if(a==='backup-export')download('taxpulse-backup-'+localDate()+'.json',JSON.stringify(state,null,2),'application/json');
   else if(a==='raw-backup'){
@@ -447,6 +501,15 @@ content.addEventListener('change',async event=>{
 modal.addEventListener('input',event=>{
   if(event.target.closest('.evidence-row'))renderReadiness();
 });
+modal.addEventListener('change',event=>{
+  if(event.target.name==='entityId')syncObligationTemplate();
+  if(event.target.name==='country'){
+    const jurisdiction=$('[name=jurisdiction]',modal);
+    const p=COUNTRY_CATALOG[event.target.value];
+    jurisdiction.required=!p;
+    jurisdiction.placeholder=p?p.country:'Enter the jurisdiction name';
+  }
+});
 modal.addEventListener('submit',event=>{
   const form=event.target;
   event.preventDefault();
@@ -455,10 +518,14 @@ modal.addEventListener('submit',event=>{
   try{
     if(form.id==='organization-form'){
       const original=draft?.current;
-      const organization={id:original?.id||id(),name:data.name,jurisdiction:data.jurisdiction};
+      const p=Object.hasOwn(COUNTRY_CATALOG,data.country)?COUNTRY_CATALOG[data.country]:null;
+      if(!p&&data.country!==OTHER)throw Error('Choose a country or Other jurisdiction.');
+      const label=data.jurisdiction?.trim()||p?.country;
+      if(!label)throw Error('Enter the jurisdiction name.');
+      const organization={id:original?.id||id(),name:data.name,jurisdiction:label,...(p?{countryCode:p.id}: {})};
       persist({...state,entities:replaceById(state.entities,organization)});
-      say(original?'Organization updated.':'Organization added.');
-      if(!original&&state.entities.length===1&&view!=='organizations'){
+      say(withinScope(organization,activeScope)?(original?'Organization updated.':'Organization added.'):'Saved. Switch to All countries to see this organization.');
+      if(!original&&scoped().entities.length===1&&withinScope(organization,activeScope)&&view!=='organizations'){
         filters.entity=organization.id;
         obligationDialog(null);
         return;
