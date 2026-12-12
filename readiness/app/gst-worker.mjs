@@ -5,7 +5,8 @@ let current=null;
 self.onmessage=async({data:m})=>{
  const reply=(type,extra={})=>self.postMessage({type,id:m.id,...extra});
  try{
-   if(m.type==='inspect'){
+   if(m.type==='drop'){current=null;}
+   else if(m.type==='inspect'){
      if(!m.file?.size||m.file.size>GST_BYTES)throw Error('Choose a non-empty CSV or TSV no larger than 24 MiB.');
      reply('headers',{data:await inspectGSTBooks(m.file,m.options)});
    }else if(m.type==='run'){

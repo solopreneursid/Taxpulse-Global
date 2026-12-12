@@ -1,0 +1,13 @@
+import {copyFileSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {buildReadiness} from './build.mjs';
+const arg=process.argv[2];
+if(!arg)throw Error('Pass an empty preview directory, outside the published checkout.');
+const out=resolve(arg),dist=join(out,'dist');
+if(existsSync(dist))throw Error('Choose a new QA output directory; never use the release build directory.');
+buildReadiness(dist);
+const html=join(dist,'index.html');
+const entry=readFileSync(html,'utf8').replace('</head>','<script type="module" src="./gst-browser.mjs"></script>\n</head>');
+writeFileSync(html,entry);
+for(const name of ['gst-browser.mjs','gst-fixtures.mjs'])copyFileSync(new URL('../qa/'+name,import.meta.url),join(dist,name));
+writeFileSync(join(dist,'build-manifest.json'),JSON.stringify({scope:'internal browser QA only, not deployable release bytes'},null,2)+'\n');

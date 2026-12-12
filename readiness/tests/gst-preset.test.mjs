@@ -19,7 +19,7 @@ test('documented Dynamics preset reads the workbook-style preamble and original 
  assert.equal(header.metadata.fy,'2026-27');
  assert.match(header.headers[header.map.taxable],/Taxable value \(₹\)/);
  const r=await runGST(a,b,await options(b));
- assert.deepEqual(r.summary.counts,{changed:1,left:1,right:1,duplicate:1,manual:0,matched:0,limited:1});
+ assert.deepEqual(r.summary.counts,{changed:1,left:1,right:1,duplicate:1,uncertain:0,manual:0,matched:0,limited:1});
  assert.equal(r.summary.files[1].preset,D365_LABEL);
  assert.deepEqual(r.summary.files[1].scope,{recipient:'checked in export header',period:'checked in export header'});
  assert.equal(r.summary.files[1].totals.taxable,'450.00');
