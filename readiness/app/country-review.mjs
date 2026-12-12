@@ -54,10 +54,10 @@ export function templateCSV(id,side){
  const pack=PACKS[id],h=columnsFor(pack,side);
  return h.join(',')+'\r\n'+(pack.kind==='boxes'?Object.keys(pack.boxes).map(key=>key+',\r\n').join(''):'');
 }
-async function load(file,p,side,spec,expected,notify){
+async function load(file,p,side,spec,expected,notify,origin){
  if(!file?.size||file.size>LIMIT_BYTES)throw Error('Each file must be non-empty and no larger than 12 MiB.');
  let header=null,columns;
- const out={name:String(file.name||'Local file').slice(0,160),count:0,accepted:0,rejected:0,rows:new Map(),bad:new Map(),issues:[],scopeChecked:[]};
+ const out={name:String(origin?.name||file.name||'Local file').slice(0,160),workbook:origin?.sheetName,count:0,accepted:0,rejected:0,rows:new Map(),bad:new Map(),issues:[],scopeChecked:[]};
  for await(const row of csvRecords(file,{separator:spec.separator||'comma',encoding:spec.encoding||'utf-8',progress:notify})){
    if(!header){
      header=row.values.map(x=>x.trim().toLowerCase());
@@ -91,7 +91,8 @@ async function load(file,p,side,spec,expected,notify){
        if(!['direct','marketplace'].includes(channel))throw Error('Channel must be direct or marketplace.');
        values=[money(get('sales'),spec.amountFormat||'dot'),money(get('tax'),spec.amountFormat||'dot')];
      }
-     const item={...who,values,remote,follow,channel,line:row.line};
+     const location=origin?.positions.get(who.ref);
+     const item={...who,values,remote,follow,channel,line:row.line,origin:location?origin.sheetName+'!'+location:undefined};
      const known=out.rows.get(who.key);
      if(known)known.push(item);else out.rows.set(who.key,[item]);
      out.accepted++;
@@ -104,13 +105,13 @@ async function load(file,p,side,spec,expected,notify){
  if(!header||!out.count)throw Error('Both inputs must contain a header and at least one data row.');
  return out;
 }
-export async function runCountry(a,b,options,progress=()=>{}){
+export async function runCountry(a,b,options,progress=()=>{},workbook){
  if(!Object.hasOwn(PACKS,options.pack))throw Error('Choose a supported country.');
  const pack=PACKS[options.pack],expected=scope(options,pack);
  progress('Reading first file…');
  const left=await load(a,pack,'a',options.files?.a||{},expected);
  progress('Reading second file…');
- const right=await load(b,pack,'b',options.files?.b||{},expected);
+ const right=await load(b,pack,'b',options.files?.b||{},expected,undefined,workbook);
  const keys=pack.boxes?Object.keys(pack.boxes).map(ref=>JSON.stringify([ref,''])):new Set([...left.rows.keys(),...right.rows.keys(),...left.bad.keys(),...right.bad.keys()]);
  const counts=Object.fromEntries(Object.keys(labels).map(k=>[k,0]));
  const entries=[];
@@ -133,10 +134,10 @@ export async function runCountry(a,b,options,progress=()=>{}){
  }
  entries.sort((a,b)=>Object.keys(labels).indexOf(a.state)-Object.keys(labels).indexOf(b.state));
  const issues=[...left.issues.map(i=>({...i,file:'First file'})),...right.issues.map(i=>({...i,file:'Second file'}))];
- const coverage=({name,count,accepted,rejected,scopeChecked})=>({name,count,accepted,rejected,scopeChecked});
- return {entries,issues,summary:{rule:RULE,pack:options.pack,expected,counts,files:[coverage(left),coverage(right)]}};
+ const coverage=({name,workbook,count,accepted,rejected,scopeChecked})=>({name,workbook,count,accepted,rejected,scopeChecked});
+ return {entries,issues,summary:{rule:RULE,pack:options.pack,expected,counts,files:[coverage(left),coverage(right)],warnings:workbook?.warnings||[]}};
 }
-const side=x=>x.slice(0,1).map(r=>({line:r.line,values:r.values.map(display),remote:r.remote,channel:r.channel}))[0]||null;
+const side=x=>x.slice(0,1).map(r=>({line:r.line,values:r.values.map(display),remote:r.remote,channel:r.channel,...(r.origin?{origin:r.origin}:{})}))[0]||null;
 export function pageCountry(run,mode='exceptions',offset=0){
  const from=Math.max(0,Math.trunc(Number(offset)||0));
  if(mode==='issues')return {offset:from,total:run.issues.length,issues:run.issues.slice(from,from+PAGE)};
@@ -150,9 +151,10 @@ export function exportCountry(run){
  row(['TaxPulse country review',s.rule,(PACKS[s.pack].market?PACKS[s.pack].country+' · '+PACKS[s.pack].market:PACKS[s.pack].country),'Review only; no filing or tax determination']);
  for(const [k,v] of Object.entries(s.expected))row([k,v]);
  s.files.forEach((f,i)=>row(['File '+(i+1),f.name,'Rows read',f.count,'Accepted',f.accepted,'Rejected',f.rejected,'Scope columns checked',f.scopeChecked.join('; ')||'Declared by reviewer']));
- row(['Reference','Type / event','Result','Detail','File','CSV line','Supplied amount / sales','Supplied tax','Reported status','Channel']);
+ for(const warning of s.warnings||[])row(['Input note',warning]);
+ row(['Reference','Type / event','Result','Detail','File','CSV line','Supplied amount / sales','Supplied tax','Reported status','Channel','Workbook source cell']);
  for(const e of run.entries){
-   for(const i of ['a','b'])for(const r of e[i])row([e.ref,e.kind,resultLabel(PACKS[s.pack],e.state),e.detail,i==='a'?'First file':'Second file',r.line,display(r.values[0]),display(r.values[1]),r.remote,r.channel],[6,7]);
+   for(const i of ['a','b'])for(const r of e[i])row([e.ref,e.kind,resultLabel(PACKS[s.pack],e.state),e.detail,i==='a'?'First file':'Second file',r.line,display(r.values[0]),display(r.values[1]),r.remote,r.channel,r.origin],[6,7]);
    if(!e.a.length&&!e.b.length)row([e.ref,e.kind,resultLabel(PACKS[s.pack],e.state),e.detail]);
  }
  for(const i of run.issues)row([i.reference,'','Rejected source row',i.reason,i.file,i.line]);

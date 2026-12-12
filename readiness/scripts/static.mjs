@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 
 export const appRoot=fileURLToPath(new URL('../app/',import.meta.url));
-export const BUILD_VERSION='readiness-2026-12-12.3';
+export const BUILD_VERSION='readiness-2026-12-12.4';
 export const contentSecurityPolicy="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
 export const headers=Object.freeze({
  'Content-Security-Policy':contentSecurityPolicy,
