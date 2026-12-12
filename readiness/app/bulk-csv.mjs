@@ -5,7 +5,7 @@ const separators=new Map([['comma',','],['tab','\t'],['semicolon',';']]);
 const encodings=new Set(['utf-8','windows-1252']);
 const blank=x=>x.length===1&&!x[0].trim();
 const pad=1_000_000n;
-const labels={matched:'Matched',changed:'Amount difference','only-a':'Only in A','only-b':'Only in B',currency:'Different currencies',duplicate:'Ambiguous duplicates'};
+const labels={matched:'Matched','counterpart-rejected':'Counterpart rejected',changed:'Amount difference','only-a':'Only in A','only-b':'Only in B',currency:'Different currencies',duplicate:'Ambiguous duplicates'};
 export const bulkStates=Object.freeze(Object.keys(labels));
 const invalid=(reason,line)=>Error('CSV line '+line+': '+reason);
 export function validateFile(file){
@@ -117,23 +117,37 @@ async function indexFile(file,opts,m,progress){
  for await(const row of csvRecords(file,{...opts,progress})){
    if(!head){head=normalizedHeader(row);p=prepare(head,m);continue;}
    if(++total>MAX_RECORDS)throw Error('A file exceeds 250,000 data records. Split it by period or entity and compare corresponding parts.');
+   let key;
    try{
      if(row.values.length!==head.length)throw Error('Row width does not match the header.');
      const ref=reference(row.values[p.ref],'Reference');
      const extra=p.extra===null?'':reference(row.values[p.extra],'Second key');
+     key=JSON.stringify([ref,extra]);
      const cur=p.curr===null?p.fixed:currency(row.values[p.curr]);
      const val=exactAmount(row.values[p.amount],p.format);
-     const key=JSON.stringify([ref,extra]);
      const prev=map.get(key);
      if(prev){prev.count++;prev.more??=[prev.line];if(prev.more.length<8)prev.more.push(row.line);}
      else map.set(key,{ref,extra,currency:cur,amount:val,count:1,line:row.line});
      valid++;
-   }catch(e){rejects.push({line:row.line,reason:e.message});}
+   }catch(e){rejects.push({line:row.line,reason:e.message,key});}
  }
  if(!head)throw Error('No header was found in a file.');
  return {map,total,valid,rejects};
 }
-function kind(l,r){
+// Link only rows with reliably parsed mapped keys. Do not infer identity from
+// a malformed-width row or a missing key component, even for a partial run.
+function rejectedGroups(side,other){
+ const groups=new Map();
+ for(const row of side.rejects){
+   if(row.key===undefined||(!side.map.has(row.key)&&!other.map.has(row.key)))continue;
+   const group=groups.get(row.key);
+   if(!group)groups.set(row.key,{count:1,lines:[row.line]});
+   else{group.count++;if(group.lines.length<8)group.lines.push(row.line);}
+ }
+ return groups;
+}
+function kind(l,r,lRejected,rRejected){
+ if((l&&rRejected)||(r&&lRejected))return 'counterpart-rejected';
  if(l?.count>1||r?.count>1)return 'duplicate';
  if(!l)return 'only-b';
  if(!r)return 'only-a';
@@ -146,19 +160,23 @@ export async function reconcileBulk(a,b,setup,onProgress=()=>{}){
   const left=await indexFile(a,setup.a,setup.a.map,(bytes,total)=>onProgress({side:'A',bytes,total}));
   const right=await indexFile(b,setup.b,setup.b.map,(bytes,total)=>onProgress({side:'B',bytes,total}));
   const buckets=Object.fromEntries(bulkStates.map(x=>[x,[]]));
-  for(const [k,l] of left.map)buckets[kind(l,right.map.get(k))].push(k);
-  for(const [k,r] of right.map)if(!left.map.has(k))buckets[kind(null,r)].push(k);
+  const rejectedA=rejectedGroups(left,right),rejectedB=rejectedGroups(right,left);
+  for(const [k,l] of left.map)buckets[kind(l,right.map.get(k),rejectedA.has(k),rejectedB.has(k))].push(k);
+  for(const [k,r] of right.map)if(!left.map.has(k))buckets[kind(null,r,rejectedA.has(k),rejectedB.has(k))].push(k);
   const counts=Object.fromEntries(bulkStates.map(s=>[s,buckets[s].length]));
   const source=(file,which)=>({name:String(file.name||'File '+which).slice(0,240),bytes:file.size});
   const q={a:{...source(a,'A'),total:left.total,valid:left.valid,rejected:left.rejects.length},b:{...source(b,'B'),total:right.total,valid:right.valid,rejected:right.rejects.length}};
   return {
-    left,right,buckets,counts,summary:{...q,counts,exceptions:bulkStates.filter(s=>s!=='matched').reduce((n,s)=>n+counts[s],0),partial:!!(q.a.rejected||q.b.rejected),milliseconds:Math.round(performance.now()-start)}
+    left,right,rejectedA,rejectedB,buckets,counts,summary:{...q,counts,exceptions:bulkStates.filter(s=>s!=='matched').reduce((n,s)=>n+counts[s],0),partial:!!(q.a.rejected||q.b.rejected),milliseconds:Math.round(performance.now()-start)}
   };
 }
 function describe(d,s,k){
   const a=d.left.map.get(k),b=d.right.map.get(k),one=a||b;
   const side=x=>x?{currency:x.count===1?x.currency:'',amount:x.count===1?dec(x.amount):'',count:x.count,lines:x.more?.join(', ')??String(x.line)}:null;
-  return {reference:one.ref,key2:one.extra,status:labels[s],a:side(a),b:side(b),delta:s==='changed'?dec(b.amount-a.amount):''};
+  const rejected=x=>x?{count:x.count,lines:x.lines.join(', ')}:null;
+  return {reference:one.ref,key2:one.extra,status:labels[s],a:side(a),b:side(b),
+    rejectedA:rejected(d.rejectedA.get(k)),rejectedB:rejected(d.rejectedB.get(k)),
+    delta:s==='changed'?dec(b.amount-a.amount):''};
 }
 const selectedStatuses=filter=>filter==='all'?bulkStates:filter==='exceptions'?bulkStates.filter(s=>s!=='matched'):bulkStates.includes(filter)?[filter]:[];
 function* selected(d,filter,query){
@@ -198,14 +216,17 @@ export function exportBulk(d,kindToExport='exceptions'){
    if(buffer.length>=262_144){chunks.push(buffer);buffer='';}
  };
  if(kindToExport==='rejects'){
-    row(['File side','Source file','Physical source line','Reason'].map(safeCell));
-    for(const [tag,side] of [['A',d.left],['B',d.right]])for(const r of side.rejects)row([tag,d.summary[tag.toLowerCase()].name,r.line,r.reason].map(safeCell));
+    row(['File side','Source file','Physical source line','Reason','Parsed reference','Parsed second key'].map(safeCell));
+    for(const [tag,side] of [['A',d.left],['B',d.right]])for(const r of side.rejects){
+      const keys=r.key===undefined?['','']:JSON.parse(r.key);
+      row([tag,d.summary[tag.toLowerCase()].name,r.line,r.reason,...keys].map(safeCell));
+    }
  }else{
-    row(['Input quality','Source A','Source B','Reference','Second key','Classification','A currency','A amount','A record count','A first source lines','B currency','B amount','B record count','B first source lines','B minus A (same currency)'].map(safeCell));
+    row(['Input quality','Source A','Source B','Reference','Second key','Classification','A currency','A amount','A record count','A first source lines','B currency','B amount','B record count','B first source lines','B minus A (same currency)','A rejected count','A first rejected source lines','B rejected count','B first rejected source lines'].map(safeCell));
     const qc=d.summary.partial?'Partial: at least one rejected row':'All supplied rows parsed';
     for(const [s,key] of selected(d,kindToExport==='all'?'all':'exceptions','')){
        const r=describe(d,s,key);const a=r.a??{},b=r.b??{};
-       row([qc,d.summary.a.name,d.summary.b.name,r.reference,r.key2,r.status,a.currency].map(safeCell).concat([moneyCell(a.amount||''),safeCell(a.count),safeCell(a.lines),safeCell(b.currency),moneyCell(b.amount||''),safeCell(b.count),safeCell(b.lines),moneyCell(r.delta)]));
+       row([qc,d.summary.a.name,d.summary.b.name,r.reference,r.key2,r.status,a.currency].map(safeCell).concat([moneyCell(a.amount||''),safeCell(a.count),safeCell(a.lines),safeCell(b.currency),moneyCell(b.amount||''),safeCell(b.count),safeCell(b.lines),moneyCell(r.delta),safeCell(r.rejectedA?.count),safeCell(r.rejectedA?.lines),safeCell(r.rejectedB?.count),safeCell(r.rejectedB?.lines)]));
     }
  }
  if(buffer)chunks.push(buffer);

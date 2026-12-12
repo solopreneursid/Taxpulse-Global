@@ -60,7 +60,7 @@ export function renderRollover(root,{getState,getOrganizations,scopeName,save,go
   const q=(s)=>root.querySelector(s);
   const form=q('#rollover-form');
   const error=q('.rollover-error');
-  const update=()=>{q('.rollover-selection').textContent=selected.size+' selected. Verify each new date independently.';form.querySelector('[type=submit]').disabled=!selected.size;};
+  const update=()=>{q('.rollover-selection').textContent=selected.size+' selected. Verify each new date independently.';form.querySelector('[type=submit]').disabled=!selected.size||form.hasAttribute('aria-busy');};
   const resetSelection=()=>{selected=new Set();dates=new Map();renderRollover(root,{getState,getOrganizations,scopeName,save,go,makeId,notify});};
   q('#rollover-org').addEventListener('change',e=>{organization=e.target.value;from='';resetSelection();});
   q('#rollover-from').addEventListener('change',e=>{from=e.target.value;resetSelection();});
@@ -76,20 +76,25 @@ export function renderRollover(root,{getState,getOrganizations,scopeName,save,go
     if(x.dataset.rollDate)dates.set(x.dataset.rollDate,x.value);
     update();
   });
-  form.addEventListener('submit',e=>{
-    e.preventDefault();error.hidden=true;
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(form.hasAttribute('aria-busy'))return;
+    error.hidden=true;
     const request={entityId:organization,sourcePeriod:from,targetPeriod:q('#rollover-destination').value,copyOwners:copy,rows:[]};
     for(const row of q('.rollover-sources').querySelectorAll('.rollover-row')){
       const toggle=row.querySelector('[data-roll-select]');
       if(toggle.checked)request.rows.push({id:toggle.dataset.rollSelect,due:row.querySelector('[data-roll-date]').value});
     }
+    form.setAttribute('aria-busy','true');
+    form.querySelector('[type=submit]').disabled=true;
     try{
       const next=createRollover(getState(),request,makeId);
-      save(next);
+      await save(next);
       const n=request.rows.length;destination='';selected=new Set();dates=new Map();
-      go('obligations');
+      if(form.isConnected)go('obligations');
       notify(n+' new draft obligation'+(n===1?'':'s')+' created. Evidence checks start empty.');
     }catch(err){error.textContent=err.message;error.hidden=false;}
+    finally{form.removeAttribute('aria-busy');if(form.isConnected)update();}
   });
   update();
 }
