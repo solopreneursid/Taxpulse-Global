@@ -20,9 +20,14 @@ const fileInput=(p,id)=>{
 };
 export function renderCountries(root,selected){
  closeCountry();
- root.innerHTML='<div class="country"><header class="page-head"><div><p class="eyebrow">TAXPULSE GLOBAL · '+(isPublicWorkspace?'PUBLIC BETA':'PRIVATE PREVIEW')+'</p><h1>Country review</h1><p class="subtitle">Start with one business and period. Choose the review that fits your records.</p></div></header>'+
- '<section class="country-grid" aria-label="Country workspaces">'+reviewCards.map(pack=>{const {id,route,title,detail}=pack;return '<a class="country-card'+(id===selected?' country-card-selected':'')+'" href="#'+e(route)+'"><span class="country-place"><span class="country-code">'+e(id.toUpperCase())+'</span>'+e(countryDisplay(pack))+(id===selected?' <span class="country-focus">Current view</span>':'')+'</span><strong>'+e(title)+'</strong><span>'+e(detail)+'</span><span class="country-stage">'+e(workspaceStage(countryStage(pack)))+(pack.pilotCandidate?' · Pilot candidate':'')+'</span></a>'}).join('')+'</section>'+
- '<p class="notice country-boundary">These are file review tools. No filing or tax determinations. A pilot candidate is still a preview. Other jurisdictions can be tracked in the workspace without a local filing or review workflow.</p></div>';
+ const cards=(packs)=>packs.map(pack=>{
+   const {id,route,title,detail}=pack, highlighted=id===selected||(selected==='us'&&id==='us');
+   return '<a class="country-card'+(highlighted?' country-card-selected':'')+'" href="#'+e(route)+'"><span class="country-place"><span class="country-code">'+e(pack.deliveryState||id.toUpperCase())+'</span>'+e(countryDisplay(pack))+(highlighted?' <span class="country-focus">Current view</span>':'')+'</span><strong>'+e(title)+'</strong><span>'+e(detail)+'</span><span class="country-stage">'+e(workspaceStage(countryStage(pack)))+(pack.pilotCandidate?' · Pilot candidate':'')+'</span></a>';
+ }).join('');
+ root.innerHTML='<div class="country"><header class="page-head"><div><p class="eyebrow">REVIEW &amp; RECONCILE</p><h1>Country review</h1><p class="subtitle">Choose a workflow for the records you’re comparing. Review one entity and period at a time.</p></div></header>'+
+ '<h2 class="country-review-cluster" id="country-packs-title">Country workflows</h2><section class="country-grid" aria-labelledby="country-packs-title">'+cards(reviewCards.filter(pack=>!pack.market))+'</section>'+
+ '<h2 class="country-review-cluster" id="us-packs-title">United States · state workflows</h2><section class="country-grid" aria-labelledby="us-packs-title">'+cards(reviewCards.filter(pack=>pack.market))+'</section>'+
+ '<p class="notice country-boundary">These tools compare records and flag differences. They don’t determine tax or file returns. Other jurisdictions can be tracked in the workspace without a local review workflow.</p></div>';
 }
 export function renderCountry(root,id){
  closeCountry();

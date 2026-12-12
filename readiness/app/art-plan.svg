@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 160" fill="none">
+<defs><linearGradient id="base"><stop stop-color="#8ad2b2"/><stop offset="1" stop-color="#4b9b8b"/></linearGradient><linearGradient id="paper" x1="60" y1="34" x2="203" y2="112" gradientUnits="userSpaceOnUse"><stop stop-color="#fbfff1"/><stop offset="1" stop-color="#bfdfc5"/></linearGradient><filter id="sh"><feGaussianBlur stdDeviation="8"/></filter></defs>
+<ellipse cx="142" cy="132" rx="78" ry="14" fill="#1d4837" opacity=".24" filter="url(#sh)"/>
+<path d="m45 102 95-46 87 43v11l-87 43-95-42z" fill="#387764"/><path d="m45 102 95-46 87 43-87 44z" fill="url(#base)" stroke="#90ccaf"/>
+<path d="m72 31 102 21 16 64-102-20z" fill="#285b4d" transform="translate(5 6)"/>
+<path d="m72 31 102 21 16 64-102-20z" fill="url(#paper)" stroke="#e4ffef" stroke-width="2"/>
+<path d="m72 31 102 21 4 15-103-21z" fill="#3c8c77"/><path d="m94 36-3-12c-2-9 10-7 12 2l3 12m42 9-3-12c-2-9 10-7 12 2l3 12" stroke="#edc986" stroke-width="3" stroke-linecap="round"/>
+<path d="m93 55 19 4 3 13-19-4zm26 5 19 4 3 13-19-4zm26 5 19 4 3 13-19-4zm-47 9 19 4 3 13-19-4zm26 5 19 4 3 13-19-4zm26 5 19 4 3 13-19-4z" fill="#98c9af"/>
+<path d="m124 79 19 4 3 13-19-4z" fill="#dbaf5b"/><path d="m130 86 3 3 6-5" stroke="#614620" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

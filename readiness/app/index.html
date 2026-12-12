@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="./replay.css">
 <link rel="stylesheet" href="./rollover.css">
 <link rel="stylesheet" href="./payouts.css">
+<link rel="stylesheet" href="./hive.css">
 <script type="module" src="./app.mjs"></script>
 </head>
 <body>
@@ -51,21 +52,20 @@
   <aside class="side" aria-label="Workspace navigation">
     <div class="rail-top">
     <a class="brand" href="#overview" aria-label="TaxPulse Global overview">
-      <span class="brand-mark"><svg class="icon"><use href="#i-pulse"></use></svg></span>
-      <span><strong>TaxPulse</strong><small>GLOBAL WORKSPACE</small></span>
+      <span class="brand-mark"><img src="./favicon.svg" width="46" height="46" alt=""></span>
+      <span><strong>TaxPulse</strong><small>GLOBAL · BY YORPHIVES</small></span>
     </a>
     <button class="rail-toggle" id="rail-toggle" type="button" aria-controls="rail-navigation" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>Menu</button>
     </div>
     <div class="nav-wrap" id="rail-navigation">
-      <div class="nav-label">WORKSPACE</div>
+      <div class="nav-label" data-nav-group="plan">Plan &amp; prepare</div>
       <nav id="primary-nav" aria-label="Workspace pages">
         <a href="#overview" data-nav="overview"><svg class="icon"><use href="#i-board"></use></svg>Overview</a>
         <a href="#obligations" data-nav="obligations"><svg class="icon"><use href="#i-list"></use></svg>Obligations</a>
         <a href="#organizations" data-nav="organizations"><svg class="icon"><use href="#i-build"></use></svg>Organizations</a>
         <a href="#rollover" data-nav="rollover"><svg class="icon"><use href="#i-date"></use></svg>Close Rollover</a>
-        <a href="#handoff" data-nav="handoff"><svg class="icon"><use href="#i-folder"></use></svg>Handoff</a>
       </nav>
-      <div class="nav-label nav-secondary">REVIEW TOOLS</div>
+      <div class="nav-label nav-secondary" data-nav-group="review">Review &amp; reconcile</div>
       <nav aria-label="Review tools">
         <a href="#countries" data-nav="countries"><svg class="icon"><use href="#i-book"></use></svg>Country review</a>
         <a href="#bulk" data-nav="bulk"><svg class="icon"><use href="#i-data"></use></svg>Bulk CSV</a>
@@ -75,8 +75,9 @@
         <a href="#responses" data-nav="responses"><svg class="icon"><use href="#i-alert"></use></svg>Response Inbox</a>
         <a href="#use-cases" data-nav="use-cases"><svg class="icon"><use href="#i-lab"></use></svg>Use-case Lab</a>
       </nav>
-      <div class="nav-label nav-secondary">SETTINGS</div>
+      <div class="nav-label nav-secondary" data-nav-group="deliver">Export &amp; manage</div>
       <nav aria-label="Workspace settings">
+        <a href="#handoff" data-nav="handoff"><svg class="icon"><use href="#i-folder"></use></svg>Handoff</a>
         <a href="#data" data-nav="data"><svg class="icon"><use href="#i-data"></use></svg>Workspace data</a>
       </nav>
     </div>
@@ -91,12 +92,18 @@
       <div class="top-meta"><label class="workspace-country" title="Filters workspace records, not file processing or backup contents.">Country view<select id="workspace-country"><option value="all">All countries</option></select></label><span class="top-date" id="today"></span><span id="mode-badge" class="mode-badge"></span></div>
     </header>
     <main id="main" tabindex="-1">
-      <section id="release-guidance" class="notice release-guidance" aria-label="Using the public beta safely" hidden>
-        <div><strong>Public beta · Full workspace</strong>
-        <p>Use fictional or properly redacted copies. Remove tax IDs, personal details, credentials and private links. Files are processed on this device. This beta doesn’t validate or file returns.</p>
-        <label class="release-check"><input type="checkbox" id="allow-redacted-file"> I’ll use only fictional or redacted files in this session.</label>
-        <span id="release-file-status" class="note" role="status"></span>
-        <a href="mailto:connect@yorphives.com?subject=TaxPulse%20Global%20beta%20feedback&amp;body=Tool%20used%3A%0AWhat%20happened%3A%0A%0APlease%20do%20not%20include%20records%2C%20screenshots%2C%20tax%20IDs%20or%20client%20details.">Email beta feedback</a></div>
+      <section id="release-guidance" class="release-guidance no-print" aria-label="Using the public beta safely" hidden>
+        <span class="release-mark" aria-hidden="true"><svg class="icon"><use href="#i-lock"></use></svg></span>
+        <div class="release-copy"><strong>Public beta · Full workspace</strong><span>Files stay in this browser.</span></div>
+        <details id="file-safety" class="file-safety">
+          <summary>File safety</summary>
+          <div class="file-safety-panel">
+            <p>Use fictional or properly redacted copies. Remove tax IDs, personal details, credentials and private links. This beta doesn’t validate or file returns.</p>
+            <label class="release-check"><input type="checkbox" id="allow-redacted-file"> I’ll use only fictional or redacted files in this session.</label>
+            <span id="release-file-status" class="note" role="status"></span>
+          </div>
+        </details>
+        <a class="release-feedback" href="mailto:connect@yorphives.com?subject=TaxPulse%20Global%20beta%20feedback&amp;body=Tool%20used%3A%0AWhat%20happened%3A%0A%0APlease%20do%20not%20include%20records%2C%20screenshots%2C%20tax%20IDs%20or%20client%20details.">Send feedback</a>
       </section>
       <div id="storage-warning" class="notice danger" hidden role="alert"></div>
       <div id="content"></div>
